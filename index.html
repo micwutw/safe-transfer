@@ -49,6 +49,7 @@ h1,h2,h3{line-height:1.15;margin:0}
 details{background:var(--card);border-radius:12px;padding:12px 16px;margin:12px 0}
 summary{cursor:pointer;font-weight:700;min-height:28px}
 .note{font-size:14px;color:var(--sub)}
+.practice{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700}.practice input{width:22px;height:22px;accent-color:var(--red)}
 .foot{font-size:13px;color:var(--sub);padding:24px 0 40px;border-top:1px solid var(--line);margin-top:24px}
 
 /* 遊戲畫面 */
@@ -160,6 +161,8 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
   <h2 style="font-size:22px;margin-top:12px">選一個教案</h2>
   <div class="cases" id="caseList"></div>
 
+  <label class="practice"><input type="checkbox" id="fPractice"> 練習模式：途中狀況不限時</label>
+
   <details id="who">
     <summary>院內教育訓練請填（一般玩家可略過）</summary>
     <p class="note">填了才會隨成績一起記錄，用來核對訓練紀錄；只存在這台裝置，下次自動帶入。</p>
@@ -221,10 +224,10 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
 <script>
 {
 // ===== 設定 =====
-const RULES = 'v2026.12.28';  // 改教案、評分規則時一併更新，統計才不會混在一起
+const RULES = 'v2026.12.28b';  // 改教案、評分規則時一併更新，統計才不會混在一起
 // Apps Script 收件網址；留白就不送出。部署方式見同資料夾 collector.gs
 const COLLECT_URL = 'https://script.google.com/macros/s/AKfycbwKQ8IS3NTinWkUu-QknwkB_bm_BKKZBsGX99bllMidnH1dsl8Q_x6zY7vvQZGIHMxEIA/exec';
-const EVENT_SEC = 45;          // 途中每個狀況的作答秒數
+const EVENT_SEC = 60;          // 途中每個狀況的作答秒數；練習模式不限時
 
 const Q = new URLSearchParams(location.search);
 const CLS = (Q.get('class') || '').replace(/[^\p{L}\p{N}_-]/gu, '').slice(0, 20);
@@ -255,7 +258,7 @@ const CASES = [
   brief: '60 歲男性，90 分鐘前在辦公室突發左側無力。地區醫院 CT 無出血，已給靜脈血栓溶解劑，NIHSS 18 降到 14，效果不佳，轉醫學中心評估取栓。車程約 40 分鐘，太太隨車。',
   vitals: { hr: 90, sbp: 176, dbp: 70, rr: 12, sp: 99, gcs: 'E4V5M6', rhythm: 'Atrial fibrillation' },
   tubes: ['左手 IV：rt-PA 54 mg 幫浦滴注中', '右手 IV：N/S 40 mL/hr', '室內空氣'],
-  budget: 8,
+  slack: 1,
   handoff: {
     who: '轉出醫師',
     open: '病人是急性腦梗塞，rt-PA 在滴了，那邊神經內科在等取栓，你們盡快出發。',
@@ -406,7 +409,7 @@ const CASES = [
   brief: '20 歲男性，半夜喝酒與人起衝突，遭球棒毆打並被小刀刺中右胸。地區醫院 CT 顯示右側大量氣血胸，已放右側胸管，左手肱骨開放性骨折、遠端橈骨骨折已上副木。院內無胸腔外科、骨科，轉醫學中心，車程約 50 分鐘，母親陪同。',
   vitals: { hr: 90, sbp: 120, dbp: 90, rr: 14, sp: 100, gcs: 'E3V5M6', rhythm: 'Sinus rhythm' },
   tubes: ['右手 IV：N/S 100 mL/hr', '右側胸管：引流 300 mL', '左手石膏副木', '酒測 268 mg/dL'],
-  budget: 10,
+  slack: 2,
   handoff: {
     who: '轉出護理師',
     open: '右胸刺傷，胸管放好了，手也固定了，病人有點醉，你們注意一下。',
@@ -563,7 +566,7 @@ const CASES = [
   brief: '30 歲男性，思覺失調症未規則追蹤，這幾天有幻聽，覺得哥哥要殺他。騎車外出自摔，未戴安全帽：蛛網膜下腔出血、右前臂閉鎖性骨折、右前額撕裂傷已縫合。轉有精神科與神經外科的醫學中心。病人看到哥哥就激動，沒有家人陪同。',
   vitals: { hr: 62, sbp: 150, dbp: 92, rr: 20, sp: 95, gcs: 'E4V5M6', rhythm: 'Sinus rhythm' },
   tubes: ['左手 18G IV', '鼻導管', '右前臂短臂石膏', '瞳孔 3+/3+，四肢肌力 5 分'],
-  budget: 12,
+  slack: 3,
   handoff: {
     who: '轉出醫師',
     open: 'SAH 加右手骨折，傷口縫好了。他有思覺失調，看到哥哥會激動，所以哥哥不跟車。',
@@ -726,7 +729,7 @@ const CASES = [
   brief: '50 歲男性，糖尿病、肥胖，A 型流感合併右下肺嚴重肺炎、呼吸衰竭，戴 BiPAP。原院沒有加護病房，轉醫學中心 ICU，車程約 45 分鐘，太太隨車。交班的是病房護理師。',
   vitals: { hr: 104, sbp: 118, dbp: 70, rr: 24, sp: 96, gcs: 'E4V5M6', rhythm: 'Sinus tachycardia' },
   tubes: ['BiPAP，FiO₂ 60%', 'IV：N/S 60 mL/hr', '高階假人（流感，需飛沫防護）'],
-  budget: 12,
+  slack: 3,
   handoff: {
     who: '病房護理師',
     open: '喔你來了喔，就那個 12 床啦，肺炎啦，醫師說要轉走。戴那個 BiPAP，氧氣開 60% 還是多少我忘了，反正接著就對了。',
@@ -919,6 +922,13 @@ function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Ma
 function shuffle(S, arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(S.rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const val = (x, S) => typeof x === 'function' ? x(S) : x;
 
+// 出發前的時間預算：關鍵問題、清點與索取文件、必要與建議的準備都做完所需的時間，再加教案的緩衝
+function budget(c) {
+  const q = c.handoff.qs.filter((x) => x.key).length * 0.5;
+  const prep = c.prep.filter((p) => p.role === 'ess' || p.role === 'good').reduce((a, p) => a + p.min, 0);
+  return q + 0.5 + 1 + prep + (c.slack ?? 3);
+}
+
 // ===== 狀態 =====
 let S = null;
 let tick = null;
@@ -938,7 +948,7 @@ function start(c) {
     v: { ...c.vitals }, tubes: c.tubes.slice(),
     miss: [],       // 檢討清單 {phase, t, why, ref, kind}
     traps: [],      // 中了哪些陷阱（送統計）
-    evScores: [], orderViol: 0, timeline: [],
+    evScores: [], orderViol: 0, timeline: [], practice: $('fPractice').checked,
   };
   c.setup(S);
   const pool = c.handoff.missPool || c.handoff.docs.slice(2);
@@ -962,16 +972,39 @@ function drawVitals() {
   set('vGCS', v.gcs, false);
   $('rhythm').textContent = flat ? 'LEADS OFF' : v.rhythm;
   $('tubes').innerHTML = S.tubes.map((t) => `<div>${esc(t)}</div>`).join('');
-  // 心電圖：心跳越快波越密；平線時畫直線
-  const pts = [];
-  const beats = flat || !v.hr ? 0 : Math.max(2, Math.round(v.hr / 25));
-  for (let x = 0; x <= 300; x += 3) {
-    let y = 30;
-    if (beats) { const p = (x / 300 * beats) % 1; if (p > .40 && p < .44) y = 34; else if (p >= .44 && p < .47) y = 6; else if (p >= .47 && p < .50) y = 40; else if (p > .62 && p < .72) y = 26; }
-    pts.push(`${x},${y}`);
-  }
-  $('ecgLine').setAttribute('points', pts.join(' '));
+  $('ecgLine').setAttribute('points', ecg(flat ? 'flat' : v.rhythm, v.hr));
   $('clock').textContent = `第 ${Math.round(S.min)} 分鐘`;
+}
+
+// 心電圖：畫面寬 300 代表 4 秒（每秒 75）。依心律畫出 P 波有無、RR 規則與否
+function ecg(rhythm, hr) {
+  const r = mulberry((S.seed ^ (S.evIdx * 7919)) >>> 0);   // 同一個狀況重畫時波形不變
+  const W = 300, PS = 75, base = 30, pts = [];
+  const isAF = /atrial fib/i.test(rhythm), isVF = /^VF|ventricular fib/i.test(rhythm), isPEA = /PEA/.test(rhythm);
+  if (rhythm === 'flat' || !hr && !isVF) { for (let x = 0; x <= W; x += 3) pts.push(`${x},${base + (r() - .5) * .6}`); return pts.join(' '); }
+  if (isVF) { for (let x = 0; x <= W; x += 1.5) pts.push(`${x},${base + 11 * Math.sin(x * .33 + Math.sin(x * .05) * 3) + 5 * Math.sin(x * .91) + (r() - .5) * 3}`); return pts.join(' '); }
+  // 每一跳的開始時間（秒）；AF 的 RR 間距不規則
+  const starts = [];
+  let t = -r() * 60 / hr;
+  while (t < 4.2) { starts.push(t); t += 60 / hr * (isAF ? .55 + r() * .9 : 1); }
+  const wide = isPEA ? 1.8 : 1;
+  const beatY = (s) => {
+    if (!isAF && s >= 0 && s < .1) return -3 * Math.sin(s / .1 * Math.PI);                 // P 波
+    const q = .16, d = .025 * wide;
+    if (s >= q && s < q + d) return 3;                                                      // Q
+    if (s >= q + d && s < q + 2.2 * d) return -24 * Math.sin((s - q - d) / (1.2 * d) * Math.PI); // R
+    if (s >= q + 2.2 * d && s < q + 3.2 * d) return 8;                                      // S
+    if (s >= .38 && s < .56) return -6 * Math.sin((s - .38) / .18 * Math.PI);               // T 波
+    return 0;
+  };
+  for (let x = 0; x <= W; x += 1.5) {
+    const sec = x / PS;
+    let y = 0;
+    for (const s0 of starts) { const s = sec - s0; if (s >= 0 && s < .6) y += beatY(s); }
+    if (isAF) y += 1.4 * Math.sin(sec * 38 + r()) + (r() - .5) * 1.2;                      // 細顫基線
+    pts.push(`${x},${(base + y).toFixed(1)}`);
+  }
+  return pts.join(' ');
 }
 
 function steps() { [...$('steps').children].forEach((i, k) => { i.className = k < S.phase ? 'done' : k === S.phase ? 'on' : ''; }); }
@@ -988,19 +1021,19 @@ function renderHandoff() {
   $('scene').innerHTML = `
     <div class="card"><h2>交班</h2><p>${esc(S.c.brief)}</p></div>
     <div class="card log" id="log">${S.log.map((l) => `<div class="say${l.me ? ' me' : ''}"><b>${esc(l.who)}</b><p>${esc(l.t)}</p></div>`).join('')}</div>
-    <div class="card"><h3>問問題（每題 1 分鐘）</h3>
+    <div class="card"><h3>問問題（每題 0.5 分鐘）</h3>
       <div class="acts" style="margin-top:8px">${h.qs.map((q) => `<button class="act" type="button" data-q="${q.id}" ${S.asked.has(q.id) ? 'disabled' : ''}><span>${esc(q.q)}</span></button>`).join('')}</div>
     </div>
     <div class="card"><h3>文件袋</h3><div class="docs">${docs}</div>
       <div class="row" style="margin-top:10px">
-        ${S.docsChecked ? '' : '<button class="ghost" type="button" id="chk">清點文件（1 分鐘）</button>'}
+        ${S.docsChecked ? '' : '<button class="ghost" type="button" id="chk">清點文件（0.5 分鐘）</button>'}
         ${S.docsChecked && !S.docGot ? '<button class="ghost" type="button" id="getdoc">向交班人員索取缺的文件（1 分鐘）</button>' : ''}
       </div>
     </div>
     <div class="row"><button class="go" type="button" id="next">交班結束，開始準備</button></div>`;
   const log = $('log'); log.scrollTop = log.scrollHeight;
   for (const b of $('scene').querySelectorAll('[data-q]')) b.onclick = () => ask(b.dataset.q);
-  if ($('chk')) $('chk').onclick = () => { S.docsChecked = true; S.min += 1; drawVitals(); renderHandoff(); };
+  if ($('chk')) $('chk').onclick = () => { S.docsChecked = true; S.min += 0.5; drawVitals(); renderHandoff(); };
   if ($('getdoc')) $('getdoc').onclick = () => { S.docGot = true; S.min += 1; S.log.push({ who: h.who, t: `喔，${S.missingDoc}忘了給你，拿去。` }); drawVitals(); renderHandoff(); };
   $('next').onclick = endHandoff;
 }
@@ -1008,7 +1041,7 @@ function renderHandoff() {
 function ask(id) {
   const h = S.c.handoff;
   const q = h.qs.find((x) => x.id === id);
-  S.asked.add(id); S.min += 1;
+  S.asked.add(id); S.min += 0.5;
   S.log.push({ who: '我', t: q.q, me: 1 });
   S.log.push({ who: h.who, t: val(q.a, S) });
   if (q.flag) S.flags[q.flag] = true;
@@ -1034,7 +1067,7 @@ function renderPrep() {
   const items = S.order || (S.order = shuffle(S, S.c.prep));
   const total = items.filter((p) => S.prep.has(p.id)).reduce((a, p) => a + p.min, 0);
   $('scene').innerHTML = `
-    <div class="card"><h2>出發前準備</h2><p>勾選出發前要做的事。<b>已用 ${S.handoffMin + total} 分鐘</b>（交班 ${S.handoffMin}＋準備 ${total}）。</p></div>
+    <div class="card"><h2>出發前準備</h2><p>勾選出發前要做的事。<b>已用 ${S.handoffMin + total} 分鐘</b>（交班 ${S.handoffMin}＋準備 ${total}），建議 ${budget(S.c)} 分鐘內出發。</p></div>
     <div class="acts">${items.map((p) => `<button class="act" type="button" data-p="${p.id}" aria-pressed="${S.prep.has(p.id)}"><span class="box"></span><span>${esc(p.label)}<small>${p.min} 分鐘</small></span></button>`).join('')}</div>
     <div class="row"><button class="go" type="button" id="depart">出發</button><button class="ghost" type="button" id="back">回去補問交班</button></div>`;
   for (const b of $('scene').querySelectorAll('[data-p]')) b.onclick = () => { const id = b.dataset.p; S.prep.has(id) ? S.prep.delete(id) : S.prep.add(id); renderPrep(); };
@@ -1085,13 +1118,24 @@ function renderEvent(q, e) {
   if (e.tube) { const k = e.tube.split('：')[0]; const i = S.tubes.findIndex((t) => t.startsWith(k.slice(0, 2))); i >= 0 ? S.tubes[i] = e.tube : S.tubes.push(e.tube); }
   drawVitals();
   let acts = val(e.acts, S).map((a) => ({ ...a, req: val(a.req, S) }));
-  if (!acts.some((a) => a.id === 'call') && !e.single) acts.push(CALL);
+  // 選項精簡：必做全留，陷阱最多 2 個（致命的優先），其餘可做可不做的最多 1 個，總數不超過 6
+  if (!e.single) {
+    const req = acts.filter((a) => a.req), harm = shuffle(S, acts.filter((a) => a.harm)).sort((a, b) => (b.crit | 0) - (a.crit | 0));
+    const opt = shuffle(S, acts.filter((a) => !a.req && !a.harm && a.id !== 'call'));
+    const hasCall = acts.find((a) => a.id === 'call');
+    const pick = [...req, ...harm.slice(0, req.length >= 5 ? 1 : 2)];
+    if (pick.length < 5 && opt.length) pick.push(opt[0]);
+    // 有給藥選項時才需要「打電話請示」
+    const needCall = pick.some((a) => a.order) || (hasCall && hasCall.req);
+    if (needCall && !pick.some((a) => a.id === 'call')) pick.push(hasCall || CALL);
+    acts = pick;
+  }
   acts = shuffle(S, acts);
   S.cur = { q, e, acts, ch: new Set() };
   $('scene').innerHTML = `
     <div class="card"><h2>${esc(e.title)}</h2><p>${esc(val(e.text, S))}</p>
-      <div class="timer"><i id="bar"></i></div>
-      <p class="note">${e.single ? '選一個。' : '可以複選，選好按「執行」。'}剩 <span id="sec">${EVENT_SEC}</span> 秒</p></div>
+      ${S.practice ? '' : '<div class="timer"><i id="bar"></i></div>'}
+      <p class="note">${e.single ? '選一個。' : '可以複選，選好按「執行」。'}${S.practice ? '' : `剩 <span id="sec">${EVENT_SEC}</span> 秒`}</p></div>
     <div class="acts">${acts.map((a) => `<button class="act" type="button" data-a="${a.id}" aria-pressed="false"><span class="box"></span><span>${esc(a.label)}${a.sub ? `<small>${esc(a.sub)}</small>` : ''}</span></button>`).join('')}</div>
     <div class="row"><button class="go" type="button" id="doit">執行</button></div>`;
   for (const b of $('scene').querySelectorAll('[data-a]')) b.onclick = () => {
@@ -1103,6 +1147,7 @@ function renderEvent(q, e) {
   $('doit').onclick = submitEvent;
   let left = EVENT_SEC;
   clearInterval(tick);
+  if (S.practice) return;
   tick = setInterval(() => {
     left--;
     const s = $('sec'); if (!s) return clearInterval(tick);
@@ -1192,8 +1237,8 @@ function finish() {
   const pArr = Math.max(0, 12 * keyHit / keyN + (S.arr.hand ? 3 : 0) - noise);
   // 效率 10：交班加準備超過時間預算，每分鐘扣 1
   const used = S.handoffMin + S.prepMin;
-  const over = Math.max(0, used - c.budget);
-  if (over > 0) S.miss.push({ phase: '效率', t: `出發前花了 ${used} 分鐘（建議 ${c.budget} 分鐘內）`, why: c.id === 'cva' ? '取栓有黃金時間，準備夠了就走。' : '轉送有時效，準備夠了就走。', ref: 'L05', kind: 'w' });
+  const over = Math.max(0, Math.ceil(used - budget(c)));
+  if (over > 0) S.miss.push({ phase: '效率', t: `出發前花了 ${used} 分鐘（建議 ${budget(c)} 分鐘內）`, why: c.id === 'cva' ? '取栓有黃金時間，準備夠了就走。' : '轉送有時效，準備夠了就走。', ref: 'L05', kind: 'w' });
   const pEff = Math.max(0, 10 - over);
   const parts = { hand: Math.round(pHand), prep: Math.round(pPrep), road: Math.round(pRoad), arr: Math.round(pArr), eff: Math.round(pEff) };
   const total = Math.min(100, Math.round(pHand + pPrep + pRoad + pArr + pEff));
@@ -1205,7 +1250,7 @@ function finish() {
   const n = (store.get('xfer_n', 0) || 0) + 1; store.set('xfer_n', n);
   const rec = { d: new Date().toLocaleString('zh-TW', { hour12: false }), c: c.id, total, grade, outcome };
   recs.unshift(rec); store.set('xfer_recs', recs.slice(0, 20));
-  const sent = send({ k: 'end', case: c.id, n, total, grade, ...parts, outcome, used, orderViol: S.orderViol, events: [...S.done].join(','), traps: S.traps.join(','), seed: S.seed });
+  const sent = send({ k: 'end', case: c.id, mode: S.practice ? '練習' : '限時', n, total, grade, ...parts, outcome, used, orderViol: S.orderViol, events: [...S.done].join(','), traps: S.traps.join(','), seed: S.seed });
   renderResult({ total, grade, parts, outcome, used, sent });
 }
 

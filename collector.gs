@@ -9,21 +9,20 @@
 const SHEET = '成績';
 const COLS = ['收件時間', '規則版本', '課程代碼', '教案', '裝置第幾局', '總分', '等級',
   '交班', '準備', '途中', '到院', '效率', '結果', '出發前分鐘', '未請示給藥', '事件', '中的陷阱',
-  '姓名', '員工編號', '單位', '亂數種子'];
-const CASES = ['cva', 'stab', 'psy', 'flu'];
+  '姓名', '員工編號', '單位', '亂數種子', '模式'];
 
 function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     // 只收遊戲送來的格式，其餘略過
-    if (d.k !== 'end' || CASES.indexOf(d.case) < 0 || !/^v\d{4}\.\d{2}\.\d{2}[a-z]?$/.test(d.v)) return out('skip');
+    if (d.k !== 'end' || !/^[a-z0-9]{2,12}$/.test(String(d.case)) || !/^v\d{4}\.\d{2}\.\d{2}[a-z]?$/.test(d.v)) return out('skip');
     const num = (x, max) => { const n = Number(x); return isFinite(n) ? Math.max(0, Math.min(max, n)) : ''; };
     const txt = (x, len) => String(x == null ? '' : x).replace(/^[=+\-@]/, "'").slice(0, len);  // 防公式注入
     // 直接寫台北時間文字，不受試算表時區影響
     const row = [Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy/MM/dd HH:mm:ss'), d.v, txt(d.cls, 20), d.case, num(d.n, 100000), num(d.total, 100), txt(d.grade, 1),
       num(d.hand, 20), num(d.prep, 15), num(d.road, 40), num(d.arr, 15), num(d.eff, 10), txt(d.outcome, 20),
       num(d.used, 200), num(d.orderViol, 50), txt(d.events, 300), txt(d.traps, 1000),
-      txt(d.name, 20), txt(d.emp, 20), txt(d.unit, 30), num(d.seed, 4294967296)];
+      txt(d.name, 20), txt(d.emp, 20), txt(d.unit, 30), num(d.seed, 4294967296), txt(d.mode, 4)];
     const lock = LockService.getScriptLock();
     lock.waitLock(10000);
     try { sheet().appendRow(row); } finally { lock.releaseLock(); }
@@ -37,6 +36,8 @@ function sheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(SHEET);
   if (!sh) { sh = ss.insertSheet(SHEET); sh.appendRow(COLS); sh.setFrozenRows(1); }
+  // 新增欄位時補上表頭
+  if (sh.getLastColumn() < COLS.length) sh.getRange(1, 1, 1, COLS.length).setValues([COLS]);
   return sh;
 }
 
