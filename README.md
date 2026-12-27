@@ -2,7 +2,7 @@
 
 玩家扮演隨車護理師，完成交班、出發前準備、轉送途中狀況處置與到院交班，結束後看評分與檢討。
 
-- 遊戲：<https://micwutw.github.io/xfer-game/>
+- 遊戲：<https://micwutw.github.io/safe-transfer/>
 - 課程使用：網址加 `?class=課程代碼`，成績會依代碼分組統計
 - 成績收集：`collector.gs`（Google Apps Script），匿名；院內訓練可選填姓名、員編、單位
 
