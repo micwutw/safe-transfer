@@ -40,6 +40,9 @@ h1,h2,h3{line-height:1.15;margin:0}
 .case h3{font-size:18px}
 .case span{color:var(--sub);font-size:14px}
 .case em{font-style:normal;font-size:13px;color:var(--redk);font-weight:700}
+.picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px 24px;margin:8px 0 4px}.picker h3{font-size:16px;margin-bottom:6px}.picker .chip{font-size:15px;min-height:40px;padding:6px 16px}.picker .note{margin:6px 0 0}
+.sysh{font-size:15px;color:var(--sub);margin:14px 0 -6px;font-weight:700}
+.stars{font-style:normal;float:right;color:#e0a100;letter-spacing:1px;font-size:12px}
 .case.rand{background:var(--red);color:#fff}.case.rand span{color:#ffe1e2}.case.rand em{color:#fff}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .field{display:flex;flex-direction:column;gap:4px;flex:1 1 160px}
@@ -215,13 +218,17 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
   <section class="hero">
     <div>
       <h1>病人上車之後，<br>只剩你和你帶上去的東西</h1>
-      <p>你是隨車護理師。滑卡片問交班、把裝備拖上車、把處置拖到病人身上，最後到院交班。每多問一句、多做一項準備都要花時間；少做一項，路上出事就沒人能補。</p>
+      <p>你是隨車人員（護理師或醫師）。滑卡片問交班、把裝備拖上車、把處置拖到病人身上，最後到院交班。每多問一句、多做一項準備都要花時間；少做一項，路上出事就沒人能補。</p>
     </div>
     <div id="heroSlot"></div>
   </section>
 
-  <h2 style="font-size:22px;margin-top:8px">選一個教案</h2>
-  <div class="cases" id="caseList"></div>
+  <div class="picker">
+    <div><h3>1. 你的職級</h3><div class="chips" id="rolePick"></div><p class="note" id="roleNote"></p></div>
+    <div><h3>2. 難易度</h3><div class="chips" id="diffPick"></div><p class="note" id="diffNote"></p></div>
+  </div>
+  <h2 style="font-size:22px;margin-top:8px">3. 選一個教案</h2>
+  <div id="caseList"></div>
 
   <label class="practice"><input type="checkbox" id="fPractice"> 練習模式：途中狀況不限時</label>
 
@@ -1806,11 +1813,29 @@ const val = (x, S) => typeof x === 'function' ? x(S) : x;
 const svgq = (id) => document.getElementById(id);
 const showEl = (id, on) => { const el = svgq(id); if (el) el.classList.toggle('hidden', !on); };
 
+// 職級：各階段配分（合計 100）、陷阱扣分、超時每分鐘扣分、未請示給藥扣分、等級切點
+// 護理師重交班與準備；專科護理師重途中判斷與預立醫囑；住院醫師重轉送決策與時效
+const ROLES = {
+  rn: { name: '護理師', w: { hand: 20, prep: 20, road: 35, arr: 15, eff: 10 }, bad: 3, effMin: 1, viol: 2, cut: [85, 70, 55], focus: '交班完整、出發前準備確實' },
+  np: { name: '專科護理師', w: { hand: 15, prep: 15, road: 45, arr: 15, eff: 10 }, bad: 3, effMin: 1, viol: 4, cut: [88, 73, 58], focus: '途中判斷、預立醫囑使用正確' },
+  pgy: { name: 'PGY', w: { hand: 20, prep: 15, road: 40, arr: 15, eff: 10 }, bad: 3, effMin: 1, viol: 2, cut: [85, 70, 55], focus: '各階段均衡' },
+  r: { name: '住院醫師', w: { hand: 15, prep: 15, road: 40, arr: 10, eff: 20 }, bad: 4, effMin: 2, viol: 4, cut: [90, 78, 65], focus: '轉送決策、夠了就走' },
+};
+// 難易度：作答秒數、陷阱選項數、交班卡標重點、通用事件機率、時間預算加減
+const DIFFS = {
+  easy: { name: '入門', sec: 90, harm: 1, hint: 1, uni: 0.3, slack: 3, desc: '作答 90 秒、陷阱較少、交班卡標出重點題' },
+  std: { name: '標準', sec: 60, harm: 2, hint: 0, uni: 0.5, slack: 0, desc: '作答 60 秒' },
+  hard: { name: '挑戰', sec: 40, harm: 9, hint: 0, uni: 1, slack: -1, desc: '作答 40 秒、陷阱全出、必有額外突發狀況' },
+};
+// 教案分類與星等（教案本身的難度，與上面的難易度設定分開）
+const SYS = [['心臟血管', ['stemi', 'aod']], ['神經', ['cva', 'psy']], ['創傷', ['stab', 'pelvis', 'burn']], ['感染與呼吸', ['flu', 'sepsis']], ['婦產', ['pree']]];
+const STARS = { cva: 2, stab: 2, psy: 3, flu: 3, stemi: 2, aod: 3, pelvis: 2, sepsis: 2, pree: 3, burn: 3 };
+const pref = { role: 'rn', diff: 'std' };
 // 出發前的時間預算：關鍵問題、清點與索取文件、必要與建議的準備都做完所需的時間，再加教案的緩衝
 function budget(c) {
   const q = c.handoff.qs.filter((x) => x.key).length * 0.5;
   const prep = c.prep.filter((p) => p.role === 'ess' || p.role === 'good').reduce((a, p) => a + p.min, 0);
-  return q + 0.5 + 1 + prep + (c.slack ?? 3);
+  return q + 0.5 + 1 + prep + (c.slack ?? 3) + (S && S.D ? S.D.slack : 0);
 }
 
 // 處置文字對應圖示：依序比對，先中先用（教案資料不必另外標圖示，新教案自動套用）
@@ -1906,6 +1931,7 @@ function start(c) {
     traps: [],      // 中了哪些陷阱（送統計）
     evScores: [], orderViol: 0, timeline: [], practice: $('fPractice').checked,
     family: !/沒有家人/.test(c.brief),
+    role: pref.role, diff: pref.diff, R: ROLES[pref.role], D: DIFFS[pref.diff],
   };
   c.setup(S);
   const pool = c.handoff.missPool || c.handoff.docs.slice(2);
@@ -2159,7 +2185,7 @@ function renderHandoff() {
     <div class="card"><h2>交班</h2><p>${esc(S.c.brief)}</p></div>
     ${cur ? `<div class="deck"><div class="under"></div>
       <div class="qcard" id="qcard"><span class="stamp y">問</span><span class="stamp n">跳過</span>
-        <small>想問${esc(h.who)}嗎？（剩 ${rest.length} 張）</small><p>${esc(cur.q)}</p>
+        <small>想問${esc(h.who)}嗎？（剩 ${rest.length} 張）${S.D.hint && cur.key ? '　<b style="color:var(--redk)">重點題</b>' : ''}</small><p>${esc(cur.q)}</p>
         <small>往右滑＝問（0.5 分鐘）　往左滑＝跳過</small></div></div>
       <div class="row"><button class="ghost" type="button" id="qNo">跳過</button><button class="go" type="button" id="qYes" style="flex:1">問</button></div>`
     : '<div class="card"><p>問題卡都看過了。</p></div>'}
@@ -2244,7 +2270,7 @@ function depart() {
   const uk = Object.keys(UNI);
   let u = null;
   if (!S.prep.has('o2') && (c.id === 'flu' || S.rng() < 0.5)) u = 'o2low';
-  else if (S.rng() < 0.5) u = uk[Math.floor(S.rng() * uk.length)];
+  else if (S.rng() < S.D.uni) u = uk[Math.floor(S.rng() * uk.length)];
   if (u) S.queue.splice(1 + Math.floor(S.rng() * (S.queue.length - 1)), 0, { id: u, src: 'uni' });
   S.phase = 2; steps();
   staff(false); setBg('amb'); tray([]);
@@ -2277,7 +2303,7 @@ function renderEvent(q, e) {
     const req = acts.filter((a) => a.req), harm = shuffle(S, acts.filter((a) => a.harm)).sort((a, b) => (b.crit | 0) - (a.crit | 0));
     const opt = shuffle(S, acts.filter((a) => !a.req && !a.harm && a.id !== 'call'));
     const hasCall = acts.find((a) => a.id === 'call');
-    const pick = [...req, ...harm.slice(0, req.length >= 5 ? 1 : 2)];
+    const pick = [...req, ...harm.slice(0, Math.max(1, S.D.harm - (req.length >= 5 ? 1 : 0)))];
     if (pick.length < 5 && opt.length) pick.push(opt[0]);
     // 有給藥選項時才需要「打電話請示」
     const needCall = pick.some((a) => a.order) || (hasCall && hasCall.req);
@@ -2292,7 +2318,7 @@ function renderEvent(q, e) {
   $('panel').innerHTML = `
     <div class="card"><h2>${esc(e.title)}</h2><p>${esc(text)}</p>
       ${S.practice ? '' : '<div class="timer" id="tmr"><i id="bar"></i></div>'}
-      <p class="hint">${e.single ? '點一個選項，再按執行。' : '把處置拖到病人身上，或點一下選取（可複選）。'}${S.practice ? '' : `　剩 <b id="sec">${EVENT_SEC}</b> 秒`}</p></div>
+      <p class="hint">${e.single ? '點一個選項，再按執行。' : '把處置拖到病人身上，或點一下選取（可複選）。'}${S.practice ? '' : `　剩 <b id="sec">${S.D.sec}</b> 秒`}</p></div>
     <div class="tiles">${acts.map((a) => tile(a.id, a.label, a.sub, false, 'data-a')).join('')}</div>
     <div class="row"><button class="go" type="button" id="doit" style="flex:1">執行（已選 <span id="nsel">0</span> 項）</button></div>`;
   const sync = () => {
@@ -2308,13 +2334,13 @@ function renderEvent(q, e) {
   $('tray').onclick = (ev) => { const b = ev.target.closest('[data-tr]'); if (b && S.phase === 2 && S.cur && !S.cur.sent) { S.cur.ch.delete(b.dataset.tr); sync(); } };
   sync();
   $('doit').onclick = submitEvent;
-  let left = EVENT_SEC;
+  let left = S.D.sec;
   clearInterval(tick);
   if (S.practice) return;
   tick = setInterval(() => {
     left--;
     const s = $('sec'); if (!s) return clearInterval(tick);
-    s.textContent = left; $('bar').style.width = (left / EVENT_SEC * 100) + '%';
+    s.textContent = left; $('bar').style.width = (left / S.D.sec * 100) + '%';
     if (left <= 10) { $('tmr').classList.add('low'); tone(1200, 0.03, 0.02); }
     if (left <= 0) { clearInterval(tick); S.cur.timeout = true; submitEvent(); }
   }, 1000);
@@ -2416,14 +2442,15 @@ function finish() {
   // 交班 20：關鍵問題 15＋文件 5
   const keyQ = c.handoff.qs.filter((q) => q.key);
   const askedKey = keyQ.filter((q) => S.asked.has(q.id)).length;
-  const pHand = 15 * askedKey / keyQ.length + (S.docGot ? 5 : 0);
+  const W = S.R.w;
+  const pHand = W.hand * (0.75 * askedKey / keyQ.length + (S.docGot ? 0.25 : 0));
   // 準備 15：必要項目 12＋加分項目 3，不該做的每項扣 3
   const ess = c.prep.filter((p) => p.role === 'ess'), good = c.prep.filter((p) => p.role === 'good');
   const bad = c.prep.filter((p) => (p.role === 'harm' || p.role === 'over') && S.prep.has(p.id));
-  const pPrep = Math.max(0, 12 * ess.filter((p) => S.prep.has(p.id)).length / ess.length + 3 * good.filter((p) => S.prep.has(p.id)).length / good.length - 3 * bad.length);
+  const pPrep = Math.max(0, W.prep * (0.8 * ess.filter((p) => S.prep.has(p.id)).length / ess.length + 0.2 * good.filter((p) => S.prep.has(p.id)).length / good.length) - S.R.bad * bad.length);
   // 途中 40
   const avg = S.evScores.length ? S.evScores.reduce((a, b) => a + b, 0) / S.evScores.length : 1;
-  const pRoad = Math.max(0, 40 * avg - 2 * S.orderViol);
+  const pRoad = Math.max(0, W.road * avg - S.R.viol * S.orderViol);
   // 到院 15：關鍵內容 12＋點交文件 3，講無關的每項扣 1（沒滑到的卡片當作不講）
   const it = S.arr.items, ch = S.arr.ch;
   const keyN = it.filter((x) => x.key).length, keyHit = it.filter((x, i) => x.key && ch.has(i)).length;
@@ -2431,33 +2458,35 @@ function finish() {
   for (const [i, x] of it.entries()) if (x.key && !ch.has(i)) { S.miss.push({ phase: '到院交班', t: '沒交班：' + x.t, why: '人到、資訊到、責任到，才是安全交接。', ref: 'L06' }); S.traps.push('arr:miss'); }
   if (noise) S.miss.push({ phase: '到院交班', t: `講了 ${noise} 項無關的內容`, why: '交班時間有限，講重點。', ref: 'L06', kind: 'w' });
   if (!S.arr.hand) S.miss.push({ phase: '到院交班', t: '沒有當面點交文件', why: '文件要當面點交，避免遺失。', ref: 'L06' });
-  const pArr = Math.max(0, 12 * keyHit / keyN + (S.arr.hand ? 3 : 0) - noise);
+  const pArr = Math.max(0, W.arr * (0.8 * keyHit / keyN + (S.arr.hand ? 0.2 : 0)) - noise);
   // 效率 10：交班加準備超過時間預算，每分鐘扣 1
   const used = S.handoffMin + S.prepMin;
   const over = Math.max(0, Math.ceil(used - budget(c)));
   if (over > 0) S.miss.push({ phase: '效率', t: `出發前花了 ${used} 分鐘（建議 ${budget(c)} 分鐘內）`, why: c.id === 'cva' ? '取栓有黃金時間，準備夠了就走。' : '轉送有時效，準備夠了就走。', ref: 'L05', kind: 'w' });
-  const pEff = Math.max(0, 10 - over);
+  const pEff = Math.max(0, W.eff - S.R.effMin * over);
   const parts = { hand: Math.round(pHand), prep: Math.round(pPrep), road: Math.round(pRoad), arr: Math.round(pArr), eff: Math.round(pEff) };
   const total = Math.min(100, Math.round(pHand + pPrep + pRoad + pArr + pEff));
-  const grade = total >= 85 ? 'A' : total >= 70 ? 'B' : total >= 55 ? 'C' : 'D';
+  const [ca, cb, cc] = S.R.cut;
+  const grade = total >= ca ? 'A' : total >= cb ? 'B' : total >= cc ? 'C' : 'D';
   const died = S.done.has('pea') || (S.crit || 0) >= 3;
   const worse = !died && (S.crit || 0) > 0;
   const outcome = died ? '病人到院時情況危急' : worse ? '病人到院時情況惡化' : '病人平安送達';
   const recs = store.get('xfer_recs', []);
   const n = (store.get('xfer_n', 0) || 0) + 1; store.set('xfer_n', n);
-  const rec = { d: new Date().toLocaleString('zh-TW', { hour12: false }), c: c.id, total, grade, outcome };
+  const rec = { d: new Date().toLocaleString('zh-TW', { hour12: false }), c: c.id, total, grade, outcome, role: S.role, diff: S.diff };
   recs.unshift(rec); store.set('xfer_recs', recs.slice(0, 20));
-  const sent = send({ k: 'end', case: c.id, mode: S.practice ? '練習' : '限時', n, total, grade, ...parts, outcome, used, orderViol: S.orderViol, events: [...S.done].join(','), traps: S.traps.join(','), seed: S.seed });
+  const sent = send({ k: 'end', case: c.id, mode: S.practice ? '練習' : '限時', role: S.R.name, diff: S.D.name, n, total, grade, ...parts, outcome, used, orderViol: S.orderViol, events: [...S.done].join(','), traps: S.traps.join(','), seed: S.seed });
   renderResult({ total, grade, parts, outcome, used, sent });
 }
 
 function renderResult(r) {
   const c = S.c;
-  const rows = [['交班', r.parts.hand, 20], ['出發前準備', r.parts.prep, 15], ['途中處置', r.parts.road, 40], ['到院交班', r.parts.arr, 15], ['效率', r.parts.eff, 10]];
+  const W = S.R.w;
+  const rows = [['交班', r.parts.hand, W.hand], ['出發前準備', r.parts.prep, W.prep], ['途中處置', r.parts.road, W.road], ['到院交班', r.parts.arr, W.arr], ['效率', r.parts.eff, W.eff]];
   const worst = S.miss.filter((m) => m.kind !== 'w');
   const title = r.grade === 'A' ? '漂亮的轉送' : r.grade === 'B' ? '大致安全，有幾處要注意' : r.grade === 'C' ? '病人有驚無險' : '這趟路上太多漏洞';
   $('res').innerHTML = `
-    <div class="score"><div class="big">${r.total}</div><div><h2>${title}</h2><p style="margin:4px 0 0">${esc(r.outcome)}｜等級 ${r.grade}｜出發前用了 ${r.used} 分鐘</p></div></div>
+    <div class="score"><div class="big">${r.total}</div><div><h2>${title}</h2><p style="margin:4px 0 0">${esc(r.outcome)}｜等級 ${r.grade}｜出發前用了 ${r.used} 分鐘</p><p class="note" style="margin:4px 0 0">${esc(S.R.name)}評分（重點：${esc(S.R.focus)}；A ≥ ${S.R.cut[0]}）｜難易度：${esc(S.D.name)}</p></div></div>
     <div class="bars">${rows.map(([t, v, m]) => `<div class="bar"><span>${t}</span><span class="t"><i style="width:${v / m * 100}%"></i></span><span>${v}／${m}</span></div>`).join('')}</div>
     <div class="card"><h2>要改進的地方（${worst.length} 項${S.miss.length > worst.length ? `，另有 ${S.miss.length - worst.length} 項提醒` : ''}）</h2>
       ${S.miss.length ? `<ul class="fb">${S.miss.map((m) => `<li class="${m.kind === 'w' ? 'w' : 'n'}"><b>${m.kind === 'w' ? '!' : '✗'}</b>【${esc(m.phase)}】${esc(m.t)}<small>${esc(m.why)}${m.ref ? `　出處：${REF[m.ref]}` : ''}</small></li>`).join('')}</ul>` : '<p>全部做到了。</p>'}
@@ -2501,12 +2530,30 @@ function renderRecs() {
   const recs = store.get('xfer_recs', []);
   const name = (id) => (CASES.find((c) => c.id === id) || {}).title || id;
   $('recTable').innerHTML = recs.length
-    ? `<tr><th>時間</th><th>教案</th><th>分數</th><th>結果</th></tr>${recs.map((r) => `<tr><td>${esc(r.d)}</td><td>${esc(name(r.c))}</td><td>${esc(r.total)}（${esc(r.grade)}）</td><td>${esc(r.outcome)}</td></tr>`).join('')}`
+    ? `<tr><th>時間</th><th>教案</th><th>職級／難易度</th><th>分數</th><th>結果</th></tr>${recs.map((r) => `<tr><td>${esc(r.d)}</td><td>${esc(name(r.c))}</td><td>${esc((ROLES[r.role] || ROLES.rn).name)}／${esc((DIFFS[r.diff] || DIFFS.std).name)}</td><td>${esc(r.total)}（${esc(r.grade)}）</td><td>${esc(r.outcome)}</td></tr>`).join('')}`
     : '<tr><td>還沒有紀錄。</td></tr>';
 }
 
-$('caseList').innerHTML = CASES.map((c) => `<button class="case" type="button" data-c="${c.id}"><em>${esc(c.tag)}</em><h3>${esc(c.title)}</h3><span>${esc(c.brief.slice(0, 46))}…</span></button>`).join('')
-  + '<button class="case rand" type="button" data-c="*"><em>考驗臨場反應</em><h3>隨機教案</h3><span>不知道會遇到哪一位病人。</span></button>';
+// 職級與難易度記在本機，下次自動帶入
+Object.assign(pref, store.get('xfer_pref', {}));
+if (!ROLES[pref.role]) pref.role = 'rn';
+if (!DIFFS[pref.diff]) pref.diff = 'std';
+function renderPicker() {
+  const seg = (k, tab) => Object.entries(tab).map(([id, x]) => `<button class="chip${pref[k] === id ? ' on' : ''}" type="button" data-${k}="${id}" aria-pressed="${pref[k] === id}">${esc(x.name)}</button>`).join('');
+  $('rolePick').innerHTML = seg('role', ROLES);
+  $('diffPick').innerHTML = seg('diff', DIFFS);
+  $('roleNote').textContent = `評分重點：${ROLES[pref.role].focus}（A 等級 ≥ ${ROLES[pref.role].cut[0]} 分）`;
+  $('diffNote').textContent = DIFFS[pref.diff].desc;
+  for (const k of ['role', 'diff']) for (const b of document.querySelectorAll(`[data-${k}]`)) b.onclick = () => { pref[k] = b.dataset[k]; store.set('xfer_pref', pref); renderPicker(); };
+}
+renderPicker();
+const card = (c) => `<button class="case" type="button" data-c="${c.id}"><em>${esc(c.tag)}<i class="stars" aria-label="難度 ${STARS[c.id] || 2} 顆星">${'★'.repeat(STARS[c.id] || 2)}${'☆'.repeat(3 - (STARS[c.id] || 2))}</i></em><h3>${esc(c.title)}</h3><span>${esc(c.brief.slice(0, 46))}…</span></button>`;
+const listed = new Set(SYS.flatMap(([, ids]) => ids));
+const groups = SYS.map(([n, ids]) => [n, ids.map((id) => CASES.find((c) => c.id === id)).filter(Boolean)]);
+const rest = CASES.filter((c) => !listed.has(c.id));
+if (rest.length) groups.push(['其他', rest]);
+$('caseList').innerHTML = groups.filter(([, cs]) => cs.length).map(([n, cs]) => `<h3 class="sysh">${esc(n)}</h3><div class="cases">${cs.map(card).join('')}</div>`).join('')
+  + '<div class="cases"><button class="case rand" type="button" data-c="*"><em>考驗臨場反應</em><h3>隨機教案</h3><span>不知道會遇到哪一位病人。</span></button></div>';
 for (const b of $('caseList').querySelectorAll('[data-c]')) b.onclick = () => {
   const id = b.dataset.c;
   start(id === '*' ? CASES[Math.floor(Math.random() * CASES.length)] : CASES.find((c) => c.id === id));

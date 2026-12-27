@@ -9,7 +9,7 @@
 const SHEET = '成績';
 const COLS = ['收件時間', '規則版本', '課程代碼', '教案', '裝置第幾局', '總分', '等級',
   '交班', '準備', '途中', '到院', '效率', '結果', '出發前分鐘', '未請示給藥', '事件', '中的陷阱',
-  '姓名', '員工編號', '單位', '亂數種子', '模式'];
+  '姓名', '員工編號', '單位', '亂數種子', '模式', '職級', '難易度'];
 
 function doPost(e) {
   try {
@@ -20,9 +20,9 @@ function doPost(e) {
     const txt = (x, len) => String(x == null ? '' : x).replace(/^[=+\-@]/, "'").slice(0, len);  // 防公式注入
     // 直接寫台北時間文字，不受試算表時區影響
     const row = [Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy/MM/dd HH:mm:ss'), d.v, txt(d.cls, 20), d.case, num(d.n, 100000), num(d.total, 100), txt(d.grade, 1),
-      num(d.hand, 20), num(d.prep, 15), num(d.road, 40), num(d.arr, 15), num(d.eff, 10), txt(d.outcome, 20),
+      num(d.hand, 30), num(d.prep, 30), num(d.road, 50), num(d.arr, 30), num(d.eff, 30), txt(d.outcome, 20),
       num(d.used, 200), num(d.orderViol, 50), txt(d.events, 300), txt(d.traps, 1000),
-      txt(d.name, 20), txt(d.emp, 20), txt(d.unit, 30), num(d.seed, 4294967296), txt(d.mode, 4)];
+      txt(d.name, 20), txt(d.emp, 20), txt(d.unit, 30), num(d.seed, 4294967296), txt(d.mode, 4), txt(d.role, 10), txt(d.diff, 4)];
     const lock = LockService.getScriptLock();
     lock.waitLock(10000);
     try { sheet().appendRow(row); } finally { lock.releaseLock(); }
