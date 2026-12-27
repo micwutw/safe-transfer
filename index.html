@@ -1851,9 +1851,11 @@ function make3D(T, MD, SU) {
   r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
   const scene = new T.Scene();
   scene.background = new T.Color('#e9eef2');
-  const cam = new T.PerspectiveCamera(46, 400 / 240, 0.05, 30);
+  const cam = new T.PerspectiveCamera(58, 400 / 240, 0.05, 30);
   // 鏡頭在車艙另一側、隨車人員的視線高度，看向擔架與後方牆面
-  const CAM0 = new T.Vector3(-0.12, 1.66, 2.2), AIM = new T.Vector3(-0.15, 0.78, -0.3);
+  // 車上鏡頭在車艙裡（空間窄），院內場景空間大用遠景
+  const CAMS = { amb: [[-0.1, 1.55, 1.4], [-0.2, 0.85, -0.45], 58], er: [[-0.12, 1.85, 2.3], [-0.15, 1.05, -0.3], 46], rx: [[-0.12, 1.85, 2.3], [-0.15, 1.05, -0.3], 46] };
+  const CAM0 = new T.Vector3(...CAMS.amb[0]), AIM = new T.Vector3(...CAMS.amb[1]);
   cam.position.copy(CAM0); cam.lookAt(AIM);
   // 測試用：?cam=x,y,z,ax,ay,az 指定鏡頭
   if (Q.get('cam')) { const c = Q.get('cam').split(',').map(Number); CAM0.set(c[0], c[1], c[2]); AIM.set(c[3], c[4], c[5]); }
@@ -1916,6 +1918,8 @@ function make3D(T, MD, SU) {
     g.fillStyle = '#555c63'; g.fillRect(0, 214, w, 42); g.fillStyle = '#f2f2f2'; for (let x = 0; x < w; x += 80) g.fillRect(x, 234, 44, 5);
   });
   street.t.wrapS = T.RepeatWrapping;
+  // 側窗用另一份貼圖，往反方向捲（車往駕駛座方向開，側邊景物往車尾退）
+  const sideStreet = ctex(1024, 256, (g) => g.drawImage(street.c, 0, 0)); sideStreet.t.wrapS = T.RepeatWrapping; sideStreet.t.repeat.set(0.45, 1);
   const floorTex = ctex(256, 256, (g) => { g.fillStyle = '#5b6570'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#66707b'; for (let y = 0; y < 256; y += 16) for (let x = (y / 16 % 2) * 8; x < 256; x += 16) { g.beginPath(); g.arc(x, y, 2.4, 0, 7); g.fill(); } });
   floorTex.t.wrapS = floorTex.t.wrapT = T.RepeatWrapping; floorTex.t.repeat.set(6, 4);
   const gownTex = ctex(128, 128, (g) => { g.fillStyle = '#b9d3e6'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#6f93b3'; for (let y = 8; y < 128; y += 16) for (let x = (y / 16 % 2) * 8 + 4; x < 128; x += 16) { g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill(); } });
@@ -1930,24 +1934,24 @@ function make3D(T, MD, SU) {
   // ---- 救護車後艙 ----
   {
     const g = rooms.amb, wallM = mat('#f2f5f8'), panelM = mat('#dde4ea'), cabM = mat('#c9d3dc');
-    add(Bx(4.2, 0.04, 2.4), mat('#ffffff', { map: floorTex.t, roughness: 0.9 }), 0, -0.02, 0.15, g, false);
-    add(Bx(3.9, 0.012, 0.12), shiny('#9ca6b0'), 0, 0.006, 0, g, false);           // 擔架固定軌
-    add(Bx(4.2, 2.0, 0.04), wallM, 0, 1.0, -1.0, g, false);                       // 側牆（擔架後方）
-    add(Bx(4.2, 0.04, 2.4), wallM, 0, 2.06, 0.15, g, false);                      // 天花板
+    add(Bx(3.4, 0.04, 2.0), mat('#ffffff', { map: floorTex.t, roughness: 0.9 }), 0, -0.02, 0.0, g, false);
+    add(Bx(3.2, 0.012, 0.12), shiny('#9ca6b0'), 0, 0.006, 0, g, false);           // 擔架固定軌
+    add(Bx(3.4, 1.9, 0.04), wallM, 0, 0.95, -1.0, g, false);                       // 側牆（擔架後方）
+    add(Bx(3.4, 0.04, 2.0), wallM, 0, 1.9, 0.0, g, false);                      // 天花板
     // 天花板與牆的圓弧轉角
-    const cove = new T.CylinderGeometry(0.28, 0.28, 4.2, 24, 1, true, Math.PI, Math.PI / 2);
-    const cv1 = add(cove, wallM, 0, 1.78, -0.72, g, false); cv1.rotation.z = Math.PI / 2; cv1.material = mat('#f2f5f8', { side: T.BackSide });
+    const cove = new T.CylinderGeometry(0.28, 0.28, 3.4, 24, 1, true, Math.PI, Math.PI / 2);
+    const cv1 = add(cove, wallM, 0, 1.62, -0.72, g, false); cv1.rotation.z = Math.PI / 2; cv1.material = mat('#f2f5f8', { side: T.BackSide });
     // LED 燈條、拉桿、點滴掛勾
-    for (const x of [-0.9, 0.5]) add(Bx(0.9, 0.02, 0.16), new T.MeshBasicMaterial({ color: '#ffffff' }), x, 2.035, 0.25, g, false);
-    const rail = add(Cy(0.016, 0.016, 3.6, 12), shiny('#c7ced5'), 0, 1.92, 0.42, g); rail.rotation.z = Math.PI / 2;
-    for (const x of [-1.6, -0.2, 1.2]) add(Cy(0.012, 0.012, 0.14, 8), shiny('#c7ced5'), x, 1.99, 0.42, g);
+    for (const x of [-0.9, 0.5]) add(Bx(0.9, 0.02, 0.16), new T.MeshBasicMaterial({ color: '#ffffff' }), x, 1.875, 0.2, g, false);
+    const rail = add(Cy(0.016, 0.016, 3.0, 12), shiny('#c7ced5'), 0, 1.78, 0.35, g); rail.rotation.z = Math.PI / 2;
+    for (const x of [-1.3, -0.2, 1.0]) add(Cy(0.012, 0.012, 0.1, 8), shiny('#c7ced5'), x, 1.84, 0.35, g);
     // 上方耗材櫃：透明拉門，裡面放耗材盒
-    for (let i = 0; i < 4; i++) {
-      const x = -1.55 + i * 0.62;
-      add(rbox(0.6, 0.38, 0.32, 0.015), cabM, x, 1.62, -0.82, g);
-      for (let k = 0; k < 4; k++) add(Bx(0.1 + rnd() * 0.04, 0.12 + rnd() * 0.08, 0.16), mat(['#f2f2f2', '#9fd3f2', '#f7c873', '#c8e6a0', '#f4a6a6'][Math.floor(rnd() * 5)]), x - 0.2 + k * 0.13, 1.54, -0.8, g);
-      add(Bx(0.56, 0.32, 0.01), glass('#bfe3ff', 0.28), x, 1.62, -0.655, g, false);
-      add(Bx(0.56, 0.02, 0.02), shiny('#aeb7c0'), x, 1.45, -0.65, g);
+    for (let i = 0; i < 3; i++) {
+      const x = -1.36 + i * 0.6;
+      add(rbox(0.58, 0.34, 0.3, 0.015), cabM, x, 1.56, -0.83, g);
+      for (let k = 0; k < 4; k++) add(Bx(0.1 + rnd() * 0.04, 0.12 + rnd() * 0.08, 0.16), mat(['#f2f2f2', '#9fd3f2', '#f7c873', '#c8e6a0', '#f4a6a6'][Math.floor(rnd() * 5)]), x - 0.2 + k * 0.13, 1.5, -0.8, g);
+      add(Bx(0.54, 0.29, 0.01), glass('#bfe3ff', 0.28), x, 1.56, -0.675, g, false);
+      add(Bx(0.54, 0.02, 0.02), shiny('#aeb7c0'), x, 1.41, -0.67, g);
     }
     // 牆面設備：氧氣出口與流量計、抽吸瓶、手套盒、針頭收集筒
     add(rbox(0.9, 0.36, 0.04, 0.01), panelM, -0.95, 1.22, -0.97, g);
@@ -1958,25 +1962,29 @@ function make3D(T, MD, SU) {
     add(Cy(0.072, 0.072, 0.03, 20), mat('#3a6fb0'), -0.98, 1.31, -0.9, g);
     add(Cy(0.068, 0.068, 0.07, 20), mat('#e9d9a6', { transparent: true, opacity: 0.7 }), -0.98, 1.13, -0.9, g, false);
     for (let i = 0; i < 3; i++) add(rbox(0.13, 0.07, 0.24, 0.008), mat(['#5b7fd6', '#8e6bd1', '#5b7fd6'][i]), -0.62, 1.12 + i * 0.075, -0.86, g);
-    add(rbox(0.16, 0.22, 0.12, 0.02), mat('#f2c230'), 1.6, 1.15, -0.9, g);
-    add(Bx(0.17, 0.03, 0.13), mat('#d8232a'), 1.6, 1.275, -0.9, g);
+    add(rbox(0.16, 0.22, 0.12, 0.02), mat('#f2c230'), 1.42, 1.55, -0.9, g);
+    add(Bx(0.17, 0.03, 0.13), mat('#d8232a'), 1.42, 1.675, -0.9, g);
+    // 側窗（家屬座位上方）：下半霧面玻璃，外面街景往車尾方向流過
+    add(rbox(0.74, 0.46, 0.04, 0.012), mat('#2b2f33'), 1.05, 1.22, -0.99, g);   // 窗框（圓角要小於厚度一半，否則會蓋到玻璃）
+    const sideWnd = add(new T.PlaneGeometry(0.66, 0.38), new T.MeshBasicMaterial({ map: sideStreet.t }), 1.05, 1.22, -0.955, g, false);
+    add(new T.PlaneGeometry(0.66, 0.15), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.75 }), 1.05, 1.105, -0.95, g, false);
     // 長條座椅（家屬坐）、床頭隨車人員座椅
-    add(rbox(1.0, 0.1, 0.42, 0.03), mat('#3f5b7a'), 1.05, 0.46, -0.72, g);
-    add(rbox(1.0, 0.45, 0.06, 0.03), mat('#3f5b7a'), 1.05, 0.78, -0.95, g);
-    add(Bx(1.0, 0.4, 0.4), cabM, 1.05, 0.2, -0.75, g);
-    add(rbox(0.46, 0.1, 0.46, 0.04), mat('#33475e'), -1.55, 0.5, 0.25, g);
-    add(rbox(0.08, 0.62, 0.46, 0.04), mat('#33475e'), -1.8, 0.86, 0.25, g);
-    add(Cy(0.03, 0.03, 0.45, 10), shiny('#8a949e'), -1.55, 0.23, 0.25, g);
+    add(rbox(0.9, 0.1, 0.42, 0.03), mat('#3f5b7a'), 1.05, 0.46, -0.72, g);
+    add(rbox(0.9, 0.45, 0.06, 0.03), mat('#3f5b7a'), 1.05, 0.78, -0.95, g);
+    add(Bx(0.9, 0.4, 0.4), cabM, 1.05, 0.2, -0.75, g);
+    add(rbox(0.42, 0.1, 0.44, 0.04), mat('#33475e'), -1.38, 0.5, 0.3, g);
+    add(rbox(0.08, 0.62, 0.44, 0.04), mat('#33475e'), -1.6, 0.86, 0.3, g);
+    add(Cy(0.03, 0.03, 0.45, 10), shiny('#8a949e'), -1.38, 0.23, 0.3, g);
     // 前方隔板：通往駕駛座的小窗，看得到擋風玻璃
-    add(Bx(0.04, 2.0, 2.4), wallM, -2.05, 1.0, 0.15, g, false);
+    add(Bx(0.04, 1.9, 2.0), wallM, -1.68, 0.95, 0.0, g, false);
     const cab = ctex(256, 128, (c, w, h) => { const sk = c.createLinearGradient(0, 0, 0, h); sk.addColorStop(0, '#9fd0f0'); sk.addColorStop(1, '#ffffff'); c.fillStyle = sk; c.fillRect(0, 0, w, h); c.fillStyle = '#555c63'; c.beginPath(); c.moveTo(0, h); c.lineTo(w * 0.45, h * 0.55); c.lineTo(w * 0.55, h * 0.55); c.lineTo(w, h); c.fill(); c.fillStyle = '#2b2f33'; c.fillRect(0, h * 0.78, w, h * 0.22); });
-    const cw = add(new T.PlaneGeometry(0.6, 0.32), new T.MeshBasicMaterial({ map: cab.t }), -2.025, 1.55, -0.2, g, false); cw.rotation.y = Math.PI / 2;
+    const cw = add(new T.PlaneGeometry(0.6, 0.32), new T.MeshBasicMaterial({ map: cab.t }), -1.655, 1.45, -0.2, g, false); cw.rotation.y = Math.PI / 2;
     // 後車門：兩扇門與車窗，街景往後退
-    add(Bx(0.04, 2.0, 2.4), wallM, 2.05, 1.0, 0.15, g, false);
+    add(Bx(0.04, 1.9, 2.0), wallM, 1.68, 0.95, 0.0, g, false);
     for (const z of [-0.55, 0.35]) {
-      const d = add(rbox(0.05, 1.8, 0.82, 0.02), panelM, 2.02, 0.95, z, g); d.castShadow = false;
-      const wnd = add(new T.PlaneGeometry(0.6, 0.42), new T.MeshBasicMaterial({ map: street.t }), 1.99, 1.45, z, g, false); wnd.rotation.y = -Math.PI / 2;
-      add(Bx(0.02, 0.06, 0.12), shiny('#aeb7c0'), 1.985, 1.0, z + (z < 0 ? 0.32 : -0.32), g);
+      const d = add(rbox(0.05, 1.75, 0.82, 0.02), panelM, 1.65, 0.9, z, g); d.castShadow = false;
+      const wnd = add(new T.PlaneGeometry(0.6, 0.42), new T.MeshBasicMaterial({ map: street.t }), 1.62, 1.35, z, g, false); wnd.rotation.y = -Math.PI / 2;
+      add(Bx(0.02, 0.06, 0.12), shiny('#aeb7c0'), 1.615, 0.95, z + (z < 0 ? 0.32 : -0.32), g);
     }
   }
   // ---- 轉出醫院急診 ----
@@ -2309,7 +2317,7 @@ function make3D(T, MD, SU) {
 
   // ================= 氧氣筒（床頭牆架） =================
   const tank = new T.Group(); scene.add(tank);
-  const tx = -1.55, tz = -0.72;
+  const tx = -1.45, tz = -0.75;
   add(Cy(0.09, 0.09, 0.85, 24), mat('#2e8b57', { roughness: 0.4 }), tx, 0.52, tz, tank);
   add(Sp(0.09, 24, 12), mat('#f2f2f2'), tx, 0.95, tz, tank);
   add(Cy(0.025, 0.025, 0.08, 12), shiny('#c9cfd6'), tx, 1.05, tz, tank);
@@ -2351,7 +2359,8 @@ function make3D(T, MD, SU) {
     for (const [k, g] of Object.entries(rooms)) g.visible = k === st.bg;
     const amb = st.bg === 'amb';
     tank.visible = amb;
-    top.position.y = LH[st.bg] || LH.amb; legsLow.visible = amb; legsHigh.visible = !amb;
+    top.position.y = LH[st.bg] || LH.amb;
+    if (!Q.get('cam')) { const c = CAMS[st.bg] || CAMS.amb; CAM0.set(...c[0]); AIM.set(...c[1]); cam.fov = c[2]; cam.updateProjectionMatrix(); } legsLow.visible = amb; legsHigh.visible = !amb;
     ivLine();
     const want = amb && st.fam ? (fams[st.caseId] ? st.caseId : 'cva') : null;
     for (const [k, p] of Object.entries(fams)) p.visible = k === want;
@@ -2410,7 +2419,7 @@ function make3D(T, MD, SU) {
     if (!box.isConnected || !box.clientWidth) return;
     drawMon(m);
     const moving = R.bg === 'amb';
-    if (moving) street.t.offset.x = (street.t.offset.x + dt * 0.12) % 1;
+    if (moving) { street.t.offset.x = (street.t.offset.x + dt * 0.12) % 1; sideStreet.t.offset.x = (sideStreet.t.offset.x - dt * 0.35 + 1) % 1; }
     // 車子行進：鏡頭與點滴輕微晃動
     cam.position.set(CAM0.x + (moving ? Math.sin(t * 1.3) * 0.008 : 0), CAM0.y + (moving ? Math.sin(t * 7.1) * 0.005 + Math.sin(t * 2.3) * 0.004 : 0), CAM0.z);
     cam.lookAt(AIM);
