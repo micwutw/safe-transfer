@@ -2,9 +2,9 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>轉出之前</title>
-<meta name="claude:search" content="轉診安全的教學遊戲。玩家扮演隨車護理師，接手交班、出發前準備、處理轉送途中的突發狀況，最後到院交班，結束後看評分與檢討。畫面是救護車後艙的生命徵象監視器加上選項按鈕，類似高擬真情境模擬或互動式案例練習。">
+<meta name="claude:search" content="轉診安全的教學遊戲。玩家扮演隨車護理師，滑卡片問交班、把裝備拖上救護車、把處置拖到病人身上處理轉送途中的突發狀況，最後到院交班，結束後看評分與檢討。畫面是救護車後艙插畫，有即時心電圖監視器、點滴、氧氣筒與病人表情變化。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
@@ -13,30 +13,29 @@
 --bg:light-dark(#ffffff,#15171a);--ink:light-dark(#17191c,#eef0f2);--sub:light-dark(#5b6168,#a9b0b8);
 --red:#d8232a;--redk:light-dark(#b3141b,#ff5a5f);--line:light-dark(#e3e5e8,#2c3036);--card:light-dark(#f4f5f7,#1f2226);
 --ok:light-dark(#127a3e,#4ad07f);--bad:light-dark(#c0141b,#ff6b6b);--warn:light-dark(#9a5b00,#ffb547);
---mon:#0b0d0f;--hr:#3df27a;--sp:#3fd8ff;--bp:#ff5d5d;--rr:#ffd84a}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+--hr:#3df27a;--sp:#3fd8ff;--bp:#ff5d5d;--rr:#ffd84a}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:3px solid var(--sp);outline-offset:2px}
 h1,h2,h3{line-height:1.15;margin:0}
-.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,4vw)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(12px,3vw)}
 .stripe{background:var(--red);color:#fff}
-.stripe .wrap{display:flex;align-items:center;gap:12px;min-height:56px;flex-wrap:wrap}
+.stripe .wrap{display:flex;align-items:center;gap:8px;min-height:52px}
 .stripe b{font-weight:900;font-size:20px;letter-spacing:.04em}
 .stripe .sp{flex:1}
-.stripe button{background:transparent;border:1px solid rgba(255,255,255,.6);border-radius:8px;min-height:40px;padding:0 12px;color:#fff}
+.stripe button{background:transparent;border:1px solid rgba(255,255,255,.6);border-radius:8px;min-height:38px;padding:0 10px;color:#fff;font-size:14px}
 .hidden{display:none!important}
 
 /* 首頁 */
-.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;padding:28px 0 8px}
-.hero h1{font-size:clamp(34px,6vw,52px);font-weight:900}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;padding:24px 0 8px}
+.hero h1{font-size:clamp(32px,6vw,50px);font-weight:900}
 .hero p{color:var(--sub);max-width:34em}
-.hero svg{width:100%;height:auto;display:block}
-@media(max-width:760px){.hero{grid-template-columns:1fr}.hero svg{max-height:220px}}
-.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:18px 0}
-.case{text-align:left;background:var(--card);border:2px solid transparent;border-radius:12px;padding:14px 16px;min-height:120px;display:flex;flex-direction:column;gap:4px}
+.hero .scenebox{pointer-events:none}
+@media(max-width:760px){.hero{grid-template-columns:1fr;gap:12px}}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:14px 0}
+.case{text-align:left;background:var(--card);border:2px solid transparent;border-radius:12px;padding:14px 16px;min-height:116px;display:flex;flex-direction:column;gap:4px}
 .case:hover{border-color:var(--red)}
 .case h3{font-size:18px}
 .case span{color:var(--sub);font-size:14px}
@@ -48,66 +47,114 @@ h1,h2,h3{line-height:1.15;margin:0}
 .field input{font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 details{background:var(--card);border-radius:12px;padding:12px 16px;margin:12px 0}
 summary{cursor:pointer;font-weight:700;min-height:28px}
-.note{font-size:14px;color:var(--sub)}
+.note{font-size:14px;color:var(--sub);margin:4px 0}
 .practice{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700}.practice input{width:22px;height:22px;accent-color:var(--red)}
 .foot{font-size:13px;color:var(--sub);padding:24px 0 40px;border-top:1px solid var(--line);margin-top:24px}
 
 /* 遊戲畫面 */
-.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 0}
-.steps{display:flex;gap:4px;flex:1 1 300px}
+.top{display:flex;gap:10px;align-items:center;padding:8px 0}
+.top strong{font-size:15px;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps{display:flex;gap:4px;flex:1 1 120px}
 .steps i{flex:1;height:8px;border-radius:4px;background:var(--line)}
 .steps i.on{background:var(--red)}
 .steps i.done{background:light-dark(#f2a7aa,#7a2a2d)}
-.clock{font-family:"Chakra Petch",monospace;font-weight:700;font-size:18px}
-.stage{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;align-items:start;padding-bottom:28px}
-@media(max-width:820px){.stage{grid-template-columns:1fr}}
-.mon{background:var(--mon);color:#fff;border-radius:14px;padding:12px;border:6px solid #2a2e33;box-shadow:0 6px 0 #1a1d20}
-.mon .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.vit{background:#121518;border-radius:8px;padding:6px 10px}
-.vit small{display:block;font-size:13px;opacity:.75}
-.vit b{font-family:"Chakra Petch",monospace;font-size:30px;line-height:1.1}
-.vit.alarm{box-shadow:inset 0 0 0 2px #ff3b3b}
-@media(prefers-reduced-motion:no-preference){.vit.alarm{animation:blink 1s steps(2) infinite}@keyframes blink{50%{box-shadow:inset 0 0 0 2px transparent}}}
-.rhythm{font-family:"Chakra Petch",monospace;color:var(--hr);font-size:15px;margin-top:8px}
-.ecg{width:100%;height:46px;display:block;margin-top:6px}
-.lines{margin-top:10px;font-size:14px;color:#cfd5db}
-.lines div{padding:3px 0;border-top:1px solid #23282d}
-/* 手機：監視器縮成一排，讓狀況描述留在第一屏 */
-@media(max-width:820px){.mon{padding:8px;border-width:4px}.mon .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.vit{padding:4px 8px}.vit b{font-size:22px}#vBP{grid-column:span 2!important}.ecg{height:28px}.lines{font-size:13px;margin-top:6px}.lines div{padding:1px 0}}
-.scene{display:flex;flex-direction:column;gap:12px}
-.card{background:var(--card);border-radius:12px;padding:14px 16px}
-.card h2{font-size:22px;margin-bottom:6px}
-.say{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
-.say b{flex:none;font-size:13px;background:var(--ink);color:var(--bg);border-radius:6px;padding:2px 8px;margin-top:3px}
-.say.me b{background:var(--red);color:#fff}
-.say p{margin:0}
-.log{max-height:300px;overflow:auto}
-.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
-.act{text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:52px;display:flex;gap:10px;align-items:flex-start}
-.act:hover{border-color:var(--sub)}
-.act[aria-pressed=true]{border-color:var(--red);background:light-dark(#fff0f0,#2a1618)}
-.act .box{flex:none;width:20px;height:20px;border-radius:5px;border:2px solid var(--sub);margin-top:3px}
-.act[aria-pressed=true] .box{background:var(--red);border-color:var(--red)}
-.act small{display:block;color:var(--sub);font-size:13px}
-.act:disabled{opacity:.55;cursor:default}
-.go{background:var(--red);color:#fff;border:0;border-radius:10px;min-height:52px;padding:0 22px;font-weight:900;font-size:18px}
+.clock{font-family:"Chakra Petch",monospace;font-weight:700;font-size:17px;white-space:nowrap}
+.stage{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start;padding-bottom:28px}
+.stage .left{position:sticky;top:8px}
+@media(max-width:820px){.stage{grid-template-columns:1fr;gap:10px}.stage .left{position:sticky;top:0;z-index:5;background:var(--bg);padding-bottom:4px}}
+
+/* 場景 */
+.scenebox{position:relative;width:100%;aspect-ratio:400/240;border-radius:14px;overflow:hidden;background:#dfe7ee;user-select:none;-webkit-user-select:none}
+.scenebox svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scenebox.over{outline:4px dashed var(--red);outline-offset:-4px}
+.scenebox.over::after{content:"放開＝執行到病人身上";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--red);color:#fff;font-weight:900;padding:6px 14px;border-radius:999px;font-size:15px}
+.bub{position:absolute;max-width:52%;background:#fff;color:#17191c;border-radius:12px;padding:6px 10px;font-size:clamp(12px,1.6vw,15px);line-height:1.45;box-shadow:0 3px 10px rgba(0,0,0,.25);opacity:0;transform:translateY(6px);transition:.25s;pointer-events:none}
+.bub.on{opacity:1;transform:none}
+.bub b{display:block;font-size:.8em;color:#b3141b}
+.banner{position:absolute;left:0;right:0;bottom:0;background:var(--red);color:#fff;font-weight:900;font-size:clamp(13px,1.8vw,17px);padding:4px 12px;transform:translateY(100%);transition:transform .3s}
+.banner.on{transform:none}
+@media(prefers-reduced-motion:no-preference){.banner.flash{animation:flash .45s 3}@keyframes flash{50%{background:#7a0f13}}}
+.tray{position:absolute;left:6px;bottom:32px;display:flex;flex-wrap:wrap;gap:4px;max-width:46%}
+.tray button{width:30px;height:30px;border-radius:8px;border:2px solid #fff;background:var(--red);color:#fff;padding:3px;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.tray svg{width:100%;height:100%;position:static}
+@media(prefers-reduced-motion:no-preference){.tray button{animation:pop .3s}@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.2)}}}
+.lines{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:6px;font-size:13px}
+.lines span{background:var(--card);border-radius:6px;padding:1px 8px}
+@media(max-width:820px){.lines{font-size:12px;max-height:44px;overflow:auto}}
+
+/* SVG 動畫 */
+#road{animation:none}
+.moving #road{animation:road 2.4s linear infinite}
+@keyframes road{to{transform:translateX(-200px)}}
+.drop{animation:drip 1.4s linear infinite}
+@keyframes drip{0%{transform:translateY(0);opacity:1}80%{opacity:1}100%{transform:translateY(9px);opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+.moving #cab{animation:bump 1.1s ease-in-out infinite}@keyframes bump{50%{transform:translateY(.8px)}}
+#pt.seiz{animation:seiz .12s linear infinite}@keyframes seiz{50%{transform:translate(1.2px,-1px)}}
+#pt.agit{animation:agit .5s ease-in-out infinite}@keyframes agit{50%{transform:translate(-1px,-1px) rotate(-.5deg)}}
+#alm.on{animation:alm .5s steps(2) infinite}@keyframes alm{50%{opacity:.15}}
+.vtxt.alarm{animation:alm .5s steps(2) infinite}}
+#face{transition:fill .8s}
+
+/* 操作區 */
+.panel{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border-radius:12px;padding:12px 14px}
+.card h2{font-size:20px;margin-bottom:4px}
+.card p{margin:4px 0}
+.go{background:var(--red);color:#fff;border:0;border-radius:10px;min-height:50px;padding:0 20px;font-weight:900;font-size:17px}
 .go:disabled{opacity:.5}
-.ghost{background:transparent;border:2px solid var(--line);border-radius:10px;min-height:48px;padding:0 16px;font-weight:700}
-.timer{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0}
-.timer i{display:block;height:100%;background:var(--red);width:100%}
-.docs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.doc{font-size:14px;border-radius:999px;padding:4px 10px;background:var(--bg);border:1px solid var(--line)}
-.doc.miss{border-color:var(--bad);color:var(--bad);font-weight:700}
-.doc.ok{border-color:var(--ok);color:var(--ok)}
-.fb{list-style:none;margin:8px 0 0;padding:0}
-.fb li{padding:8px 0;border-top:1px solid var(--line)}
+.ghost{background:transparent;border:2px solid var(--line);border-radius:10px;min-height:46px;padding:0 14px;font-weight:700}
+.timer{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 2px}
+.timer i{display:block;height:100%;background:var(--red);width:100%;transition:width 1s linear}
+.timer.low i{background:#ff7a00}
+.hint{font-size:13px;color:var(--sub)}
+
+/* 工具磚：可拖曳也可點 */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tile{display:flex;gap:8px;align-items:center;text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 10px;min-height:56px;touch-action:none;font-size:15px;line-height:1.35}
+.tile .ic{flex:none;width:34px;height:34px;border-radius:9px;background:var(--card);padding:5px;color:var(--ink)}
+.tile .ic svg{width:100%;height:100%;display:block}
+.tile small{display:block;color:var(--sub);font-size:12px}
+.tile[aria-pressed=true]{border-color:var(--red);background:light-dark(#fff0f0,#2a1618)}
+.tile[aria-pressed=true] .ic{background:var(--red);color:#fff}
+.tile.lifting{opacity:.35}
+.dragghost{position:fixed;left:0;top:0;z-index:99;pointer-events:none;width:180px;box-shadow:0 10px 24px rgba(0,0,0,.35);transform-origin:center}
+
+/* 滑卡 */
+.deck{position:relative;min-height:150px}
+.qcard{position:relative;background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:16px 18px;min-height:140px;display:flex;flex-direction:column;justify-content:center;gap:6px;touch-action:pan-y;box-shadow:0 6px 0 var(--line);cursor:grab;transition:transform .25s,opacity .25s}
+.qcard.drag{transition:none}
+.qcard p{font-size:19px;font-weight:700;margin:0}
+.qcard small{color:var(--sub)}
+.qcard .stamp{position:absolute;top:10px;font-weight:900;font-size:18px;border:3px solid;border-radius:8px;padding:0 8px;opacity:0}
+.qcard .stamp.y{right:12px;color:var(--ok);transform:rotate(8deg)}
+.qcard .stamp.n{left:12px;color:var(--sub);transform:rotate(-8deg)}
+.qcard[data-dir=y] .stamp.y,.qcard[data-dir=n] .stamp.n{opacity:1}
+.deck .under{position:absolute;inset:8px 8px -6px;background:var(--card);border-radius:16px;z-index:-1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:14px;border-radius:999px;padding:4px 12px;background:var(--bg);border:1px solid var(--line);min-height:34px}
+.chip.ok{border-color:var(--ok);color:var(--ok)}
+.chip.miss{border-color:var(--bad);color:var(--bad);font-weight:700}
+.chip.on{border-color:var(--red);background:light-dark(#fff0f0,#2a1618)}
+.log{max-height:240px;overflow:auto}
+.say{margin:6px 0;font-size:15px}
+.say b{font-size:12px;background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 7px;margin-right:6px}
+.say.me b{background:var(--red);color:#fff}
+.tbar{position:relative;height:14px;background:var(--line);border-radius:7px;margin:8px 0 4px}
+.tbar i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:var(--ok);transition:width .3s}
+.tbar i.over{background:var(--bad)}
+.tbar b{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cols h3{font-size:14px;color:var(--sub);margin-bottom:4px}
+.fb{list-style:none;margin:6px 0 0;padding:0}
+.fb li{padding:7px 0;border-top:1px solid var(--line)}
 .fb li b{margin-right:6px}
 .fb .y b{color:var(--ok)}.fb .n b{color:var(--bad)}.fb .w b{color:var(--warn)}
 .fb small{display:block;color:var(--sub)}
+.sheet{position:fixed;inset:auto 0 0 0;max-height:75vh;overflow:auto;background:var(--bg);border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.3);padding:14px 16px 20px;z-index:50;max-width:640px;margin:0 auto}
 
 /* 結算 */
-.res{padding:24px 0}
+.res{padding:20px 0}
 .score{display:flex;gap:24px;align-items:center;flex-wrap:wrap;background:var(--red);color:#fff;border-radius:14px;padding:18px 22px}
 .score .big{font-family:"Chakra Petch",monospace;font-size:72px;font-weight:700;line-height:1}
 .score h2{font-size:clamp(24px,4vw,34px)}
@@ -127,38 +174,50 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
 </head>
 <body>
 
-<div class="stripe"><div class="wrap"><b>轉出之前</b><span class="sp"></span><button id="home" class="hidden" type="button">回首頁</button></div></div>
+<!-- 圖示（工具磚用） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<g id="i-phone" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 4 5a2 2 0 0 1 2-2z"/></g>
+<g id="i-drug" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4M19 5l-10 10-5 1 1-5L15 1M11 7l2 2M8 10l2 2M4 20l3-3"/></g>
+<g id="i-iv" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8v9a4 4 0 0 1-8 0zM12 15v3c0 3 3 4 7 4M8 6h8"/></g>
+<g id="i-stop" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9v6M14 9v6"/></g>
+<g id="i-o2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="7" width="8" height="15" rx="3"/><path d="M10 3h4v4h-4zM14 4h4"/><text x="12" y="17" font-size="6" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700">O₂</text></g>
+<g id="i-airway" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><ellipse cx="9" cy="12" rx="6" ry="5"/><path d="M15 12h3M18 9v6l3-1v-4z"/></g>
+<g id="i-suction" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="12" width="9" height="9" rx="2"/><path d="M7 12V8c0-3 3-5 7-5h3c2 0 4 2 4 4"/><path d="M5 16h5"/></g>
+<g id="i-vitals" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 3v6a5 5 0 0 0 10 0V3M10 14v2a5 5 0 0 0 10 0v-3"/><circle cx="20" cy="11" r="2"/></g>
+<g id="i-talk" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 5h18v11H10l-5 4v-4H3z"/><path d="M7 10h10" stroke-linecap="round"/></g>
+<g id="i-restraint" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="9" width="20" height="6" rx="2"/><rect x="9" y="6" width="6" height="12" rx="1"/></g>
+<g id="i-position" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19h20M3 19V8M3 15h18v4"/><circle cx="7" cy="11" r="2"/><path d="M10 12l9-3"/></g>
+<g id="i-bleed" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3c3 5 6 8 6 12a6 6 0 0 1-12 0c0-4 3-7 6-12z"/><path d="M9 15h6M12 12v6" stroke-linecap="round"/></g>
+<g id="i-cpr" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/><path d="M7 11h3l1-2 2 4 1-2h3" stroke-linecap="round"/></g>
+<g id="i-shock" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></g>
+<g id="i-car" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 16l2-7h11l5 4v3z"/><circle cx="7" cy="17" r="2"/><circle cx="16" cy="17" r="2"/><path d="M11 9v4h7"/></g>
+<g id="i-shield" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></g>
+<g id="i-record" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 10h8M8 14h8M8 18h5"/></g>
+<g id="i-cup" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8h12l-1 13H6zM17 10h2a2 2 0 0 1 0 4h-2M8 4c0-1 1-2 2-2M12 5c0-1 1-2 2-2"/></g>
+<g id="i-eye" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g>
+<g id="i-hand" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5a2 2 0 0 1 4 0v6M12 10V4a2 2 0 0 1 4 0v7M16 9a2 2 0 0 1 4 0v5a7 7 0 0 1-14 0v-2a2 2 0 0 1 4 0"/></g>
+<g id="i-doc" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7h7l2 2h9v11H3z"/></g>
+<g id="i-monitor" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M5 11h3l2-4 3 7 2-3h4M8 21h8M12 17v4" stroke-linecap="round"/></g>
+</defs>
+</svg>
+
+<div class="stripe"><div class="wrap"><b>轉出之前</b><span class="sp"></span>
+  <button id="notesBtn" class="hidden" type="button">交班筆記</button>
+  <button id="sndBtn" type="button" aria-pressed="true">聲音 開</button>
+  <button id="home" class="hidden" type="button">回首頁</button></div></div>
 
 <!-- 首頁 -->
 <main id="vHome" class="wrap">
   <section class="hero">
     <div>
       <h1>病人上車之後，<br>只剩你和你帶上去的東西</h1>
-      <p>你是隨車護理師。接手交班、出發前準備、處理路上的狀況，最後到院交班。每多問一句、多做一項準備都要花時間，少做一項，路上出事就沒人能補。</p>
+      <p>你是隨車護理師。滑卡片問交班、把裝備拖上車、把處置拖到病人身上，最後到院交班。每多問一句、多做一項準備都要花時間；少做一項，路上出事就沒人能補。</p>
     </div>
-    <svg viewBox="0 0 520 260" role="img" aria-label="救護車後艙">
-      <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2b3a"/><stop offset="1" stop-color="#3b4f63"/></linearGradient></defs>
-      <rect width="520" height="260" rx="16" fill="url(#sky)"/>
-      <circle cx="440" cy="52" r="20" fill="#f4f1d0" opacity=".9"/>
-      <rect x="0" y="200" width="520" height="60" fill="#23272b"/>
-      <g fill="#f2f2f2" opacity=".6"><rect x="20" y="228" width="60" height="6"/><rect x="140" y="228" width="60" height="6"/><rect x="260" y="228" width="60" height="6"/><rect x="380" y="228" width="60" height="6"/></g>
-      <ellipse cx="250" cy="206" rx="200" ry="8" fill="#000" opacity=".35"/>
-      <path d="M70 80 h250 v120 H70z" fill="#fafafa"/>
-      <path d="M320 104 h62 l52 46 v50 H320z" fill="#f0f0f0"/>
-      <path d="M332 114 h46 l38 34 h-84z" fill="#8fb6d6"/>
-      <path d="M70 80 h250 v10 H70z" fill="#e6e6e6"/>
-      <rect x="70" y="150" width="364" height="16" fill="#d8232a"/>
-      <rect x="160" y="100" width="44" height="44" rx="4" fill="#d8232a"/><rect x="176" y="106" width="12" height="32" fill="#fff"/><rect x="166" y="116" width="32" height="12" fill="#fff"/>
-      <rect x="250" y="66" width="40" height="14" rx="3" fill="#ff3b3b"/><rect x="100" y="66" width="40" height="14" rx="3" fill="#3f8cff"/>
-      <rect x="80" y="96" width="60" height="44" rx="4" fill="#0b0d0f"/>
-      <polyline points="84,122 94,122 98,110 103,132 108,122 118,122 122,114 126,122 136,122" fill="none" stroke="#3df27a" stroke-width="2"/>
-      <circle cx="130" cy="200" r="24" fill="#1a1a1a"/><circle cx="130" cy="200" r="10" fill="#9aa1a8"/>
-      <circle cx="370" cy="200" r="24" fill="#1a1a1a"/><circle cx="370" cy="200" r="10" fill="#9aa1a8"/>
-      <text x="230" y="140" font-size="18" font-weight="900" fill="#d8232a" font-family="Noto Sans TC, sans-serif">救護車</text>
-    </svg>
+    <div id="heroSlot"></div>
   </section>
 
-  <h2 style="font-size:22px;margin-top:12px">選一個教案</h2>
+  <h2 style="font-size:22px;margin-top:8px">選一個教案</h2>
   <div class="cases" id="caseList"></div>
 
   <label class="practice"><input type="checkbox" id="fPractice"> 練習模式：途中狀況不限時</label>
@@ -175,11 +234,11 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
 
   <details>
     <summary>玩法</summary>
-    <p><b>1. 交班：</b>交班的人不會什麼都講。點問題去問，每問一題花 1 分鐘；記得清點文件。</p>
-    <p><b>2. 出發前準備：</b>勾選要做的準備，每項都要花時間。該做的沒做，路上會出事；不必要的拖太久也扣分。</p>
-    <p><b>3. 轉送途中：</b>每個狀況可以複選處置，有時間限制。給藥需要醫囑：預立醫囑沒涵蓋的，要同時選「打電話請示轉出醫師」。</p>
-    <p><b>4. 到院交班：</b>勾選要交班的內容，該講的要講，無關的別講。</p>
-    <p>每次的事件、順序、交班漏掉的東西都不一樣。</p>
+    <p><b>1. 交班：</b>問題卡片往右滑＝問（0.5 分鐘），往左滑＝跳過；也可以按下方按鈕。記得打開文件袋清點。</p>
+    <p><b>2. 出發前準備：</b>把要做的準備拖到上方畫面（或點一下）。每項都花時間，該做的沒做路上會出事，不必要的拖太久也扣分。</p>
+    <p><b>3. 轉送途中：</b>狀況發生時，把處置拖到病人身上（可以複選），按「執行」。給藥需要醫囑：預立醫囑沒涵蓋的，要同時「打電話請示」。</p>
+    <p><b>4. 到院交班：</b>每張卡片往右滑＝要講，往左滑＝不講；最後當面點交文件。</p>
+    <p>右上角「交班筆記」隨時可以翻回交班內容。每次的事件、順序、交班漏掉的東西都不一樣。</p>
   </details>
 
   <details id="recBox">
@@ -199,32 +258,155 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
   <div class="top">
     <strong id="gTitle"></strong>
     <div class="steps" id="steps" aria-label="進度"><i></i><i></i><i></i><i></i></div>
-    <span class="clock" id="clock">00:00</span>
+    <span class="clock" id="clock"></span>
   </div>
   <div class="stage">
-    <aside class="mon" aria-label="生命徵象監視器">
-      <div class="grid">
-        <div class="vit" id="vHR"><small style="color:var(--hr)">HR</small><b style="color:var(--hr)">--</b></div>
-        <div class="vit" id="vSP"><small style="color:var(--sp)">SpO₂ %</small><b style="color:var(--sp)">--</b></div>
-        <div class="vit" id="vBP" style="grid-column:1/-1"><small style="color:var(--bp)">BP mmHg</small><b style="color:var(--bp)">--</b></div>
-        <div class="vit" id="vRR"><small style="color:var(--rr)">RR</small><b style="color:var(--rr)">--</b></div>
-        <div class="vit" id="vGCS"><small>GCS</small><b>--</b></div>
-      </div>
-      <svg class="ecg" id="ecg" viewBox="0 0 300 46" preserveAspectRatio="none"><polyline id="ecgLine" fill="none" stroke="#3df27a" stroke-width="2"/></svg>
-      <div class="rhythm" id="rhythm"></div>
+    <div class="left">
+      <div id="sceneSlot"></div>
       <div class="lines" id="tubes"></div>
-    </aside>
-    <section class="scene" id="scene"></section>
+    </div>
+    <section class="panel" id="panel"></section>
   </div>
 </main>
 
 <!-- 結算 -->
 <main id="vRes" class="wrap hidden"><div class="res" id="res"></div></main>
 
+<div class="sheet hidden" id="sheet" role="dialog" aria-label="交班筆記"></div>
+
+<!-- 場景：救護車後艙（同一份 SVG 依階段切換背景） -->
+<template id="sceneTpl">
+<div class="scenebox" id="sceneBox">
+<svg viewBox="0 0 400 240" aria-label="救護車後艙">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ec5ea"/><stop offset="1" stop-color="#d8eefa"/></linearGradient>
+    <clipPath id="win"><rect x="66" y="16" width="134" height="62" rx="8"/></clipPath>
+  </defs>
+  <g id="cab">
+  <!-- 救護車內 -->
+  <g id="bgAmb">
+    <rect width="400" height="240" fill="#e4ebf1"/>
+    <rect y="0" width="400" height="8" fill="#c9d3dc"/>
+    <rect x="0" y="214" width="400" height="26" fill="#9aa7b3"/>
+    <g clip-path="url(#win)">
+      <rect x="66" y="16" width="134" height="62" fill="url(#sky)"/>
+      <g id="road">
+        <g fill="#b7c6d3"><rect x="60" y="40" width="22" height="30"/><rect x="88" y="30" width="16" height="40"/><rect x="118" y="44" width="26" height="26"/><rect x="160" y="34" width="18" height="36"/><rect x="190" y="46" width="20" height="24"/><rect x="226" y="36" width="24" height="34"/></g>
+        <g fill="#6fae6a"><circle cx="76" cy="66" r="7"/><circle cx="132" cy="64" r="8"/><circle cx="182" cy="66" r="6"/><circle cx="238" cy="64" r="8"/></g>
+        <g fill="#b7c6d3" transform="translate(200 0)"><rect x="60" y="40" width="22" height="30"/><rect x="88" y="30" width="16" height="40"/><rect x="118" y="44" width="26" height="26"/><rect x="160" y="34" width="18" height="36"/><rect x="190" y="46" width="20" height="24"/><rect x="226" y="36" width="24" height="34"/></g>
+        <g fill="#6fae6a" transform="translate(200 0)"><circle cx="76" cy="66" r="7"/><circle cx="132" cy="64" r="8"/><circle cx="182" cy="66" r="6"/><circle cx="238" cy="64" r="8"/></g>
+        <rect x="0" y="70" width="600" height="10" fill="#555c63"/>
+        <g fill="#f2f2f2"><rect x="70" y="74" width="16" height="2"/><rect x="110" y="74" width="16" height="2"/><rect x="150" y="74" width="16" height="2"/><rect x="190" y="74" width="16" height="2"/><rect x="230" y="74" width="16" height="2"/><rect x="270" y="74" width="16" height="2"/><rect x="310" y="74" width="16" height="2"/><rect x="350" y="74" width="16" height="2"/><rect x="390" y="74" width="16" height="2"/></g>
+      </g>
+    </g>
+    <rect x="66" y="16" width="134" height="62" rx="8" fill="none" stroke="#b5c0ca" stroke-width="4"/>
+    <rect x="206" y="14" width="34" height="64" rx="4" fill="#d3dce4"/><rect x="210" y="20" width="26" height="24" rx="2" fill="#c3ced8"/><rect x="210" y="48" width="26" height="24" rx="2" fill="#c3ced8"/>
+    <rect x="0" y="100" width="20" height="114" fill="#d3dce4"/>
+  </g>
+  <!-- 轉出醫院急診 -->
+  <g id="bgEr" class="hidden">
+    <rect width="400" height="240" fill="#eef1ea"/>
+    <rect x="0" y="214" width="400" height="26" fill="#c8cdc2"/>
+    <rect x="70" y="14" width="96" height="30" rx="4" fill="#d8232a"/><text x="118" y="35" font-size="17" font-weight="900" fill="#fff" text-anchor="middle" font-family="Noto Sans TC,sans-serif">急診</text>
+    <rect x="176" y="10" width="60" height="96" fill="#dfe5d8"/><path d="M180 10v96M190 10v96M200 10v96M210 10v96M220 10v96M230 10v96" stroke="#cfd6c6" stroke-width="3"/>
+  </g>
+  <!-- 接收醫院 -->
+  <g id="bgRx" class="hidden">
+    <rect width="400" height="240" fill="#eaeef6"/>
+    <rect x="0" y="214" width="400" height="26" fill="#c2c9d6"/>
+    <rect x="66" y="14" width="140" height="30" rx="4" fill="#2f5fb3"/><text x="136" y="35" font-size="15" font-weight="900" fill="#fff" text-anchor="middle" font-family="Noto Sans TC,sans-serif">接收醫院 急診</text>
+  </g>
+
+  <!-- 氧氣筒 -->
+  <g id="tank">
+    <rect x="356" y="124" width="22" height="88" rx="8" fill="#2e8b57"/><rect x="356" y="124" width="22" height="18" rx="8" fill="#f4f4f4"/>
+    <circle cx="367" cy="118" r="9" fill="#fff" stroke="#555" stroke-width="2"/>
+    <path d="M361 121a7 7 0 0 1 12 0" fill="none" stroke="#d8232a" stroke-width="2"/>
+    <line id="needle" x1="367" y1="118" x2="367" y2="111" stroke="#222" stroke-width="2" stroke-linecap="round" style="transition:transform .8s;transform-origin:367px 118px"/>
+  </g>
+  <!-- 點滴架、幫浦 -->
+  <g id="iv">
+    <line x1="40" y1="18" x2="40" y2="210" stroke="#8a949e" stroke-width="3"/><line x1="28" y1="210" x2="52" y2="210" stroke="#8a949e" stroke-width="4"/>
+    <path d="M30 22h20v26a10 6 0 0 1-20 0z" fill="#e8f4ff" stroke="#9bb" stroke-width="1.5"/>
+    <rect x="34" y="34" width="12" height="10" fill="#ffd84a" opacity=".7" id="bagLbl"/>
+    <rect x="37" y="56" width="6" height="12" rx="2" fill="#fff" stroke="#9bb"/>
+    <circle class="drop" cx="40" cy="59" r="1.6" fill="#7ab8ff"/>
+    <rect x="28" y="86" width="24" height="20" rx="3" fill="#f4f4f4" stroke="#8a949e"/><rect x="31" y="89" width="18" height="8" rx="1" fill="#0b0d0f"/><text id="pumpTxt" x="40" y="95.5" font-size="5" fill="#3df27a" text-anchor="middle" font-family="Chakra Petch,monospace">RUN</text>
+    <path id="ivLine" d="M40 68 C40 80 44 120 70 140 S150 150 170 152" fill="none" stroke="#bcd" stroke-width="1.5"/>
+  </g>
+  <!-- 家屬 -->
+  <g id="fam" class="hidden" transform="translate(-50 14)">
+    <rect x="296" y="128" width="40" height="44" rx="12" fill="#7b8fb8"/>
+    <circle cx="316" cy="112" r="12" fill="#efc4a0"/><path d="M304 110a12 12 0 0 1 24 0c-4-6-18-6-24 0z" fill="#4a3a32"/>
+    <circle cx="312" cy="113" r="1.3" fill="#222"/><circle cx="320" cy="113" r="1.3" fill="#222"/><path d="M312 118q4 2 8 0" fill="none" stroke="#7a3a2a" stroke-width="1.2"/>
+  </g>
+  <!-- 工作人員（交班、接收） -->
+  <g id="staff" class="hidden">
+    <rect x="214" y="104" width="34" height="76" rx="10" fill="#3c8d93" id="staffBody"/>
+    <circle cx="231" cy="90" r="13" fill="#f0c9a6"/><path d="M218 88a13 13 0 0 1 26 0c-6-5-20-5-26 0z" fill="#2c2622"/>
+    <circle cx="226" cy="91" r="1.4" fill="#222"/><circle cx="236" cy="91" r="1.4" fill="#222"/><path d="M227 97q4 2 8 0" fill="none" stroke="#7a3a2a" stroke-width="1.2"/>
+    <rect x="224" y="114" width="14" height="10" rx="2" fill="#fff" opacity=".85"/>
+  </g>
+  <!-- 擔架 -->
+  <g id="bed">
+    <rect x="70" y="172" width="270" height="7" rx="2" fill="#8a949e"/>
+    <path d="M100 179l-8 30M310 179l8 30M100 179l30 30M310 179l-30 30" stroke="#8a949e" stroke-width="3"/>
+    <circle cx="92" cy="212" r="5" fill="#333"/><circle cx="318" cy="212" r="5" fill="#333"/><circle cx="130" cy="212" r="5" fill="#333"/><circle cx="280" cy="212" r="5" fill="#333"/>
+    <rect x="68" y="158" width="276" height="16" rx="6" fill="#f7f7f7" stroke="#d0d6dc"/>
+  </g>
+  <!-- 病人 -->
+  <g id="pt">
+    <ellipse cx="96" cy="160" rx="26" ry="6" fill="#fff" stroke="#d8dde2"/>
+    <path d="M112 160 C112 140 140 138 170 142 L250 144 C270 136 292 136 300 146 L336 150 L336 162 L112 162z" fill="#8fb6d6"/>
+    <path id="arm" d="M124 150 C140 156 160 158 176 154" fill="none" stroke="#f1c7a5" stroke-width="7" stroke-linecap="round"/>
+    <g id="ptHead">
+      <circle id="face" cx="96" cy="144" r="16" fill="#f1c7a5"/>
+      <path d="M80 142a16 16 0 0 1 32-2c-4-8-24-10-32 2z" fill="#3a2c25"/>
+      <g id="eyesO"><circle cx="90" cy="145" r="1.8" fill="#222"/><circle cx="102" cy="145" r="1.8" fill="#222"/></g>
+      <g id="eyesC" class="hidden" stroke="#222" stroke-width="1.4" fill="none" stroke-linecap="round"><path d="M87 145q3 2 6 0M99 145q3 2 6 0"/></g>
+      <path id="brow" class="hidden" d="M86 140l6 2M106 140l-6 2" stroke="#222" stroke-width="1.5" stroke-linecap="round"/>
+      <path id="mouth" d="M92 152q4 2.5 8 0" fill="none" stroke="#8a3a2a" stroke-width="1.5" stroke-linecap="round"/>
+      <ellipse id="swell" class="hidden" cx="96" cy="152.5" rx="6" ry="3.2" fill="#d9475a"/>
+      <path id="vomit" class="hidden" d="M99 153c6 2 8 6 12 8 3 2 0 4-4 3s-8-4-9-8z" fill="#a8b84a"/>
+      <g id="sweat" class="hidden" fill="#7ab8ff"><path d="M84 136q-2 3 0 4q2-1 0-4z"/><path d="M109 140q-2 3 0 4q2-1 0-4z"/></g>
+      <!-- 氧氣面罩、鼻導管、氣管內管 -->
+      <path id="mask" class="hidden" d="M88 148q8-6 16 0v6q-8 5-16 0z" fill="#dff3ff" fill-opacity=".75" stroke="#7ab8d8"/>
+      <path id="cannula" class="hidden" d="M84 149q12 4 24 0" fill="none" stroke="#7ab8d8" stroke-width="1.5"/>
+      <path id="ett" class="hidden" d="M96 152v-6q0-4 10-6l20-4" fill="none" stroke="#e8e8e8" stroke-width="3"/>
+    </g>
+    <path id="chestTube" class="hidden" d="M180 158 C190 176 200 190 214 196" fill="none" stroke="#c03" stroke-width="2"/>
+    <rect id="drainBox" class="hidden" x="208" y="190" width="18" height="16" rx="2" fill="#f4f4f4" stroke="#999"/>
+  </g>
+  </g>
+  <!-- 監視器 -->
+  <g id="mon">
+    <rect x="246" y="6" width="150" height="108" rx="8" fill="#2a2e33"/>
+    <rect x="252" y="12" width="138" height="96" rx="4" fill="#0b0d0f"/>
+    <circle id="alm" cx="384" cy="9" r="3" fill="#ff3b3b" opacity="0"/>
+    <text x="256" y="21" font-size="7" fill="#3df27a" font-family="Chakra Petch,monospace">HR</text>
+    <text id="tHR" class="vtxt" x="256" y="40" font-size="20" font-weight="700" fill="#3df27a" font-family="Chakra Petch,monospace">--</text>
+    <text x="318" y="21" font-size="7" fill="#3fd8ff" font-family="Chakra Petch,monospace">SpO₂</text>
+    <text id="tSP" class="vtxt" x="318" y="40" font-size="20" font-weight="700" fill="#3fd8ff" font-family="Chakra Petch,monospace">--</text>
+    <text x="362" y="21" font-size="7" fill="#ffd84a" font-family="Chakra Petch,monospace">RR</text>
+    <text id="tRR" class="vtxt" x="362" y="40" font-size="14" font-weight="700" fill="#ffd84a" font-family="Chakra Petch,monospace">--</text>
+    <polyline id="ecgP" fill="none" stroke="#3df27a" stroke-width="1.4" stroke-linejoin="round"/>
+    <text x="256" y="80" font-size="7" fill="#ff5d5d" font-family="Chakra Petch,monospace">NIBP</text>
+    <text id="tBP" class="vtxt" x="256" y="97" font-size="16" font-weight="700" fill="#ff5d5d" font-family="Chakra Petch,monospace">--/--</text>
+    <text x="336" y="80" font-size="7" fill="#e8e8e8" font-family="Chakra Petch,monospace">GCS</text>
+    <text id="tGCS" x="336" y="94" font-size="10" font-weight="700" fill="#e8e8e8" font-family="Chakra Petch,monospace">--</text>
+    <text id="tRhy" x="336" y="104" font-size="5.6" fill="#3df27a" font-family="Chakra Petch,monospace"></text>
+  </g>
+</svg>
+<div class="tray" id="tray"></div>
+<div class="bub" id="bub"></div>
+<div class="banner" id="banner"></div>
+</div>
+</template>
+
 <script>
 {
 // ===== 設定 =====
-const RULES = 'v2026.12.28b';  // 改教案、評分規則時一併更新，統計才不會混在一起
+const RULES = 'v2026.12.28c';  // 改教案、評分規則時一併更新，統計才不會混在一起
 // Apps Script 收件網址；留白就不送出。部署方式見同資料夾 collector.gs
 const COLLECT_URL = 'https://script.google.com/macros/s/AKfycbwKQ8IS3NTinWkUu-QknwkB_bm_BKKZBsGX99bllMidnH1dsl8Q_x6zY7vvQZGIHMxEIA/exec';
 const EVENT_SEC = 60;          // 途中每個狀況的作答秒數；練習模式不限時
@@ -921,6 +1103,8 @@ const UNI = {
 function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function shuffle(S, arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(S.rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const val = (x, S) => typeof x === 'function' ? x(S) : x;
+const svgq = (id) => document.getElementById(id);
+const showEl = (id, on) => { const el = svgq(id); if (el) el.classList.toggle('hidden', !on); };
 
 // 出發前的時間預算：關鍵問題、清點與索取文件、必要與建議的準備都做完所需的時間，再加教案的緩衝
 function budget(c) {
@@ -929,126 +1113,361 @@ function budget(c) {
   return q + 0.5 + 1 + prep + (c.slack ?? 3);
 }
 
+// 處置文字對應圖示：依序比對，先中先用（教案資料不必另外標圖示，新教案自動套用）
+const ICONS = [
+  [/CPR/, 'cpr'], [/電擊/, 'shock'],
+  [/打電話|請示|打給|通知|通報|聯絡|試著打/, 'phone'],
+  [/司機|闖紅燈|掉頭|改送|停車|前往|就近|逆向|到院再/, 'car'],
+  [/抽吸|抽痰|直接抽|一次抽/, 'suction'],
+  [/防護|護目鏡|保護自己|距離|安全位置|警方/, 'shield'],
+  [/約束|壓住|壓制|撲上去/, 'restraint'],
+  [/甦醒球|呼吸道|插管|退管|拔掉|管子|塞東西/, 'airway'],
+  [/監視器|心電圖|導線/, 'monitor'],
+  [/胸管|引流/, 'iv'],
+  [/氧|FiO|面罩|鋼瓶|BiPAP|流量|鼻導管/, 'o2'],
+  [/停掉|停下|關閉|夾住|鬆開|rt-PA|幫浦/, 'stop'],
+  [/止血|加壓|壓迫|紗布/, 'bleed'],
+  [/給 |給藥|epinephrine|atropine|lorazepam|labetalol|nicardipine|norepinephrine|furosemide|鎮靜|止吐|止痛|支氣管擴張|霧化|追加|一劑/, 'drug'],
+  [/IV|輸液|bolus|靜脈|點滴|打針|留置/, 'iv'],
+  [/安撫|解釋|說明|勸|回應|告訴|告知|請她|請他|回嗆|言語|同理|跟他|向/, 'talk'],
+  [/喝|吃|進食|尿|嘔吐袋/, 'cup'],
+  [/文件|病歷|影像|光碟|轉診單/, 'doc'],
+  [/記錄|固定|標示|估算|重算/, 'record'],
+  [/側躺|床頭|平躺|半坐|抬高|休息|保暖|防跌/, 'position'],
+  [/量|監測|評估|GCS|瞳孔|聽診|看病人|驗血糖|檢查|確認|判斷|CT|ABG/, 'vitals'],
+  [/觀察|應該|不用處理|撐得到|累了|睡了/, 'eye'],
+];
+const iconOf = (label) => (ICONS.find(([re]) => re.test(label)) || [0, 'hand'])[1];
+const ico = (id) => `<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${id}"/></svg></span>`;
+
+// ===== 聲音：監視器嗶聲（音高隨血氧下降而變低，跟真的血氧機一樣）與警示音 =====
+const snd = { on: store.get('xfer_snd', true), ctx: null };
+function audio() {
+  if (!snd.on) return null;
+  if (!snd.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; try { snd.ctx = new AC(); } catch { return null; } }
+  if (snd.ctx.state === 'suspended') snd.ctx.resume();
+  return snd.ctx;
+}
+function tone(freq, dur, vol = 0.04, type = 'sine', when = 0) {
+  const a = audio(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + when;
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+const sfx = {
+  ok() { tone(660, 0.12, 0.05); tone(990, 0.18, 0.05, 'sine', 0.12); },
+  bad() { tone(180, 0.35, 0.06, 'square'); },
+  tap() { tone(520, 0.05, 0.03, 'triangle'); },
+  alarm() { for (let i = 0; i < 3; i++) tone(960, 0.12, 0.035, 'square', i * 0.18); },
+};
+function vibrate(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch { /* 不支援就算了 */ } }
+
 // ===== 狀態 =====
 let S = null;
 let tick = null;
+const DEMO = { hr: 84, sp: 98, sbp: 124, dbp: 76, rr: 16, gcs: 'E4V5M6', rhythm: 'Sinus rhythm' };
+
+// 場景只有一份，首頁與遊戲畫面之間搬移，id 不會重複
+$('heroSlot').appendChild($('sceneTpl').content.cloneNode(true));
+const sceneBox = $('sceneBox');
 
 function show(view) {
   for (const v of ['vHome', 'vGame', 'vRes']) $(v).classList.toggle('hidden', v !== view);
   $('home').classList.toggle('hidden', view === 'vHome');
+  $('notesBtn').classList.toggle('hidden', view !== 'vGame');
+  (view === 'vGame' ? $('sceneSlot') : $('heroSlot')).appendChild(sceneBox);
+  closeSheet();
   window.scrollTo(0, 0);
 }
+
+function setBg(k) {
+  showEl('bgAmb', k === 'amb'); showEl('bgEr', k === 'er'); showEl('bgRx', k === 'rx');
+  sceneBox.querySelector('svg').classList.toggle('moving', k === 'amb');
+  showEl('tank', k === 'amb'); showEl('fam', k === 'amb' && S && S.family);
+}
+function staff(on, color) { showEl('staff', on); if (color) svgq('staffBody').setAttribute('fill', color); }
 
 function start(c) {
   const seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
   S = {
     c, seed, rng: mulberry(seed), phase: 0, min: 0, hidden: {}, flags: {},
-    asked: new Set(), log: [], docsChecked: false, docGot: false,
+    asked: new Set(), skipped: new Set(), log: [], docsChecked: false, docGot: false,
     prep: new Set(), queue: [], done: new Set(), evIdx: 0,
     v: { ...c.vitals }, tubes: c.tubes.slice(),
     miss: [],       // 檢討清單 {phase, t, why, ref, kind}
     traps: [],      // 中了哪些陷阱（送統計）
     evScores: [], orderViol: 0, timeline: [], practice: $('fPractice').checked,
+    family: !/沒有家人/.test(c.brief),
   };
   c.setup(S);
   const pool = c.handoff.missPool || c.handoff.docs.slice(2);
   S.missingDoc = pool[Math.floor(S.rng() * pool.length)];
   S.log.push({ who: c.handoff.who, t: c.handoff.open });
+  S.deck = shuffle(S, c.handoff.qs.map((q) => q.id));
   $('gTitle').textContent = c.title;
   show('vGame');
-  drawVitals();
+  audio();   // 第一次點擊時啟動音效（瀏覽器規定要有使用者操作）
+  drawStatic();
+  say(c.handoff.who, c.handoff.open, 'staff');
   renderHandoff();
 }
 
-// ===== 監視器 =====
-function drawVitals() {
-  const v = S.v;
-  const set = (id, txt, alarm) => { const el = $(id); el.querySelector('b').textContent = txt; el.classList.toggle('alarm', !!alarm); };
-  const flat = v._flat;
-  set('vHR', flat ? '---' : v.hr, flat || v.hr > 130 || v.hr < 50);
-  set('vSP', v.sp || '--', v.sp && v.sp < 92);
-  set('vBP', v.sbp ? `${v.sbp}/${v.dbp}` : '--/--', v.sbp && (v.sbp > 180 || v.sbp < 90));
-  set('vRR', v.rr || '--', v.rr && (v.rr < 10 || v.rr > 28));
-  set('vGCS', v.gcs, false);
-  $('rhythm').textContent = flat ? 'LEADS OFF' : v.rhythm;
-  $('tubes').innerHTML = S.tubes.map((t) => `<div>${esc(t)}</div>`).join('');
-  $('ecgLine').setAttribute('points', ecg(flat ? 'flat' : v.rhythm, v.hr));
-  $('clock').textContent = `第 ${Math.round(S.min)} 分鐘`;
+// ===== 監視器與病人外觀 =====
+// 靜態部分：管路、時鐘、病人外觀；數字與心電圖在動畫迴圈裡更新
+function drawStatic() {
+  $('tubes').innerHTML = S.tubes.map((t) => `<span>${esc(t)}</span>`).join('');
+  $('clock').textContent = `第 ${Math.round(S.min)} 分`;
+  look();
 }
 
-// 心電圖：畫面寬 300 代表 4 秒（每秒 75）。依心律畫出 P 波有無、RR 規則與否
-function ecg(rhythm, hr) {
-  const r = mulberry((S.seed ^ (S.evIdx * 7919)) >>> 0);   // 同一個狀況重畫時波形不變
-  const W = 300, PS = 75, base = 30, pts = [];
-  const isAF = /atrial fib/i.test(rhythm), isVF = /^VF|ventricular fib/i.test(rhythm), isPEA = /PEA/.test(rhythm);
-  if (rhythm === 'flat' || !hr && !isVF) { for (let x = 0; x <= W; x += 3) pts.push(`${x},${base + (r() - .5) * .6}`); return pts.join(' '); }
-  if (isVF) { for (let x = 0; x <= W; x += 1.5) pts.push(`${x},${base + 11 * Math.sin(x * .33 + Math.sin(x * .05) * 3) + 5 * Math.sin(x * .91) + (r() - .5) * 3}`); return pts.join(' '); }
-  // 每一跳的開始時間（秒）；AF 的 RR 間距不規則
-  const starts = [];
-  let t = -r() * 60 / hr;
-  while (t < 4.2) { starts.push(t); t += 60 / hr * (isAF ? .55 + r() * .9 : 1); }
-  const wide = isPEA ? 1.8 : 1;
-  const beatY = (s) => {
-    if (!isAF && s >= 0 && s < .1) return -3 * Math.sin(s / .1 * Math.PI);                 // P 波
-    const q = .16, d = .025 * wide;
-    if (s >= q && s < q + d) return 3;                                                      // Q
-    if (s >= q + d && s < q + 2.2 * d) return -24 * Math.sin((s - q - d) / (1.2 * d) * Math.PI); // R
-    if (s >= q + 2.2 * d && s < q + 3.2 * d) return 8;                                      // S
-    if (s >= .38 && s < .56) return -6 * Math.sin((s - .38) / .18 * Math.PI);               // T 波
-    return 0;
-  };
-  for (let x = 0; x <= W; x += 1.5) {
-    const sec = x / PS;
-    let y = 0;
-    for (const s0 of starts) { const s = sec - s0; if (s >= 0 && s < .6) y += beatY(s); }
-    if (isAF) y += 1.4 * Math.sin(sec * 38 + r()) + (r() - .5) * 1.2;                      // 細顫基線
-    pts.push(`${x},${(base + y).toFixed(1)}`);
-  }
-  return pts.join(' ');
+// 依目前狀況決定病人臉色、表情與身上的管路（純視覺，不影響評分）
+function look() {
+  const v = S ? S.v : DEMO;
+  const cur = S && S.cur && !S.cur.fixed ? S.cur : null;
+  const txt = cur ? cur.e.title + val(cur.e.text, S) : '';
+  const rh = v.rhythm || '';
+  const arrest = /PEA|^VF|ventricular fib/i.test(rh) || v.sbp === 0;
+  const gcsE = +String(v.gcs || 'E4').match(/E(\d)/)?.[1] || 4;
+  const pale = !arrest && v.sbp && v.sbp < 90;
+  const cyan = !arrest && v.sp && v.sp < 88;
+  const flush = /臉很紅|臉紅/.test(txt);
+  svgq('face').setAttribute('fill', arrest ? '#c8c8c8' : cyan ? '#bccbe0' : flush ? '#f2a08f' : pale ? '#ece4dc' : '#f1c7a5');
+  const closed = arrest || gcsE <= 2 || /睡著|叫不醒/.test(txt);
+  showEl('eyesO', !closed); showEl('eyesC', closed);
+  showEl('brow', /激動|躁動|掙脫|攻擊|打火機|下床/.test(txt));
+  showEl('swell', /腫|喘鳴/.test(txt));
+  showEl('vomit', /嘔吐/.test(txt));
+  showEl('sweat', pale || /冒汗|冷汗/.test(txt));
+  const pt = svgq('pt');
+  pt.classList.toggle('seiz', /抽搐/.test(txt));
+  pt.classList.toggle('agit', /激動|躁動|掙脫|攻擊|下床|拉管路/.test(txt));
+  const tubes = S ? S.tubes.join('｜') : '';
+  const ett = /氣管內管|插管/.test(tubes);
+  showEl('ett', ett); showEl('mask', !ett && /面罩|BiPAP/.test(tubes)); showEl('cannula', !ett && /鼻導管/.test(tubes));
+  showEl('chestTube', /胸管/.test(tubes)); showEl('drainBox', /胸管/.test(tubes));
+  const pump = S && S.tubes.find((t) => /幫浦|rt-PA|滴注/.test(t));
+  const stopped = pump && /停/.test(pump);
+  svgq('pumpTxt').textContent = !pump ? '' : stopped ? 'STOP' : 'RUN';
+  svgq('pumpTxt').setAttribute('fill', stopped ? '#ff5d5d' : '#3df27a');
+  // 氧氣筒指針：快沒氧氣的狀況指到紅區
+  const low = cur && cur.q.id === 'o2low';
+  svgq('needle').style.transform = `rotate(${low ? -70 : 35}deg)`;
 }
+
+// 心電圖即時捲動：每秒取樣 120 點，畫面顯示 4 秒
+const M = { N: 480, buf: [], t: 0, last: 0, beats: [], next: 0, disp: {}, alarmAt: 0, acc: 0 };
+for (let i = 0; i < M.N; i++) M.buf.push(64);
+function beatY(s, isAF, wide) {
+  if (!isAF && s >= 0 && s < 0.1) return -3 * Math.sin(s / 0.1 * Math.PI);                     // P 波
+  const q = 0.16, d = 0.03 * wide;
+  if (s >= q && s < q + d) return 3;                                                              // Q
+  if (s >= q + d && s < q + 2.2 * d) return -24 * Math.sin((s - q - d) / (1.2 * d) * Math.PI);  // R
+  if (s >= q + 2.2 * d && s < q + 3.2 * d) return 7;                                              // S
+  if (s >= 0.38 && s < 0.58) return -6 * Math.sin((s - 0.38) / 0.2 * Math.PI);                    // T 波
+  return 0;
+}
+function ecgSample(t, v) {
+  const rh = v._flat ? 'flat' : (v.rhythm || '');
+  const isAF = /atrial fib/i.test(rh), isVF = /^VF|ventricular fib/i.test(rh), isPEA = /PEA/.test(rh);
+  if (rh === 'flat' || (!v.hr && !isVF)) return (Math.random() - 0.5) * 0.6;
+  if (isVF) return 9 * Math.sin(t * 31 + Math.sin(t * 3) * 3) + 4 * Math.sin(t * 71) + (Math.random() - 0.5) * 2;
+  if (t - M.next > 2) M.next = t;
+  if (t >= M.next) {
+    M.beats.push(M.next); if (M.beats.length > 4) M.beats.shift();
+    M.next += 60 / v.hr * (isAF ? 0.55 + Math.random() * 0.9 : 1);    // AF：RR 間距不規則
+    if (S && !document.hidden) tone(Math.max(300, Math.min(1000, 500 + ((v.sp || 80) - 85) * 25)), 0.05, 0.02);
+  }
+  let y = 0;
+  for (const s0 of M.beats) { const s = t - s0; if (s >= 0 && s < 0.6) y += beatY(s, isAF, isPEA ? 2 : 1); }
+  if (isAF) y += 1.3 * Math.sin(t * 40) + (Math.random() - 0.5) * 1.1;                               // 細顫基線
+  return y;
+}
+function isAlarm(v) {
+  if (v._flat) return true;
+  return v.hr > 130 || (v.hr != null && v.hr < 50) || (v.sp != null && v.sp < 92) || (v.sbp != null && (v.sbp > 180 || v.sbp < 90)) || (v.rr != null && (v.rr < 10 || v.rr > 28));
+}
+function monLoop(ts) {
+  requestAnimationFrame(monLoop);
+  const dt = Math.min(0.1, (ts - (M.last || ts)) / 1000); M.last = ts;
+  const v = S ? S.v : DEMO;
+  M.t += dt; M.acc += dt * 120;
+  while (M.acc >= 1) { M.acc--; M.buf.push(64 + ecgSample(M.t - M.acc / 120, v) * 0.7); M.buf.shift(); }
+  let pts = '';
+  for (let i = 0; i < M.N; i += 2) pts += `${(256 + i * 130 / M.N).toFixed(1)},${M.buf[i].toFixed(1)} `;
+  svgq('ecgP').setAttribute('points', pts);
+  // 數字慢慢變過去，看得出趨勢
+  for (const k of ['hr', 'sp', 'sbp', 'dbp', 'rr']) {
+    const target = v[k] ?? 0, cur = M.disp[k] ?? target;
+    M.disp[k] = cur + (target - cur) * Math.min(1, dt * 2.5);
+  }
+  const r = (k) => Math.round(M.disp[k]);
+  const flat = v._flat;
+  svgq('tHR').textContent = flat ? '---' : r('hr') || '--';
+  svgq('tSP').textContent = flat || !v.sp ? '--' : r('sp');
+  svgq('tRR').textContent = v.rr ? r('rr') : '--';
+  svgq('tBP').textContent = v.sbp ? `${r('sbp')}/${r('dbp')}` : '--/--';
+  svgq('tGCS').textContent = v.gcs || '';
+  svgq('tRhy').textContent = flat ? 'LEADS OFF' : (v.rhythm || '').slice(0, 22);
+  const al = !!S && isAlarm(v);
+  svgq('alm').classList.toggle('on', al); svgq('alm').setAttribute('opacity', al ? 1 : 0);
+  svgq('tHR').classList.toggle('alarm', al && (flat || v.hr > 130 || v.hr < 50));
+  svgq('tSP').classList.toggle('alarm', al && v.sp != null && v.sp < 92);
+  svgq('tBP').classList.toggle('alarm', al && v.sbp != null && (v.sbp > 180 || v.sbp < 90));
+  if (al && S && S.phase === 2 && ts - M.alarmAt > 4000 && !document.hidden) { M.alarmAt = ts; sfx.alarm(); }
+}
+requestAnimationFrame(monLoop);
+
+// ===== 對話泡泡、警示條、托盤 =====
+const BUB_POS = { staff: { left: '17%', top: '3%', maxWidth: '44%' }, fam: { left: '24%', top: '30%', maxWidth: '36%' }, pt: { left: '3%', top: '22%' }, other: { left: '3%', top: '3%' } };
+let bubTimer = null;
+function say(who, text, pos = 'other') {
+  const b = $('bub');
+  b.style.left = b.style.right = b.style.top = b.style.maxWidth = '';
+  Object.assign(b.style, BUB_POS[pos]);
+  b.innerHTML = `<b>${esc(who)}</b>${esc(text.length > 70 ? text.slice(0, 68) + '…' : text)}`;
+  b.classList.add('on');
+  clearTimeout(bubTimer); bubTimer = setTimeout(() => b.classList.remove('on'), 7000);
+}
+function banner(t, flash) {
+  const b = $('banner');
+  b.textContent = t || ''; b.classList.toggle('on', !!t);
+  b.classList.remove('flash'); if (flash) { void b.offsetWidth; b.classList.add('flash'); }
+}
+// 從狀況描述抓第一句「」對白，判斷是誰說的，顯示成泡泡
+function quote(text) {
+  const m = text.match(/^(.*?)「([^」]+)」/);
+  if (!m) return;
+  const pre = m[1];
+  const pos = /太太|母親|媽媽|家屬|哥哥/.test(pre) ? 'fam' : /司機|醫院|電話|醫師/.test(pre) ? 'other' : 'pt';
+  const who = pos === 'fam' ? (pre.match(/太太|母親|媽媽|哥哥|家屬/) || ['家屬'])[0] : pos === 'pt' ? '病人' : (pre.match(/司機|接收醫院|醫師/) || [''])[0];
+  say(who, m[2], pos);
+}
+function tray(items) {
+  $('tray').innerHTML = items.map((x) => `<button type="button" data-tr="${x.id}" title="${esc(x.label)}" aria-label="取消：${esc(x.label)}"><svg viewBox="0 0 24 24"><use href="#i-${iconOf(x.label)}"/></svg></button>`).join('');
+}
+
+// ===== 拖曳與滑卡 =====
+// 拖到場景上放開＝選取；沒拖動就當點一下（click 事件照常觸發，鍵盤與測試也能用）
+function draggable(el, onDrop) {
+  el.addEventListener('pointerdown', (ev) => {
+    if (ev.button > 0) return;
+    const sx = ev.clientX, sy = ev.clientY;
+    let ghost = null;
+    const over = (e) => { const r = sceneBox.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
+    const move = (e) => {
+      if (!ghost && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) {
+        ghost = el.cloneNode(true); ghost.classList.add('dragghost'); ghost.removeAttribute('id');
+        document.body.appendChild(ghost); el.classList.add('lifting');
+      }
+      if (!ghost) return;
+      e.preventDefault();
+      ghost.style.transform = `translate(${e.clientX - 90}px, ${e.clientY - 40}px) rotate(-3deg)`;
+      sceneBox.classList.toggle('over', over(e));
+    };
+    const up = (e) => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      if (!ghost) return;
+      ghost.remove(); el.classList.remove('lifting'); sceneBox.classList.remove('over');
+      el.dataset.dragged = '1'; setTimeout(() => { delete el.dataset.dragged; }, 60);
+      if (e.type === 'pointerup' && over(e)) { onDrop(); vibrate(30); }
+    };
+    window.addEventListener('pointermove', move, { passive: false });
+    window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  });
+}
+function swipeable(card, decide) {
+  let sx = null, dx = 0;
+  card.addEventListener('pointerdown', (e) => { sx = e.clientX; dx = 0; card.classList.add('drag'); card.setPointerCapture?.(e.pointerId); });
+  card.addEventListener('pointermove', (e) => {
+    if (sx == null) return;
+    dx = e.clientX - sx;
+    card.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`;
+    card.dataset.dir = dx > 40 ? 'y' : dx < -40 ? 'n' : '';
+  });
+  const end = () => {
+    if (sx == null) return;
+    sx = null; card.classList.remove('drag');
+    if (Math.abs(dx) > 90) { card.style.transform = `translateX(${dx > 0 ? 600 : -600}px) rotate(${dx / 8}deg)`; card.style.opacity = '0'; vibrate(20); setTimeout(() => decide(dx > 0), 180); }
+    else { card.style.transform = ''; card.dataset.dir = ''; }
+  };
+  card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end);
+}
+// 工具磚：點一下切換、拖到場景＝選取
+function bindTiles(sel, isOn, toggle) {
+  for (const b of $('panel').querySelectorAll(sel)) {
+    const id = b.dataset.id;
+    b.onclick = () => { if (b.dataset.dragged) return; sfx.tap(); toggle(id); };
+    draggable(b, () => { if (!isOn(id)) toggle(id); });
+  }
+}
+const tile = (id, label, sub, on, attr = 'data-id') => `<button class="tile" type="button" ${attr}="${id}" data-id="${id}" aria-pressed="${!!on}">${ico(iconOf(label))}<span>${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>`;
 
 function steps() { [...$('steps').children].forEach((i, k) => { i.className = k < S.phase ? 'done' : k === S.phase ? 'on' : ''; }); }
 
+// ===== 交班筆記（隨時可翻） =====
+function openNotes() {
+  const docs = S.docsChecked ? S.c.handoff.docs.map((d) => d === S.missingDoc && !S.docGot ? `缺：${d}` : d).join('、') : '還沒清點';
+  $('sheet').innerHTML = `<div class="row" style="justify-content:space-between"><h2>交班筆記</h2><button class="ghost" type="button" id="closeNotes">關閉</button></div>
+    <div class="log">${S.log.map((l) => `<div class="say${l.me ? ' me' : ''}"><b>${esc(l.who)}</b>${esc(l.t)}</div>`).join('')}</div>
+    <p class="note">文件：${esc(docs)}</p>`;
+  $('sheet').classList.remove('hidden');
+  $('closeNotes').onclick = closeSheet;
+}
+function closeSheet() { $('sheet').classList.add('hidden'); }
+$('notesBtn').onclick = () => ($('sheet').classList.contains('hidden') ? openNotes() : closeSheet());
+
 // ===== 1. 交班 =====
 function renderHandoff() {
-  S.phase = 0; steps();
+  S.phase = 0; steps(); setBg('er'); staff(true, '#3c8d93'); banner(''); tray([]);
   const h = S.c.handoff;
+  const rest = S.deck.filter((id) => !S.asked.has(id) && !S.skipped.has(id));
+  const cur = rest.length ? h.qs.find((q) => q.id === rest[0]) : null;
   const docs = h.docs.map((d) => {
-    if (!S.docsChecked) return `<span class="doc">${esc(d)}</span>`;
-    if (d === S.missingDoc && !S.docGot) return `<span class="doc miss">缺：${esc(d)}</span>`;
-    return `<span class="doc ok">✓ ${esc(d)}</span>`;
+    if (!S.docsChecked) return `<span class="chip">${esc(d)}</span>`;
+    if (d === S.missingDoc && !S.docGot) return `<span class="chip miss">缺：${esc(d)}</span>`;
+    return `<span class="chip ok">${esc(d)}</span>`;
   }).join('');
-  $('scene').innerHTML = `
+  const skipped = h.qs.filter((q) => S.skipped.has(q.id) && !S.asked.has(q.id));
+  $('panel').innerHTML = `
     <div class="card"><h2>交班</h2><p>${esc(S.c.brief)}</p></div>
-    <div class="card log" id="log">${S.log.map((l) => `<div class="say${l.me ? ' me' : ''}"><b>${esc(l.who)}</b><p>${esc(l.t)}</p></div>`).join('')}</div>
-    <div class="card"><h3>問問題（每題 0.5 分鐘）</h3>
-      <div class="acts" style="margin-top:8px">${h.qs.map((q) => `<button class="act" type="button" data-q="${q.id}" ${S.asked.has(q.id) ? 'disabled' : ''}><span>${esc(q.q)}</span></button>`).join('')}</div>
-    </div>
-    <div class="card"><h3>文件袋</h3><div class="docs">${docs}</div>
-      <div class="row" style="margin-top:10px">
-        ${S.docsChecked ? '' : '<button class="ghost" type="button" id="chk">清點文件（0.5 分鐘）</button>'}
+    ${cur ? `<div class="deck"><div class="under"></div>
+      <div class="qcard" id="qcard"><span class="stamp y">問</span><span class="stamp n">跳過</span>
+        <small>想問${esc(h.who)}嗎？（剩 ${rest.length} 張）</small><p>${esc(cur.q)}</p>
+        <small>往右滑＝問（0.5 分鐘）　往左滑＝跳過</small></div></div>
+      <div class="row"><button class="ghost" type="button" id="qNo">跳過</button><button class="go" type="button" id="qYes" style="flex:1">問</button></div>`
+    : '<div class="card"><p>問題卡都看過了。</p></div>'}
+    ${skipped.length ? `<div class="card"><h3>跳過的問題（點一下改問）</h3><div class="chips" style="margin-top:6px">${skipped.map((q) => `<button class="chip" type="button" data-q="${q.id}">${esc(q.q)}</button>`).join('')}</div></div>` : ''}
+    <div class="card"><h3>文件袋</h3><div class="chips" style="margin-top:6px">${docs}</div>
+      <div class="row" style="margin-top:8px">
+        ${S.docsChecked ? '' : '<button class="ghost" type="button" id="chk">打開文件袋清點（0.5 分鐘）</button>'}
         ${S.docsChecked && !S.docGot ? '<button class="ghost" type="button" id="getdoc">向交班人員索取缺的文件（1 分鐘）</button>' : ''}
-      </div>
-    </div>
-    <div class="row"><button class="go" type="button" id="next">交班結束，開始準備</button></div>`;
-  const log = $('log'); log.scrollTop = log.scrollHeight;
-  for (const b of $('scene').querySelectorAll('[data-q]')) b.onclick = () => ask(b.dataset.q);
-  if ($('chk')) $('chk').onclick = () => { S.docsChecked = true; S.min += 0.5; drawVitals(); renderHandoff(); };
-  if ($('getdoc')) $('getdoc').onclick = () => { S.docGot = true; S.min += 1; S.log.push({ who: h.who, t: `喔，${S.missingDoc}忘了給你，拿去。` }); drawVitals(); renderHandoff(); };
+      </div></div>
+    <p class="hint">已用 ${S.min} 分鐘。右上角「交班筆記」可以隨時翻回答案。</p>
+    <div class="row"><button class="go" type="button" id="next" style="flex:1">交班結束，開始準備</button></div>`;
+  if (cur) {
+    swipeable($('qcard'), (yes) => (yes ? ask(cur.id) : skip(cur.id)));
+    $('qYes').onclick = () => ask(cur.id);
+    $('qNo').onclick = () => skip(cur.id);
+  }
+  for (const b of $('panel').querySelectorAll('[data-q]')) b.onclick = () => ask(b.dataset.q);
+  if ($('chk')) $('chk').onclick = () => { S.docsChecked = true; S.min += 0.5; sfx.tap(); drawStatic(); renderHandoff(); };
+  if ($('getdoc')) $('getdoc').onclick = () => { S.docGot = true; S.min += 1; const t = `喔，${S.missingDoc}忘了給你，拿去。`; S.log.push({ who: h.who, t }); say(h.who, t, 'staff'); drawStatic(); renderHandoff(); };
   $('next').onclick = endHandoff;
 }
-
+function skip(id) { S.skipped.add(id); renderHandoff(); }
 function ask(id) {
   const h = S.c.handoff;
   const q = h.qs.find((x) => x.id === id);
   S.asked.add(id); S.min += 0.5;
+  const a = val(q.a, S);
   S.log.push({ who: '我', t: q.q, me: 1 });
-  S.log.push({ who: h.who, t: val(q.a, S) });
+  S.log.push({ who: h.who, t: a });
   if (q.flag) S.flags[q.flag] = true;
-  if (h.nag && S.asked.size === 5) S.log.push({ who: h.who, t: h.nag });
-  drawVitals(); renderHandoff();
+  say(h.who, a, 'staff');
+  if (h.nag && S.asked.size === 5) { S.log.push({ who: h.who, t: h.nag }); setTimeout(() => say(h.who, h.nag, 'staff'), 2500); }
+  drawStatic(); renderHandoff();
 }
-
 function endHandoff() {
   const h = S.c.handoff;
   for (const q of h.qs) if (q.key && !S.asked.has(q.id)) {
@@ -1063,14 +1482,19 @@ function endHandoff() {
 
 // ===== 2. 出發前準備 =====
 function renderPrep() {
-  S.phase = 1; steps();
+  S.phase = 1; steps(); setBg('er'); staff(true, '#3c8d93'); banner('');
   const items = S.order || (S.order = shuffle(S, S.c.prep));
   const total = items.filter((p) => S.prep.has(p.id)).reduce((a, p) => a + p.min, 0);
-  $('scene').innerHTML = `
-    <div class="card"><h2>出發前準備</h2><p>勾選出發前要做的事。<b>已用 ${S.handoffMin + total} 分鐘</b>（交班 ${S.handoffMin}＋準備 ${total}），建議 ${budget(S.c)} 分鐘內出發。</p></div>
-    <div class="acts">${items.map((p) => `<button class="act" type="button" data-p="${p.id}" aria-pressed="${S.prep.has(p.id)}"><span class="box"></span><span>${esc(p.label)}<small>${p.min} 分鐘</small></span></button>`).join('')}</div>
-    <div class="row"><button class="go" type="button" id="depart">出發</button><button class="ghost" type="button" id="back">回去補問交班</button></div>`;
-  for (const b of $('scene').querySelectorAll('[data-p]')) b.onclick = () => { const id = b.dataset.p; S.prep.has(id) ? S.prep.delete(id) : S.prep.add(id); renderPrep(); };
+  const used = S.handoffMin + total, B = budget(S.c), scale = B * 1.6;
+  tray(items.filter((p) => S.prep.has(p.id)));
+  $('panel').innerHTML = `
+    <div class="card"><h2>出發前準備</h2><p class="hint">把要做的準備拖到上方畫面，或點一下選取；再點一下取消。</p>
+      <div class="tbar"><i class="${used > B ? 'over' : ''}" style="width:${Math.min(100, used / scale * 100)}%"></i><b style="left:${B / scale * 100}%"></b></div>
+      <p class="hint"><b>已用 ${used} 分鐘</b>（交班 ${S.handoffMin}＋準備 ${total}）｜黑線＝建議 ${B} 分鐘內出發</p></div>
+    <div class="tiles">${items.map((p) => tile(p.id, p.label, `${p.min} 分鐘`, S.prep.has(p.id), 'data-p')).join('')}</div>
+    <div class="row"><button class="go" type="button" id="depart" style="flex:1">出發</button><button class="ghost" type="button" id="back">回去補問交班</button></div>`;
+  bindTiles('[data-p]', (id) => S.prep.has(id), (id) => { S.prep.has(id) ? S.prep.delete(id) : S.prep.add(id); renderPrep(); });
+  $('tray').onclick = (e) => { const b = e.target.closest('[data-tr]'); if (b && S.phase === 1) { S.prep.delete(b.dataset.tr); renderPrep(); } };
   $('depart').onclick = depart;
   $('back').onclick = () => renderHandoff();
 }
@@ -1095,6 +1519,8 @@ function depart() {
   else if (S.rng() < 0.5) u = uk[Math.floor(S.rng() * uk.length)];
   if (u) S.queue.splice(1 + Math.floor(S.rng() * (S.queue.length - 1)), 0, { id: u, src: 'uni' });
   S.phase = 2; steps();
+  staff(false); setBg('amb'); tray([]);
+  say('司機', '出發囉，坐穩。', 'other');
   nextEvent();
 }
 
@@ -1116,9 +1542,8 @@ function renderEvent(q, e) {
   const v = val(e.v, S) || {};
   S.v = { ...S.v, _flat: 0, ...v };
   if (e.tube) { const k = e.tube.split('：')[0]; const i = S.tubes.findIndex((t) => t.startsWith(k.slice(0, 2))); i >= 0 ? S.tubes[i] = e.tube : S.tubes.push(e.tube); }
-  drawVitals();
   let acts = val(e.acts, S).map((a) => ({ ...a, req: val(a.req, S) }));
-  // 選項精簡：必做全留，陷阱最多 2 個（致命的優先），其餘可做可不做的最多 1 個，總數不超過 6
+  // 選項精簡：必做全留，陷阱最多 2 個（致命的優先），其餘可做可不做的最多 1 個
   if (!e.single) {
     const req = acts.filter((a) => a.req), harm = shuffle(S, acts.filter((a) => a.harm)).sort((a, b) => (b.crit | 0) - (a.crit | 0));
     const opt = shuffle(S, acts.filter((a) => !a.req && !a.harm && a.id !== 'call'));
@@ -1132,18 +1557,27 @@ function renderEvent(q, e) {
   }
   acts = shuffle(S, acts);
   S.cur = { q, e, acts, ch: new Set() };
-  $('scene').innerHTML = `
-    <div class="card"><h2>${esc(e.title)}</h2><p>${esc(val(e.text, S))}</p>
-      ${S.practice ? '' : '<div class="timer"><i id="bar"></i></div>'}
-      <p class="note">${e.single ? '選一個。' : '可以複選，選好按「執行」。'}${S.practice ? '' : `剩 <span id="sec">${EVENT_SEC}</span> 秒`}</p></div>
-    <div class="acts">${acts.map((a) => `<button class="act" type="button" data-a="${a.id}" aria-pressed="false"><span class="box"></span><span>${esc(a.label)}${a.sub ? `<small>${esc(a.sub)}</small>` : ''}</span></button>`).join('')}</div>
-    <div class="row"><button class="go" type="button" id="doit">執行</button></div>`;
-  for (const b of $('scene').querySelectorAll('[data-a]')) b.onclick = () => {
-    const id = b.dataset.a, ch = S.cur.ch;
-    if (e.single) { ch.clear(); for (const x of $('scene').querySelectorAll('[data-a]')) x.setAttribute('aria-pressed', 'false'); }
-    ch.has(id) ? ch.delete(id) : ch.add(id);
-    b.setAttribute('aria-pressed', ch.has(id));
+  drawStatic();
+  const text = val(e.text, S);
+  banner(e.title, true); quote(text); vibrate([80, 60, 80]);
+  $('panel').innerHTML = `
+    <div class="card"><h2>${esc(e.title)}</h2><p>${esc(text)}</p>
+      ${S.practice ? '' : '<div class="timer" id="tmr"><i id="bar"></i></div>'}
+      <p class="hint">${e.single ? '點一個選項，再按執行。' : '把處置拖到病人身上，或點一下選取（可複選）。'}${S.practice ? '' : `　剩 <b id="sec">${EVENT_SEC}</b> 秒`}</p></div>
+    <div class="tiles">${acts.map((a) => tile(a.id, a.label, a.sub, false, 'data-a')).join('')}</div>
+    <div class="row"><button class="go" type="button" id="doit" style="flex:1">執行（已選 <span id="nsel">0</span> 項）</button></div>`;
+  const sync = () => {
+    for (const b of $('panel').querySelectorAll('[data-a]')) b.setAttribute('aria-pressed', S.cur.ch.has(b.dataset.a));
+    $('nsel').textContent = S.cur.ch.size;
+    tray(acts.filter((a) => S.cur.ch.has(a.id)));
   };
+  bindTiles('[data-a]', (id) => S.cur.ch.has(id), (id) => {
+    const ch = S.cur.ch;
+    if (e.single) { const had = ch.has(id); ch.clear(); if (!had) ch.add(id); } else ch.has(id) ? ch.delete(id) : ch.add(id);
+    sync();
+  });
+  $('tray').onclick = (ev) => { const b = ev.target.closest('[data-tr]'); if (b && S.phase === 2 && S.cur && !S.cur.sent) { S.cur.ch.delete(b.dataset.tr); sync(); } };
+  sync();
   $('doit').onclick = submitEvent;
   let left = EVENT_SEC;
   clearInterval(tick);
@@ -1152,6 +1586,7 @@ function renderEvent(q, e) {
     left--;
     const s = $('sec'); if (!s) return clearInterval(tick);
     s.textContent = left; $('bar').style.width = (left / EVENT_SEC * 100) + '%';
+    if (left <= 10) { $('tmr').classList.add('low'); tone(1200, 0.03, 0.02); }
     if (left <= 0) { clearInterval(tick); S.cur.timeout = true; submitEvent(); }
   }, 1000);
 }
@@ -1159,6 +1594,7 @@ function renderEvent(q, e) {
 function submitEvent() {
   clearInterval(tick);
   const { q, e, acts, ch, timeout } = S.cur;
+  S.cur.sent = true;
   const fb = [];
   let req = 0, hit = 0, harm = 0, crit = false;
   const called = ch.has('call') || ch.has('call2') || ch.has('callpain') || ch.has('notify');
@@ -1183,12 +1619,24 @@ function submitEvent() {
   if (extra.length) S.queue.splice(S.evIdx + 1, 0, ...extra.map((id) => ({ id, src: q.src })));
   S.evIdx++;
   const good = sc >= 0.99;
-  $('scene').innerHTML = `
+  // 畫面回饋（純視覺）：處理得好，病人外觀恢復、數值往基準回升；致命錯誤，數值變差
+  const v = S.v, base = S.c.vitals, arrest = /PEA|^VF/.test(v.rhythm || '') || v.sbp === 0;
+  if (good && !arrest) {
+    S.cur.fixed = true; v._flat = 0;
+    for (const k of ['hr', 'sp', 'sbp', 'dbp', 'rr']) if (v[k] && base[k]) v[k] = Math.round(v[k] + (base[k] - v[k]) * 0.6);
+    sfx.ok();
+  } else if (crit && !arrest) {
+    if (v.sp) v.sp = Math.max(70, v.sp - 6); if (v.hr) v.hr += 12;
+    sfx.bad(); vibrate(200);
+  } else sfx.bad();
+  look();
+  banner(good ? '處理得很好' : crit ? '致命的問題' : '還可以更好');
+  $('panel').innerHTML = `
     <div class="card"><h2>${good ? '處理得很好' : crit ? '這一步有致命的問題' : '還可以更好'}</h2>
       <ul class="fb">${fb.map((f) => `<li class="${f.k}"><b>${f.k === 'y' ? '✓' : f.k === 'n' ? '✗' : '!'}</b>${esc(f.t)}<small>${esc(f.why)}</small></li>`).join('')}</ul></div>
-    <div class="row"><button class="go" type="button" id="cont">繼續</button></div>`;
-  $('cont').onclick = nextEvent;
-  $('cont').focus();
+    <div class="row"><button class="go" type="button" id="cont" style="flex:1">繼續</button></div>`;
+  $('cont').onclick = () => { tray([]); nextEvent(); };
+  $('cont').focus({ preventScroll: true });
 }
 
 // ===== 4. 到院交班 =====
@@ -1196,20 +1644,40 @@ function renderArrival() {
   S.phase = 3; steps();
   S.min += 3;
   S.timeline.push({ m: S.min, t: '抵達' });
+  S.cur = null; tray([]);
+  setBg('rx'); staff(true, '#2f5fb3'); banner('');
+  drawStatic();
+  say('接收醫院護理師', '講重點，ISBAR 給我，我只有兩分鐘。', 'staff');
   const a = S.c.arrival;
   const happened = S.queue.filter((q, i) => i < S.evIdx && S.done.has(q.id)).map((q) => val(evDef(q).report, S)).filter(Boolean);
   const keys = [...a.key, ...happened];
   const items = shuffle(S, [...keys.map((t) => ({ t, key: 1 })), ...a.noise.map((t) => ({ t, key: 0 }))]);
-  S.arr = { items, ch: new Set() };
-  $('scene').innerHTML = `
-    <div class="card"><h2>到院交班</h2><p>接收端的人很忙：「講重點，ISBAR 給我，我只有兩分鐘。」勾選你要交班的內容。</p></div>
-    <div class="acts">${items.map((x, i) => `<button class="act" type="button" data-i="${i}" aria-pressed="false"><span class="box"></span><span>${esc(x.t)}</span></button>`).join('')}</div>
-    <div class="row">
-      <button class="act" type="button" id="hand" aria-pressed="false" style="flex:1 1 260px"><span class="box"></span><span>當面點交文件</span></button>
-      <button class="go" type="button" id="fin">交班完成</button>
-    </div>`;
-  for (const b of $('scene').querySelectorAll('[data-i]')) b.onclick = () => { const i = +b.dataset.i; S.arr.ch.has(i) ? S.arr.ch.delete(i) : S.arr.ch.add(i); b.setAttribute('aria-pressed', S.arr.ch.has(i)); };
-  $('hand').onclick = () => { S.arr.hand = !S.arr.hand; $('hand').setAttribute('aria-pressed', S.arr.hand); };
+  S.arr = { items, ch: new Set(), seen: 0, hand: false };
+  renderArrPanel();
+}
+function renderArrPanel() {
+  const A = S.arr, it = A.items;
+  const cur = A.seen < it.length ? it[A.seen] : null;
+  const chip = (x, i) => `<button class="chip${A.ch.has(i) ? ' on' : ''}" type="button" data-i="${i}">${esc(x.t)}</button>`;
+  $('panel').innerHTML = `
+    <div class="card"><h2>到院交班</h2><p class="hint">每張卡片：往右滑＝要講，往左滑＝不講。該講的要講，無關的別講。</p></div>
+    ${cur ? `<div class="deck"><div class="under"></div>
+      <div class="qcard" id="acard"><span class="stamp y">要講</span><span class="stamp n">不講</span>
+        <small>第 ${A.seen + 1}／${it.length} 張</small><p>${esc(cur.t)}</p></div></div>
+      <div class="row"><button class="ghost" type="button" id="aNo">不講</button><button class="go" type="button" id="aYes" style="flex:1">要講</button></div>` : ''}
+    ${A.seen ? `<div class="card"><div class="cols">
+      <div><h3>要講（點一下移到不講）</h3><div class="chips">${it.map((x, i) => i < A.seen && A.ch.has(i) ? chip(x, i) : '').join('')}</div></div>
+      <div><h3>不講（點一下移到要講）</h3><div class="chips">${it.map((x, i) => i < A.seen && !A.ch.has(i) ? chip(x, i) : '').join('')}</div></div>
+    </div></div>` : ''}
+    <div class="tiles">${tile('hand', '當面點交文件袋', '拖給接收醫院的人，或點一下', A.hand, 'data-h')}</div>
+    <div class="row"><button class="go" type="button" id="fin" style="flex:1">交班完成</button></div>`;
+  if (cur) {
+    const go = (yes) => { if (yes) A.ch.add(A.seen); A.seen++; renderArrPanel(); };
+    swipeable($('acard'), go);
+    $('aYes').onclick = () => go(true); $('aNo').onclick = () => go(false);
+  }
+  for (const b of $('panel').querySelectorAll('[data-i]')) b.onclick = () => { const i = +b.dataset.i; A.ch.has(i) ? A.ch.delete(i) : A.ch.add(i); renderArrPanel(); };
+  bindTiles('[data-h]', () => A.hand, () => { A.hand = !A.hand; if (A.hand) say('接收醫院護理師', '文件收到，謝謝。', 'staff'); renderArrPanel(); });
   $('fin').onclick = finish;
 }
 
@@ -1227,7 +1695,7 @@ function finish() {
   // 途中 40
   const avg = S.evScores.length ? S.evScores.reduce((a, b) => a + b, 0) / S.evScores.length : 1;
   const pRoad = Math.max(0, 40 * avg - 2 * S.orderViol);
-  // 到院 15：關鍵內容 12＋點交文件 3，講無關的每項扣 1
+  // 到院 15：關鍵內容 12＋點交文件 3，講無關的每項扣 1（沒滑到的卡片當作不講）
   const it = S.arr.items, ch = S.arr.ch;
   const keyN = it.filter((x) => x.key).length, keyHit = it.filter((x, i) => x.key && ch.has(i)).length;
   const noise = it.filter((x, i) => !x.key && ch.has(i)).length;
@@ -1270,8 +1738,8 @@ function renderResult(r) {
       <p class="note">每次的事件、順序、交班漏掉的文件都不一樣，再玩一次會遇到不同狀況。</p>
     </div>
     <div class="row" style="margin-top:16px"><button class="go" type="button" id="again">再玩一次這個教案</button><button class="ghost" type="button" id="other">選別的教案</button></div>
-    <p class="send">${r.sent ? '成績已匿名送出供教學統計' + (who().name || who().emp ? '（含你填的姓名或員編）' : '') + '。' : ''}</p>
-    `;
+    <p class="send">${r.sent ? '成績已匿名送出供教學統計' + (who().name || who().emp ? '（含你填的姓名或員編）' : '') + '。' : ''}</p>`;
+  S.phase = 9;
   show('vRes');
   $('again').onclick = () => start(c);
   $('other').onclick = goHome;
@@ -1293,9 +1761,13 @@ function send(data) {
 // ===== 首頁 =====
 function goHome() {
   clearInterval(tick);
+  S = null;
   show('vHome');
+  homeScene();
   renderRecs();
 }
+// 首頁的場景當封面：車子在跑、監視器在動
+function homeScene() { setBg('amb'); staff(false); banner(''); tray([]); $('bub').classList.remove('on'); look(); }
 function renderRecs() {
   const recs = store.get('xfer_recs', []);
   const name = (id) => (CASES.find((c) => c.id === id) || {}).title || id;
@@ -1311,13 +1783,19 @@ for (const b of $('caseList').querySelectorAll('[data-c]')) b.onclick = () => {
   start(id === '*' ? CASES[Math.floor(Math.random() * CASES.length)] : CASES.find((c) => c.id === id));
 };
 $('home').onclick = goHome;
+const sndLabel = () => { $('sndBtn').textContent = snd.on ? '聲音 開' : '聲音 關'; $('sndBtn').setAttribute('aria-pressed', snd.on); };
+$('sndBtn').onclick = () => { snd.on = !snd.on; store.set('xfer_snd', snd.on); sndLabel(); if (snd.on) sfx.tap(); };
+sndLabel();
 // 員編等資料只存在本機
 const saved = store.get('xfer_who', {});
 for (const [k, id] of [['name', 'fName'], ['emp', 'fEmp'], ['unit', 'fUnit']]) { $(id).value = saved[k] || ''; $(id).oninput = () => store.set('xfer_who', who()); }
 if (saved.name || saved.emp) $('who').open = true;
 $('ver').textContent = RULES + (CLS ? `｜課程代碼 ${CLS}` : '');
 if (COLLECT_URL) $('shareNote').textContent = ' 每局分數與決策會送到教學統計試算表；未填姓名員編則為匿名。';
+homeScene();
 renderRecs();
+// 自動測試用：網址帶 ?test 才開放讀取遊戲狀態
+if (Q.has('test')) window.__S = () => S;
 }
 </script>
 </body>
