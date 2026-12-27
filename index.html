@@ -66,6 +66,8 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 /* 場景 */
 .scenebox{position:relative;width:100%;aspect-ratio:400/240;border-radius:14px;overflow:hidden;background:#dfe7ee;user-select:none;-webkit-user-select:none}
 .scenebox svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scenebox canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scenebox.is3d>svg{display:none}
 .scenebox.over{outline:4px dashed var(--red);outline-offset:-4px}
 .scenebox.over::after{content:"放開＝執行到病人身上";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--red);color:#fff;font-weight:900;padding:6px 14px;border-radius:999px;font-size:15px}
 .bub{position:absolute;max-width:52%;background:#fff;color:#17191c;border-radius:12px;padding:6px 10px;font-size:clamp(12px,1.6vw,15px);line-height:1.45;box-shadow:0 3px 10px rgba(0,0,0,.25);opacity:0;transform:translateY(6px);transition:.25s;pointer-events:none}
@@ -408,7 +410,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
 <script>
 {
 // ===== 設定 =====
-const RULES = 'v2026.12.28c';  // 改教案、評分規則時一併更新，統計才不會混在一起
+const RULES = 'v2026.12.28d';  // 改教案、評分規則時一併更新，統計才不會混在一起
 // Apps Script 收件網址；留白就不送出。部署方式見同資料夾 collector.gs
 const COLLECT_URL = 'https://script.google.com/macros/s/AKfycbwKQ8IS3NTinWkUu-QknwkB_bm_BKKZBsGX99bllMidnH1dsl8Q_x6zY7vvQZGIHMxEIA/exec';
 const EVENT_SEC = 60;          // 途中每個狀況的作答秒數；練習模式不限時
@@ -1187,8 +1189,15 @@ function setBg(k) {
   showEl('bgAmb', k === 'amb'); showEl('bgEr', k === 'er'); showEl('bgRx', k === 'rx');
   sceneBox.querySelector('svg').classList.toggle('moving', k === 'amb');
   showEl('tank', k === 'amb'); showEl('fam', k === 'amb' && S && S.family);
+  ROOM.bg = k; ROOM.fam = k === 'amb' && !!(S && S.family); G3 && G3.room(ROOM);
 }
-function staff(on, color) { showEl('staff', on); if (color) svgq('staffBody').setAttribute('fill', color); }
+function staff(on, color) {
+  showEl('staff', on); if (color) svgq('staffBody').setAttribute('fill', color);
+  ROOM.staff = on; if (color) ROOM.staffColor = color; G3 && G3.room(ROOM);
+}
+// 3D 場景（載入成功才有）與場地狀態；平面 SVG 與 3D 吃同一份狀態
+let G3 = null;
+const ROOM = { bg: 'amb', staff: false, staffColor: '#3c8d93', fam: false };
 
 function start(c) {
   const seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
@@ -1255,6 +1264,11 @@ function look() {
   // 氧氣筒指針：快沒氧氣的狀況指到紅區
   const low = cur && cur.q.id === 'o2low';
   svgq('needle').style.transform = `rotate(${low ? -70 : 35}deg)`;
+  const skin = arrest ? 'arrest' : cyan ? 'cyan' : flush ? 'flush' : pale ? 'pale' : 'normal';
+  G3 && G3.look({ skin, eyesClosed: closed, brow: /激動|躁動|掙脫|攻擊|打火機|下床/.test(txt), swell: /腫|喘鳴/.test(txt), vomit: /嘔吐/.test(txt),
+    sweat: !!pale || /冒汗|冷汗/.test(txt), seiz: /抽搐/.test(txt), agit: /激動|躁動|掙脫|攻擊|下床|拉管路/.test(txt),
+    ett, mask: !ett && /面罩|BiPAP/.test(tubes), cannula: !ett && /鼻導管/.test(tubes), chest: /胸管/.test(tubes),
+    pump: !pump ? '' : stopped ? 'STOP' : 'RUN', o2low: !!low });
 }
 
 // 心電圖即時捲動：每秒取樣 120 點，畫面顯示 4 秒
@@ -1316,19 +1330,33 @@ function monLoop(ts) {
   svgq('tHR').classList.toggle('alarm', al && (flat || v.hr > 130 || v.hr < 50));
   svgq('tSP').classList.toggle('alarm', al && v.sp != null && v.sp < 92);
   svgq('tBP').classList.toggle('alarm', al && v.sbp != null && (v.sbp > 180 || v.sbp < 90));
+  if (G3) {
+    G3.frame(dt, { ts, buf: M.buf, alarm: al, hr: svgq('tHR').textContent, sp: svgq('tSP').textContent, rr: svgq('tRR').textContent, bp: svgq('tBP').textContent,
+      gcs: v.gcs || '', rhy: svgq('tRhy').textContent, aHR: svgq('tHR').classList.contains('alarm'), aSP: svgq('tSP').classList.contains('alarm'), aBP: svgq('tBP').classList.contains('alarm') });
+    placeBubble();
+  }
   if (al && S && S.phase === 2 && ts - M.alarmAt > 4000 && !document.hidden) { M.alarmAt = ts; sfx.alarm(); }
 }
 requestAnimationFrame(monLoop);
 
 // ===== 對話泡泡、警示條、托盤 =====
 const BUB_POS = { staff: { left: '17%', top: '3%', maxWidth: '44%' }, fam: { left: '24%', top: '30%', maxWidth: '36%' }, pt: { left: '3%', top: '22%' }, other: { left: '3%', top: '3%' } };
-let bubTimer = null;
+let bubTimer = null, bubPos = 'other';
+// 3D 模式：泡泡跟著說話者的頭移動
+function placeBubble() {
+  const b = $('bub'); if (!b.classList.contains('on')) return;
+  const a = G3.anchor(bubPos); if (!a) return;
+  const W = sceneBox.clientWidth, H = sceneBox.clientHeight, bw = b.offsetWidth, bh = b.offsetHeight;
+  b.style.right = ''; b.style.maxWidth = '50%';
+  b.style.left = Math.max(4, Math.min(W - bw - 4, a.x * W - bw / 2)) + 'px';
+  b.style.top = Math.max(4, Math.min(H - bh - 30, a.y * H - bh)) + 'px';
+}
 function say(who, text, pos = 'other') {
   const b = $('bub');
   b.style.left = b.style.right = b.style.top = b.style.maxWidth = '';
   Object.assign(b.style, BUB_POS[pos]);
   b.innerHTML = `<b>${esc(who)}</b>${esc(text.length > 70 ? text.slice(0, 68) + '…' : text)}`;
-  b.classList.add('on');
+  b.classList.add('on'); bubPos = pos;
   clearTimeout(bubTimer); bubTimer = setTimeout(() => b.classList.remove('on'), 7000);
 }
 function banner(t, flash) {
@@ -1626,10 +1654,10 @@ function submitEvent() {
   if (good && !arrest) {
     S.cur.fixed = true; v._flat = 0;
     for (const k of ['hr', 'sp', 'sbp', 'dbp', 'rr']) if (v[k] && base[k]) v[k] = Math.round(v[k] + (base[k] - v[k]) * 0.6);
-    sfx.ok();
+    sfx.ok(); G3 && G3.pulse('ok');
   } else if (crit && !arrest) {
     if (v.sp) v.sp = Math.max(70, v.sp - 6); if (v.hr) v.hr += 12;
-    sfx.bad(); vibrate(200);
+    sfx.bad(); vibrate(200); G3 && G3.pulse('bad');
   } else sfx.bad();
   look();
   banner(good ? '處理得很好' : crit ? '致命的問題' : '還可以更好');
@@ -1796,8 +1824,270 @@ $('ver').textContent = RULES + (CLS ? `｜課程代碼 ${CLS}` : '');
 if (COLLECT_URL) $('shareNote').textContent = ' 每局分數與決策會送到教學統計試算表；未填姓名員編則為匿名。';
 homeScene();
 renderRecs();
+// 載入 3D 引擎；失敗（離線、網路擋掉、不支援 WebGL）就維持平面版。?flat 可強制平面版
+if (!Q.has('flat')) {
+  import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js').then((T) => {
+    try { G3 = make3D(T); sceneBox.classList.add('is3d'); G3.room(ROOM); look(); }
+    catch (err) { console.warn('3D 場景載入失敗，改用平面版', err); G3 = null; sceneBox.querySelector('canvas.gl')?.remove(); }
+  }).catch(() => {});
+}
 // 自動測試用：網址帶 ?test 才開放讀取遊戲狀態
 if (Q.has('test')) window.__S = () => S;
+
+// ===== 3D 場景（Three.js）：載入失敗時保留平面 SVG 版 =====
+function make3D(T) {
+  const box = sceneBox;
+  const cv = document.createElement('canvas');
+  cv.className = 'gl';
+  box.insertBefore(cv, box.firstChild);
+  const r = new T.WebGLRenderer({ canvas: cv, antialias: true });
+  r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+  const scene = new T.Scene();
+  scene.background = new T.Color('#dfe7ee');
+  const cam = new T.PerspectiveCamera(40, 400 / 240, 0.1, 50);
+  const CAM0 = new T.Vector3(0.05, 2.15, 2.55), AIM = new T.Vector3(0.05, 1.18, -0.3);
+  cam.position.copy(CAM0); cam.lookAt(AIM);
+  scene.add(new T.HemisphereLight('#ffffff', '#b8c4d0', 2.1));
+  const sun = new T.DirectionalLight('#fff4e0', 1.9);
+  sun.position.set(1.6, 3.8, 2.6); sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -2 });
+  sun.shadow.bias = -0.0006;
+  scene.add(sun);
+
+  // 卡通材質：三階明暗
+  const grad = new T.DataTexture(new Uint8Array([150, 150, 150, 255, 210, 210, 210, 255, 255, 255, 255, 255]), 3, 1);
+  grad.minFilter = grad.magFilter = T.NearestFilter; grad.needsUpdate = true;
+  const mat = (c, o = {}) => new T.MeshToonMaterial({ color: c, gradientMap: grad, ...o });
+  const add = (g, m, x = 0, y = 0, z = 0, parent = scene) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; parent.add(o); return o; };
+  const Bx = (w, h, d) => new T.BoxGeometry(w, h, d);
+  const Sp = (rad, ws = 20, hs = 14) => new T.SphereGeometry(rad, ws, hs);
+  const Cy = (rt, rb, h, s = 20) => new T.CylinderGeometry(rt, rb, h, s);
+  const Cap = (rad, len) => new T.CapsuleGeometry(rad, len, 6, 16);
+  const ctex = (w, h, draw) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); draw(g, w, h);
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
+    return { c, g, t };
+  };
+  const FONT = '"Noto Sans TC","PingFang TC",sans-serif';
+  const sign = (text, bg, w = 512) => ctex(w, 128, (g) => { g.fillStyle = bg; g.fillRect(0, 0, w, 128); g.fillStyle = '#fff'; g.font = `900 72px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, 68); }).t;
+
+  // ---- 三個場地：救護車內、轉出醫院急診、接收醫院 ----
+  const rooms = { amb: new T.Group(), er: new T.Group(), rx: new T.Group() };
+  for (const g of Object.values(rooms)) scene.add(g);
+  function shell(g, wall, floor) {
+    add(Bx(7, 0.05, 5), mat(floor), 0, -0.025, 0.6, g);
+    add(Bx(7, 3.2, 0.05), mat(wall), 0, 1.6, -1.02, g);
+    add(Bx(0.05, 3.2, 5), mat(wall), -2.4, 1.6, 0.6, g);
+    add(Bx(0.05, 3.2, 5), mat(wall), 2.4, 1.6, 0.6, g);
+  }
+  shell(rooms.amb, '#eef3f7', '#a3b2c0');
+  shell(rooms.er, '#f4f6ef', '#d3d8cc');
+  shell(rooms.rx, '#eef2f9', '#ccd3e0');
+  // 救護車：車窗（街景貼圖往後捲）、置物櫃、扶手
+  const street = ctex(1024, 256, (g, w, h) => {
+    const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#8ec5ea'); sky.addColorStop(1, '#dff1fb');
+    g.fillStyle = sky; g.fillRect(0, 0, w, h);
+    const rnd = mulberry(7);
+    for (let x = 0; x < w; x += 46 + rnd() * 40) { const bh = 60 + rnd() * 110; g.fillStyle = ['#b7c6d3', '#a9bccb', '#c6d2dc'][Math.floor(rnd() * 3)]; g.fillRect(x, 200 - bh, 40 + rnd() * 30, bh); g.fillStyle = 'rgba(255,255,255,.45)'; for (let wy = 210 - bh; wy < 190; wy += 18) g.fillRect(x + 8, wy, 10, 8); }
+    for (let x = 20; x < w; x += 120 + rnd() * 60) { g.fillStyle = '#5f9e5a'; g.beginPath(); g.arc(x, 192, 22, 0, 7); g.fill(); g.fillStyle = '#6b4a32'; g.fillRect(x - 3, 205, 6, 14); }
+    g.fillStyle = '#555c63'; g.fillRect(0, 214, w, 42);
+    g.fillStyle = '#f2f2f2'; for (let x = 0; x < w; x += 80) g.fillRect(x, 234, 44, 5);
+  });
+  street.t.wrapS = T.RepeatWrapping;
+  add(new T.PlaneGeometry(1.3, 0.56), new T.MeshBasicMaterial({ map: street.t }), -0.6, 1.72, -0.99, rooms.amb).castShadow = false;
+  const frameM = mat('#b5c0ca');
+  add(Bx(1.42, 0.06, 0.06), frameM, -0.6, 2.02, -0.98, rooms.amb); add(Bx(1.42, 0.06, 0.06), frameM, -0.6, 1.42, -0.98, rooms.amb);
+  add(Bx(0.06, 0.62, 0.06), frameM, -1.29, 1.72, -0.98, rooms.amb); add(Bx(0.06, 0.62, 0.06), frameM, 0.09, 1.72, -0.98, rooms.amb);
+  add(Cy(0.02, 0.02, 4, 8), mat('#9aa5af'), 0, 2.55, -0.2, rooms.amb).rotation.z = Math.PI / 2;
+  add(Bx(0.8, 0.45, 0.4), mat('#ccd6df'), 1.8, 0.22, -0.75, rooms.amb);
+  // 急診：招牌＋布簾
+  add(new T.PlaneGeometry(0.9, 0.24), new T.MeshBasicMaterial({ map: sign('急診', '#d8232a') }), -0.6, 2.1, -0.99, rooms.er);
+  const curtain = ctex(256, 256, (g) => { for (let x = 0; x < 256; x += 32) { g.fillStyle = '#dfe6d6'; g.fillRect(x, 0, 18, 256); g.fillStyle = '#ccd6c2'; g.fillRect(x + 18, 0, 14, 256); } });
+  add(new T.PlaneGeometry(1.3, 1.3), mat('#ffffff', { map: curtain.t }), -0.6, 1.25, -0.98, rooms.er);
+  add(new T.PlaneGeometry(1.5, 0.24), new T.MeshBasicMaterial({ map: sign('接收醫院 急診', '#2f5fb3', 1024) }), -0.6, 2.1, -0.99, rooms.rx);
+
+  // ---- 擔架 ----
+  const metal = mat('#8a949e'), dark = mat('#2b2f33');
+  add(Bx(2.15, 0.13, 0.68), mat('#f6f7f8'), 0, 0.86, 0);
+  add(Bx(2.15, 0.05, 0.6), metal, 0, 0.77, 0);
+  for (const sx of [-0.8, 0.8]) for (const sz of [-0.24, 0.24]) { const leg = add(Cy(0.018, 0.018, 0.72, 8), metal, sx * 0.85, 0.4, sz); leg.rotation.x = 0; add(Cy(0.06, 0.06, 0.04, 16), dark, sx * 0.85, 0.06, sz).rotation.x = Math.PI / 2; }
+  const pillowG = Cap(0.1, 0.36); pillowG.rotateX(Math.PI / 2); pillowG.scale(1.2, 0.5, 1);
+  add(pillowG, mat('#ffffff'), -0.84, 0.95, 0);
+
+  // ---- 病人 ----
+  const skinM = mat('#f1c7a5'), skinD = mat('#e3ad8a');
+  const pt = new T.Group(); scene.add(pt);
+  const blanketG = Cap(0.24, 1.3); blanketG.rotateZ(Math.PI / 2); blanketG.scale(1, 0.5, 1.15);
+  add(blanketG, mat('#86afd3'), 0.2, 0.98, 0, pt);
+  const armG = Cap(0.045, 0.46); armG.rotateZ(Math.PI / 2);
+  add(armG, skinM, -0.22, 1.1, 0.22, pt);
+  // 頭：臉朝上並稍微轉向鏡頭，表情才看得到；下巴朝 +x
+  const head = new T.Group(); head.position.set(-0.84, 1.08, 0); head.rotation.x = 0.65; pt.add(head);
+  const skull = Sp(0.13, 28, 20); skull.scale(1.12, 0.95, 1);
+  const face = add(skull, skinM, 0, 0, 0, head);
+  const hairG = new T.SphereGeometry(0.137, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.52); hairG.rotateZ(Math.PI / 2); hairG.scale(1.12, 0.95, 1);
+  add(hairG, mat('#3a2c25'), -0.006, 0, 0, head);
+  for (const z of [-0.128, 0.128]) add(Sp(0.03, 10, 8), skinD, -0.005, 0.0, z, head);
+  add(Sp(0.026, 12, 10), skinM, 0.075, 0.112, 0, head);           // 鼻子
+  const eyeM = mat('#1d1d1d');
+  const eyes = [-0.05, 0.05].map((z) => { const e = add(Sp(0.017, 12, 10), eyeM, 0.02, 0.117, z, head); return e; });
+  const brows = [-0.05, 0.05].map((z) => { const b = add(Bx(0.05, 0.01, 0.014), eyeM, -0.008, 0.126, z, head); b.rotation.y = z > 0 ? 0.5 : -0.5; return b; });
+  const mouth = add(Bx(0.008, 0.012, 0.05), mat('#8a3a2a'), 0.108, 0.078, 0, head); mouth.rotation.z = -0.6;
+  const swell = add(Sp(0.03, 14, 10), mat('#d9475a'), 0.11, 0.078, 0, head); swell.scale.set(0.8, 1, 1.7);
+  const vomit = new T.Group(); head.add(vomit);
+  for (const [x, y, z, s] of [[0.13, 0.06, 0.03, 0.03], [0.15, 0.01, 0.07, 0.035], [0.13, -0.05, 0.1, 0.04], [0.1, -0.1, 0.12, 0.045]]) add(Sp(s, 10, 8), mat('#a8b84a'), x, y, z, vomit);
+  const sweat = new T.Group(); head.add(sweat);
+  for (const [x, y, z] of [[-0.03, 0.12, 0.07], [-0.06, 0.1, -0.06], [0.0, 0.125, -0.02]]) add(Sp(0.012, 8, 6), mat('#7ab8ff'), x, y, z, sweat);
+  const maskG = new T.SphereGeometry(0.065, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+  const mask = add(maskG, new T.MeshToonMaterial({ color: '#dff3ff', transparent: true, opacity: 0.6, gradientMap: grad }), 0.09, 0.1, 0, head); mask.rotation.z = -0.65; mask.scale.set(1, 0.7, 1.15);
+  const tube = (pts, rad, m, parent) => add(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), 40, rad, 8), m, 0, 0, 0, parent);
+  const cannula = new T.Group(); head.add(cannula);
+  for (const z of [-1, 1]) tube([[0.08, 0.12, 0], [0.05, 0.09, z * 0.09], [-0.005, 0.03, z * 0.14], [-0.02, -0.06, z * 0.13]], 0.005, mat('#8cc5e0'), cannula);
+  const ett = add(Cy(0.013, 0.013, 0.22, 10), mat('#f0f0f0'), 0.19, 0.135, 0, head); ett.rotation.z = -0.96;
+  // 胸管與引流瓶（教案有胸管時出現）
+  const chest = new T.Group(); scene.add(chest);
+  tube([[0.0, 1.02, 0.28], [0.12, 0.8, 0.42], [0.25, 0.4, 0.52], [0.38, 0.2, 0.58]], 0.012, mat('#c0182a'), chest);
+  add(Bx(0.16, 0.2, 0.12), mat('#f4f4f4'), 0.42, 0.11, 0.6, chest);
+
+  // ---- 點滴架、幫浦 ----
+  const ivG = new T.Group(); scene.add(ivG);
+  add(Cy(0.016, 0.016, 2.0, 8), metal, -1.35, 1.0, -0.2, ivG);
+  add(Cy(0.2, 0.2, 0.03, 5), metal, -1.35, 0.03, -0.2, ivG);
+  const bagG = Cap(0.07, 0.14); bagG.scale(1, 1, 0.5);
+  add(bagG, new T.MeshToonMaterial({ color: '#e8f4ff', transparent: true, opacity: 0.85, gradientMap: grad }), -1.35, 1.82, -0.2, ivG);
+  add(Cy(0.015, 0.015, 0.07, 10), new T.MeshToonMaterial({ color: '#ffffff', transparent: true, opacity: 0.7, gradientMap: grad }), -1.35, 1.63, -0.2, ivG);
+  const drop = add(Sp(0.008, 8, 6), mat('#5aa8ff'), -1.35, 1.65, -0.2, ivG);
+  add(Bx(0.18, 0.15, 0.1), mat('#f2f2f2'), -1.35, 1.3, -0.15, ivG);
+  const pumpTx = ctex(128, 64, () => {});
+  add(new T.PlaneGeometry(0.13, 0.065), new T.MeshBasicMaterial({ map: pumpTx.t }), -1.35, 1.32, -0.099, ivG).castShadow = false;
+  tube([[-1.35, 1.6, -0.2], [-1.3, 1.2, -0.05], [-0.9, 1.15, 0.2], [-0.4, 1.14, 0.25], [0.02, 1.12, 0.22]], 0.006, new T.MeshToonMaterial({ color: '#cfe0ee', transparent: true, opacity: 0.8, gradientMap: grad }), ivG);
+
+  // ---- 氧氣筒 ----
+  const tank = new T.Group(); scene.add(tank);
+  add(Cy(0.1, 0.1, 0.9, 20), mat('#2e8b57'), 1.45, 0.47, -0.2, tank);
+  add(Sp(0.1, 20, 10), mat('#f2f2f2'), 1.45, 0.92, -0.2, tank);
+  const gauge = add(Cy(0.075, 0.075, 0.03, 24), mat('#ffffff'), 1.45, 1.08, -0.16, tank); gauge.rotation.x = Math.PI / 2;
+  const redArc = add(new T.RingGeometry(0.045, 0.06, 20, 1, Math.PI * 0.6, Math.PI * 0.35), new T.MeshBasicMaterial({ color: '#d8232a', side: T.DoubleSide }), 1.45, 1.08, -0.143, tank); redArc.castShadow = false;
+  const needle = new T.Group(); needle.position.set(1.45, 1.08, -0.14); tank.add(needle);
+  add(Bx(0.006, 0.06, 0.004), mat('#111111'), 0, 0.028, 0, needle);
+
+  // ---- 人物：家屬（坐）、工作人員（站） ----
+  function person(bodyColor, seated) {
+    const g = new T.Group();
+    const y0 = seated ? -0.38 : 0;
+    add(Cap(0.2, 0.55), mat(bodyColor), 0, 1.0 + y0, 0, g);
+    const hd = new T.Group(); hd.position.set(0, 1.58 + y0, 0); g.add(hd);
+    add(Sp(0.14, 24, 16), skinM, 0, 0, 0, hd);
+    const hg = new T.SphereGeometry(0.146, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.45); hg.rotateX(-0.35);
+    add(hg, mat('#2c2622'), 0, 0.01, -0.01, hd);
+    for (const x of [-0.045, 0.045]) add(Sp(0.016, 10, 8), eyeM, x, 0.01, 0.13, hd);
+    const sm = add(new T.TorusGeometry(0.03, 0.006, 6, 12, Math.PI), mat('#8a3a2a'), 0, -0.04, 0.128, hd); sm.rotation.z = Math.PI;
+    g.userData.head = hd; g.userData.body = g.children[0];
+    return g;
+  }
+  const fam = person('#7b8fb8', true); fam.position.set(0.75, 0, -0.62); fam.rotation.y = -0.25; scene.add(fam);
+  const staff = person('#3c8d93', false); staff.position.set(0.12, 0, -0.74); staff.rotation.y = 0.15; scene.add(staff);
+  add(Bx(0.12, 0.08, 0.02), mat('#ffffff'), -0.07, 1.25, 0.19, staff);     // 胸前名牌
+
+  // ---- 監視器（畫面是每格重畫的 2D 貼圖） ----
+  const monG = new T.Group(); monG.position.set(1.05, 1.62, -0.55); monG.rotation.y = -0.32; monG.scale.setScalar(1.15); scene.add(monG);
+  add(Bx(0.84, 0.6, 0.07), mat('#2a2e33'), 0, 0, 0, monG);
+  const scr = ctex(512, 352, () => {});
+  add(new T.PlaneGeometry(0.76, 0.52), new T.MeshBasicMaterial({ map: scr.t }), 0, 0, 0.037, monG).castShadow = false;
+  const almM = new T.MeshBasicMaterial({ color: '#ff3b3b' });
+  const alm = add(Sp(0.025, 10, 8), almM, 0.36, 0.33, 0.0, monG);
+  add(Bx(0.06, 0.06, 0.5), mat('#7c8690'), 0.2, 0.0, -0.3, monG);
+
+  // ---- 處置回饋光圈 ----
+  const ringM = new T.MeshBasicMaterial({ color: '#2ecc71', transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false });
+  const ring = add(new T.RingGeometry(0.95, 1.1, 48), ringM, -0.1, 1.0, 0); ring.rotation.x = -Math.PI / 2; ring.scale.set(1.05, 0.45, 1); ring.castShadow = false;
+
+  // ---- 狀態套用 ----
+  const SKIN = { normal: '#f1c7a5', pale: '#ece4dc', cyan: '#bccbe0', flush: '#f2a08f', arrest: '#c8c8c8' };
+  let L = {}, R = { bg: 'amb' }, pulseT = 0, pumpLast = null;
+  function room(st) {
+    R = st;
+    for (const [k, g] of Object.entries(rooms)) g.visible = k === st.bg;
+    tank.visible = st.bg === 'amb';
+    fam.visible = st.bg === 'amb' && !!st.fam;
+    staff.visible = !!st.staff;
+    staff.userData.body.material.color.set(st.staffColor || '#3c8d93');
+  }
+  function look(l) {
+    L = l;
+    skinM.color.set(SKIN[l.skin] || SKIN.normal);
+    for (const e of eyes) e.scale.set(1, l.eyesClosed ? 0.18 : 1, l.eyesClosed ? 1.3 : 1);
+    for (const b of brows) b.visible = l.brow;
+    swell.visible = l.swell; mouth.visible = !l.swell;
+    vomit.visible = l.vomit; sweat.visible = l.sweat;
+    ett.visible = l.ett; mask.visible = l.mask; cannula.visible = l.cannula;
+    chest.visible = l.chest;
+    needle.rotation.z = l.o2low ? 1.2 : -0.6;
+    if (l.pump !== pumpLast) {
+      pumpLast = l.pump;
+      const g = pumpTx.g; g.fillStyle = '#0b0d0f'; g.fillRect(0, 0, 128, 64);
+      g.fillStyle = l.pump === 'STOP' ? '#ff5d5d' : '#3df27a'; g.font = '700 36px "Chakra Petch",monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(l.pump || '', 64, 34); pumpTx.t.needsUpdate = true;
+    }
+  }
+  function pulse(kind) { ringM.color.set(kind === 'ok' ? '#2ecc71' : '#ff3b3b'); pulseT = 1; }
+
+  // 監視器畫面：與平面版同樣的數字與波形
+  function drawMon(m) {
+    const g = scr.g, W = 512, H = 352;
+    g.fillStyle = '#0b0d0f'; g.fillRect(0, 0, W, H);
+    const blink = m.alarm && Math.floor(m.ts / 500) % 2;
+    const lab = (t, x, y, c) => { g.fillStyle = c; g.font = '600 22px "Chakra Petch",monospace'; g.fillText(t, x, y); };
+    const big = (t, x, y, c, size, al) => { g.globalAlpha = al && blink ? 0.25 : 1; g.fillStyle = c; g.font = `700 ${size}px "Chakra Petch",monospace`; g.fillText(t, x, y); g.globalAlpha = 1; };
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    lab('HR', 18, 34, '#3df27a'); big(m.hr, 18, 104, '#3df27a', 74, m.aHR);
+    lab('SpO₂', 236, 34, '#3fd8ff'); big(m.sp, 236, 104, '#3fd8ff', 74, m.aSP);
+    lab('RR', 418, 34, '#ffd84a'); big(m.rr, 418, 92, '#ffd84a', 50, false);
+    g.strokeStyle = '#3df27a'; g.lineWidth = 3; g.lineJoin = 'round'; g.beginPath();
+    for (let i = 0; i < m.buf.length; i += 2) { const x = 16 + i * 480 / m.buf.length, y = 168 + (m.buf[i] - 64) * 3; i ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.stroke();
+    lab('NIBP', 18, 250, '#ff5d5d'); big(m.bp, 18, 316, '#ff5d5d', 60, m.aBP);
+    lab('GCS', 318, 250, '#e8e8e8'); big(m.gcs, 318, 296, '#e8e8e8', 38, false);
+    g.fillStyle = '#3df27a'; g.font = '500 20px "Chakra Petch",monospace'; g.fillText(m.rhy, 318, 330);
+    scr.t.needsUpdate = true;
+  }
+
+  // 對話泡泡跟著說話者的頭
+  const tmpV = new T.Vector3();
+  function anchor(pos) {
+    const obj = pos === 'staff' ? staff.userData.head : pos === 'fam' ? fam.userData.head : pos === 'pt' ? head : null;
+    if (!obj || !obj.parent || (pos === 'staff' && !staff.visible) || (pos === 'fam' && !fam.visible)) return null;
+    obj.getWorldPosition(tmpV); tmpV.y += 0.2; tmpV.project(cam);
+    return { x: (tmpV.x + 1) / 2, y: (1 - tmpV.y) / 2 };
+  }
+
+  const size = () => { const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+  new ResizeObserver(size).observe(box); size();
+  let t = 0;
+  function frame(dt, m) {
+    t += dt;
+    if (!box.isConnected || !box.clientWidth) return;
+    drawMon(m);
+    const moving = R.bg === 'amb';
+    if (moving) street.t.offset.x = (street.t.offset.x + dt * 0.12) % 1;
+    // 車子行進時鏡頭輕微晃動
+    cam.position.set(CAM0.x + (moving ? Math.sin(t * 1.3) * 0.01 : 0), CAM0.y + (moving ? Math.sin(t * 7.1) * 0.006 + Math.sin(t * 2.3) * 0.004 : 0), CAM0.z);
+    cam.lookAt(AIM);
+    if (moving) cam.rotation.z += Math.sin(t * 1.7) * 0.003;
+    drop.position.y = 1.655 - ((t * 0.7) % 1) * 0.05; drop.visible = ((t * 0.7) % 1) < 0.85;
+    // 抽搐、躁動
+    pt.position.set(0, 0, 0); pt.rotation.set(0, 0, 0);
+    if (L.seiz) pt.position.set((Math.random() - 0.5) * 0.012, (Math.random() - 0.5) * 0.01, 0);
+    if (L.agit) { pt.rotation.x = Math.sin(t * 9) * 0.03; head.rotation.y = Math.sin(t * 6) * 0.25; } else head.rotation.y = 0;
+    alm.visible = m.alarm ? Math.floor(m.ts / 250) % 2 === 0 : false;
+    if (pulseT > 0) { pulseT = Math.max(0, pulseT - dt * 0.8); ringM.opacity = Math.sin(pulseT * Math.PI) * 0.75; const s = 1 + (1 - pulseT) * 0.25; ring.scale.set(1.05 * s, 0.45 * s, 1); }
+    r.render(scene, cam);
+  }
+  return { room, look, pulse, frame, anchor };
+}
 }
 </script>
 </body>
