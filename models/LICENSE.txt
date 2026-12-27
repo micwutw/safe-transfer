@@ -1,0 +1,5 @@
+人物模型：Quaternius（https://quaternius.com）
+- Ultimate Modular Men：Casual_2、Casual_Hoodie
+- Ultimate Modular Women：Casual、Formal
+授權：CC0 1.0 Universal（公眾領域），可自由使用與修改。
+本遊戲只保留 Idle 動畫並以 meshopt 壓縮，衣服顏色在程式中改色。

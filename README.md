@@ -4,6 +4,7 @@
 
 - 遊戲：<https://micwutw.github.io/safe-transfer/>
 - v2：救護車後艙插畫、即時心電圖、滑卡交班、拖曳裝備與處置
+- v3：Three.js 立體救護車艙；救護車電動擔架（X 型腳架、升背板、側欄、肩帶）；人物用 Quaternius CC0 模型（`models/`）
 - 課程使用：網址加 `?class=課程代碼`，成績會依代碼分組統計
 - 成績收集：`collector.gs`（Google Apps Script），匿名；院內訓練可選填姓名、員編、單位
 
