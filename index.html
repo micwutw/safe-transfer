@@ -1248,7 +1248,7 @@ function look() {
   const closed = arrest || gcsE <= 2 || /睡著|叫不醒/.test(txt);
   showEl('eyesO', !closed); showEl('eyesC', closed);
   showEl('brow', /激動|躁動|掙脫|攻擊|打火機|下床/.test(txt));
-  showEl('swell', /腫|喘鳴/.test(txt));
+  showEl('swell', /(臉|嘴唇|舌頭|眼瞼)[^。]*腫|喘鳴/.test(txt));
   showEl('vomit', /嘔吐/.test(txt));
   showEl('sweat', pale || /冒汗|冷汗/.test(txt));
   const pt = svgq('pt');
@@ -1266,7 +1266,7 @@ function look() {
   const low = cur && cur.q.id === 'o2low';
   svgq('needle').style.transform = `rotate(${low ? -70 : 35}deg)`;
   const skin = arrest ? 'arrest' : cyan ? 'cyan' : flush ? 'flush' : pale ? 'pale' : 'normal';
-  G3 && G3.look({ skin, eyesClosed: closed, brow: /激動|躁動|掙脫|攻擊|打火機|下床/.test(txt), swell: /腫|喘鳴/.test(txt), vomit: /嘔吐/.test(txt),
+  G3 && G3.look({ skin, eyesClosed: closed, brow: /激動|躁動|掙脫|攻擊|打火機|下床/.test(txt), swell: /(臉|嘴唇|舌頭|眼瞼)[^。]*腫|喘鳴/.test(txt), vomit: /嘔吐/.test(txt),
     sweat: !!pale || /冒汗|冷汗/.test(txt), seiz: /抽搐/.test(txt), agit: /激動|躁動|掙脫|攻擊|下床|拉管路/.test(txt),
     ett, mask: !ett && /面罩|BiPAP/.test(tubes), cannula: !ett && /鼻導管/.test(tubes), chest: /胸管/.test(tubes),
     pump: !pump ? '' : stopped ? 'STOP' : 'RUN', o2low: !!low, event: !!cur });
@@ -2268,9 +2268,9 @@ function make3D(T, MD, SU) {
     return o;
   }
   const fams = {
-    cva: seat(prep(MD.wf.scene, 1.58), 1.3, -0.7, -0.45, 0.51),
-    stab: seat(prep(MD.mh.scene, 1.74), 1.3, -0.7, -0.45, 0.51),
-    flu: seat(prep(SU.clone(MD.wc.scene), 1.62), 1.3, -0.7, -0.45, 0.51),
+    cva: seat(prep(MD.wf.scene, 1.58), 1.05, -0.7, -0.35, 0.51),
+    stab: seat(prep(MD.mh.scene, 1.74), 1.05, -0.7, -0.35, 0.51),
+    flu: seat(prep(SU.clone(MD.wc.scene), 1.62), 1.05, -0.7, -0.35, 0.51),
   };
   fams.cva.userData.col('Red', '#8f8a85'); fams.cva.userData.col('LimeGreen', '#6f5566'); fams.cva.userData.col('Gold', '#4a3a40');
   fams.stab.userData.col('Purple', '#4d5b73');
@@ -2284,28 +2284,27 @@ function make3D(T, MD, SU) {
   const mixer = new T.AnimationMixer(staff);
   { const clip = MD.wc.animations.find((a) => a.name === 'Idle'); if (clip) mixer.clipAction(clip).play(); }
   const staffCol = (c) => { staff.userData.col('White', c); staff.userData.col('Orange', c); };
-  // ================= 點滴 =================
-  const iv = new T.Group(); scene.add(iv);
-  const ivX = -1.15, ivZ = 0.05, bagY = 1.7;
-  const pole = new T.Group(); iv.add(pole);
-  add(Cy(0.014, 0.014, 1.95, 10), metal, ivX, 0.97, ivZ, pole);
-  for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; limb([ivX, 0.06, ivZ], [ivX + Math.cos(a) * 0.22, 0.03, ivZ + Math.sin(a) * 0.22], 0.012, metal, pole); }
-  const hook = new T.Group(); iv.add(hook);
-  add(Cy(0.008, 0.008, 0.2, 8), metal, ivX, 1.95, ivZ, hook);
-  add(Cy(0.01, 0.01, 0.62, 8), metal, ivX, 1.62, ivZ + 0.06, hook);   // 車上幫浦掛在天花板吊桿
+  // ================= 擔架床頭的 IV 架：點滴袋、輸液幫浦、監視器都夾在這支桿上，隨床升降 =================
+  const iv = new T.Group(); top.add(iv);
+  const ivX = -0.99, ivZ = -0.22, bagY = 1.12;
+  const pole = new T.Group(), hook = new T.Group(); iv.add(pole); iv.add(hook);   // 舊版地上點滴架／天花板吊桿的開關保留，現在都不用
+  add(Cy(0.016, 0.016, 0.3, 10), metal, ivX, 0.12, ivZ, iv);            // 床框上的套管
+  add(Cy(0.012, 0.012, 1.0, 10), metal, ivX, 0.75, ivZ, iv);            // 伸縮桿
+  add(Cy(0.02, 0.02, 0.04, 10), dark, ivX, 0.27, ivZ, iv);              // 鎖定環
+  for (const sd of [-1, 1]) limb([ivX, 1.24, ivZ], [ivX + sd * 0.07, 1.27, ivZ], 0.006, metal, iv);   // 掛勾
   const bagG = rbox(0.13, 0.2, 0.04, 0.02);
-  add(bagG, glass('#eaf6ff', 0.75), ivX, bagY, ivZ, iv, false);
-  add(Bx(0.08, 0.06, 0.042), mat('#ffd84a'), ivX, bagY + 0.02, ivZ, iv);
-  add(Cy(0.014, 0.014, 0.08, 12), glass('#ffffff', 0.6), ivX, bagY - 0.16, ivZ, iv, false);
-  const drop = add(Sp(0.007, 8, 6), mat('#5aa8ff'), ivX, bagY - 0.135, ivZ, iv);
-  add(rbox(0.16, 0.14, 0.09, 0.015), mat('#eeeeee'), ivX, 1.28, ivZ + 0.06, iv);
+  add(bagG, glass('#eaf6ff', 0.75), ivX + 0.07, bagY, ivZ, iv, false);
+  add(Bx(0.08, 0.06, 0.042), mat('#ffd84a'), ivX + 0.07, bagY + 0.02, ivZ, iv);
+  add(Cy(0.014, 0.014, 0.08, 12), glass('#ffffff', 0.6), ivX + 0.07, bagY - 0.16, ivZ, iv, false);
+  const drop = add(Sp(0.007, 8, 6), mat('#5aa8ff'), ivX + 0.07, bagY - 0.135, ivZ, iv);
+  add(rbox(0.16, 0.14, 0.09, 0.015), mat('#eeeeee'), ivX, 0.86, ivZ + 0.06, iv);
   const pumpTx = ctex(128, 64, () => {});
-  add(new T.PlaneGeometry(0.11, 0.055), new T.MeshBasicMaterial({ map: pumpTx.t }), ivX, 1.3, ivZ + 0.107, iv, false);
+  add(new T.PlaneGeometry(0.11, 0.055), new T.MeshBasicMaterial({ map: pumpTx.t }), ivX, 0.88, ivZ + 0.107, iv, false);
   let ivTube = null;
   function ivLine() {
     if (ivTube) { iv.remove(ivTube); ivTube.geometry.dispose(); }
-    const e = ivSite.clone().add(top.position);
-    ivTube = tube([[ivX, bagY - 0.2, ivZ], [ivX + 0.02, 1.36, ivZ + 0.06], [ivX + 0.05, 1.2, ivZ + 0.1], [-1.05, 0.92, 0.38], [e.x - 0.35, e.y - 0.05, e.z + 0.13], [e.x - 0.12, e.y, e.z + 0.05], [e.x, e.y + 0.01, e.z]], 0.005, glass('#d7e8f5', 0.85), iv);
+    const e = ivSite;
+    ivTube = tube([[ivX + 0.07, bagY - 0.2, ivZ], [ivX + 0.02, 0.95, ivZ + 0.06], [ivX, 0.8, ivZ + 0.1], [ivX + 0.05, 0.4, 0.3], [e.x - 0.35, e.y - 0.05, e.z + 0.13], [e.x - 0.12, e.y, e.z + 0.05], [e.x, e.y + 0.01, e.z]], 0.005, glass('#d7e8f5', 0.85), iv);
   }
 
   // ================= 氧氣筒（床頭牆架） =================
@@ -2321,9 +2320,9 @@ function make3D(T, MD, SU) {
   add(Bx(0.005, 0.048, 0.003), mat('#111'), 0, 0.022, 0, needle);
 
   // ================= 監視器：固定在擔架床尾支桿的托架上，隨床升降（畫面每格重畫） =================
-  limb([0.92, -0.02, 0.16], [0.92, 0.3, 0.16], 0.016, metal, top);
-  add(rbox(0.3, 0.025, 0.22, 0.01), dark, 0.9, 0.31, 0.16, top);
-  const monG = new T.Group(); monG.position.set(0.9, 0.47, 0.16); monG.rotation.set(-0.3, -0.35, 0, 'YXZ'); monG.scale.setScalar(0.8); top.add(monG);
+  // 監視器用夾具固定在床頭 IV 架上，螢幕轉向隨車人員
+  limb([-0.99, 0.6, -0.22], [-1.1, 0.6, -0.17], 0.014, dark, top);
+  const monG = new T.Group(); monG.position.set(-1.28, 0.62, -0.12); monG.rotation.set(-0.15, 0.45, 0, 'YXZ'); monG.scale.setScalar(0.8); top.add(monG);
   add(rbox(0.66, 0.46, 0.14, 0.03), mat('#3a3f45'), 0, 0, 0, monG);
   add(rbox(0.3, 0.05, 0.05, 0.02), mat('#2a2e33'), 0, 0.26, 0, monG);
   const scr = ctex(512, 352, () => {});
@@ -2351,7 +2350,7 @@ function make3D(T, MD, SU) {
     R = st;
     for (const [k, g] of Object.entries(rooms)) g.visible = k === st.bg;
     const amb = st.bg === 'amb';
-    tank.visible = amb; pole.visible = !amb; hook.visible = amb;
+    tank.visible = amb;
     top.position.y = LH[st.bg] || LH.amb; legsLow.visible = amb; legsHigh.visible = !amb;
     ivLine();
     const want = amb && st.fam ? (fams[st.caseId] ? st.caseId : 'cva') : null;
