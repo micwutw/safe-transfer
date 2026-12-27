@@ -185,7 +185,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
   </details>
 
   <div class="foot">
-    教案改編自 2026 緊急傷病患轉送安全模擬訓練工作坊（教案一：洪士強；教案三：周上琳、盧毓宏、趙培君；教案二、四：工作坊團隊）。內容依據工作坊講義〈轉診安全〉〈轉診途中的狀況排除〉〈轉診到院後交接安全〉〈院際轉診法規及相關文獻探討〉。<br>
+    教案改編自 2026 緊急傷病患轉送安全模擬訓練工作坊，內容依據工作坊講義〈轉診安全〉〈轉診途中的狀況排除〉〈轉診到院後交接安全〉〈院際轉診法規及相關文獻探討〉。<br>
     這是簡化的模擬，不能取代實際訓練；藥物劑量以院內規範與醫囑為準。<span id="shareNote"></span><br>
     版本 <span id="ver"></span>
   </div>
@@ -251,7 +251,7 @@ const CALL = { id: 'call', label: '打電話請示轉出醫師', sub: '閉迴路
 const CASES = [
 // ---------- 教案一 ----------
 {
-  id: 'cva', title: '急性腦梗塞，溶栓中轉取栓', tag: '時間就是腦', author: '教案一（洪士強）',
+  id: 'cva', title: '急性腦梗塞，溶栓中轉取栓', tag: '時間就是腦',
   brief: '60 歲男性，90 分鐘前在辦公室突發左側無力。地區醫院 CT 無出血，已給靜脈血栓溶解劑，NIHSS 18 降到 14，效果不佳，轉醫學中心評估取栓。車程約 40 分鐘，太太隨車。',
   vitals: { hr: 90, sbp: 176, dbp: 70, rr: 12, sp: 99, gcs: 'E4V5M6', rhythm: 'Atrial fibrillation' },
   tubes: ['左手 IV：rt-PA 54 mg 幫浦滴注中', '右手 IV：N/S 40 mL/hr', '室內空氣'],
@@ -402,7 +402,7 @@ const CASES = [
 },
 // ---------- 教案二 ----------
 {
-  id: 'stab', title: '胸部穿刺傷合併大量血胸', tag: '看起來對的動作', author: '教案二（工作坊）',
+  id: 'stab', title: '胸部穿刺傷合併大量血胸', tag: '看起來對的動作',
   brief: '20 歲男性，半夜喝酒與人起衝突，遭球棒毆打並被小刀刺中右胸。地區醫院 CT 顯示右側大量氣血胸，已放右側胸管，左手肱骨開放性骨折、遠端橈骨骨折已上副木。院內無胸腔外科、骨科，轉醫學中心，車程約 50 分鐘，母親陪同。',
   vitals: { hr: 90, sbp: 120, dbp: 90, rr: 14, sp: 100, gcs: 'E3V5M6', rhythm: 'Sinus rhythm' },
   tubes: ['右手 IV：N/S 100 mL/hr', '右側胸管：引流 300 mL', '左手石膏副木', '酒測 268 mg/dL'],
@@ -559,7 +559,7 @@ const CASES = [
 },
 // ---------- 教案三 ----------
 {
-  id: 'psy', title: '思覺失調合併蛛網膜下腔出血', tag: '別被表面騙了', author: '教案三（周上琳、盧毓宏、趙培君）',
+  id: 'psy', title: '思覺失調合併蛛網膜下腔出血', tag: '別被表面騙了',
   brief: '30 歲男性，思覺失調症未規則追蹤，這幾天有幻聽，覺得哥哥要殺他。騎車外出自摔，未戴安全帽：蛛網膜下腔出血、右前臂閉鎖性骨折、右前額撕裂傷已縫合。轉有精神科與神經外科的醫學中心。病人看到哥哥就激動，沒有家人陪同。',
   vitals: { hr: 62, sbp: 150, dbp: 92, rr: 20, sp: 95, gcs: 'E4V5M6', rhythm: 'Sinus rhythm' },
   tubes: ['左手 18G IV', '鼻導管', '右前臂短臂石膏', '瞳孔 3+/3+，四肢肌力 5 分'],
@@ -722,7 +722,7 @@ const CASES = [
 },
 // ---------- 教案四 ----------
 {
-  id: 'flu', title: '流感肺炎合併呼吸衰竭', tag: '交班不完整', author: '教案四（工作坊）',
+  id: 'flu', title: '流感肺炎合併呼吸衰竭', tag: '交班不完整',
   brief: '50 歲男性，糖尿病、肥胖，A 型流感合併右下肺嚴重肺炎、呼吸衰竭，戴 BiPAP。原院沒有加護病房，轉醫學中心 ICU，車程約 45 分鐘，太太隨車。交班的是病房護理師。',
   vitals: { hr: 104, sbp: 118, dbp: 70, rr: 24, sp: 96, gcs: 'E4V5M6', rhythm: 'Sinus tachycardia' },
   tubes: ['BiPAP，FiO₂ 60%', 'IV：N/S 60 mL/hr', '高階假人（流感，需飛沫防護）'],
@@ -1226,7 +1226,7 @@ function renderResult(r) {
     </div>
     <div class="row" style="margin-top:16px"><button class="go" type="button" id="again">再玩一次這個教案</button><button class="ghost" type="button" id="other">選別的教案</button></div>
     <p class="send">${r.sent ? '成績已匿名送出供教學統計' + (who().name || who().emp ? '（含你填的姓名或員編）' : '') + '。' : ''}</p>
-    <p class="note">${esc(c.author)}　改編自 2026 緊急傷病患轉送安全模擬訓練工作坊</p>`;
+    `;
   show('vRes');
   $('again').onclick = () => start(c);
   $('other').onclick = goHome;
