@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>轉出之前</title>
+<meta name="claude:search" content="轉診安全的教學遊戲。玩家扮演隨車護理師，接手交班、出發前準備、處理轉送途中的突發狀況，最後到院交班，結束後看評分與檢討。畫面是救護車後艙的生命徵象監視器加上選項按鈕，類似高擬真情境模擬或互動式案例練習。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15171a);--ink:light-dark(#17191c,#eef0f2);--sub:light-dark(#5b6168,#a9b0b8);
+--red:#d8232a;--redk:light-dark(#b3141b,#ff5a5f);--line:light-dark(#e3e5e8,#2c3036);--card:light-dark(#f4f5f7,#1f2226);
+--ok:light-dark(#127a3e,#4ad07f);--bad:light-dark(#c0141b,#ff6b6b);--warn:light-dark(#9a5b00,#ffb547);
+--mon:#0b0d0f;--hr:#3df27a;--sp:#3fd8ff;--bp:#ff5d5d;--rr:#ffd84a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sp);outline-offset:2px}
+h1,h2,h3{line-height:1.15;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,4vw)}
+.stripe{background:var(--red);color:#fff}
+.stripe .wrap{display:flex;align-items:center;gap:12px;min-height:56px;flex-wrap:wrap}
+.stripe b{font-weight:900;font-size:20px;letter-spacing:.04em}
+.stripe .sp{flex:1}
+.stripe button{background:transparent;border:1px solid rgba(255,255,255,.6);border-radius:8px;min-height:40px;padding:0 12px;color:#fff}
+.hidden{display:none!important}
+
+/* 首頁 */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;padding:28px 0 8px}
+.hero h1{font-size:clamp(34px,6vw,52px);font-weight:900}
+.hero p{color:var(--sub);max-width:34em}
+.hero svg{width:100%;height:auto;display:block}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero svg{max-height:220px}}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:18px 0}
+.case{text-align:left;background:var(--card);border:2px solid transparent;border-radius:12px;padding:14px 16px;min-height:120px;display:flex;flex-direction:column;gap:4px}
+.case:hover{border-color:var(--red)}
+.case h3{font-size:18px}
+.case span{color:var(--sub);font-size:14px}
+.case em{font-style:normal;font-size:13px;color:var(--redk);font-weight:700}
+.case.rand{background:var(--red);color:#fff}.case.rand span{color:#ffe1e2}.case.rand em{color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.field{display:flex;flex-direction:column;gap:4px;flex:1 1 160px}
+.field label{font-size:14px;color:var(--sub)}
+.field input{font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+details{background:var(--card);border-radius:12px;padding:12px 16px;margin:12px 0}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+.note{font-size:14px;color:var(--sub)}
+.foot{font-size:13px;color:var(--sub);padding:24px 0 40px;border-top:1px solid var(--line);margin-top:24px}
+
+/* 遊戲畫面 */
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 0}
+.steps{display:flex;gap:4px;flex:1 1 300px}
+.steps i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.steps i.on{background:var(--red)}
+.steps i.done{background:light-dark(#f2a7aa,#7a2a2d)}
+.clock{font-family:"Chakra Petch",monospace;font-weight:700;font-size:18px}
+.stage{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;align-items:start;padding-bottom:28px}
+@media(max-width:820px){.stage{grid-template-columns:1fr}}
+.mon{background:var(--mon);color:#fff;border-radius:14px;padding:12px;border:6px solid #2a2e33;box-shadow:0 6px 0 #1a1d20}
+.mon .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vit{background:#121518;border-radius:8px;padding:6px 10px}
+.vit small{display:block;font-size:13px;opacity:.75}
+.vit b{font-family:"Chakra Petch",monospace;font-size:30px;line-height:1.1}
+.vit.alarm{box-shadow:inset 0 0 0 2px #ff3b3b}
+@media(prefers-reduced-motion:no-preference){.vit.alarm{animation:blink 1s steps(2) infinite}@keyframes blink{50%{box-shadow:inset 0 0 0 2px transparent}}}
+.rhythm{font-family:"Chakra Petch",monospace;color:var(--hr);font-size:15px;margin-top:8px}
+.ecg{width:100%;height:46px;display:block;margin-top:6px}
+.lines{margin-top:10px;font-size:14px;color:#cfd5db}
+.lines div{padding:3px 0;border-top:1px solid #23282d}
+/* 手機：監視器縮成一排，讓狀況描述留在第一屏 */
+@media(max-width:820px){.mon{padding:8px;border-width:4px}.mon .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.vit{padding:4px 8px}.vit b{font-size:22px}#vBP{grid-column:span 2!important}.ecg{height:28px}.lines{font-size:13px;margin-top:6px}.lines div{padding:1px 0}}
+.scene{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border-radius:12px;padding:14px 16px}
+.card h2{font-size:22px;margin-bottom:6px}
+.say{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+.say b{flex:none;font-size:13px;background:var(--ink);color:var(--bg);border-radius:6px;padding:2px 8px;margin-top:3px}
+.say.me b{background:var(--red);color:#fff}
+.say p{margin:0}
+.log{max-height:300px;overflow:auto}
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.act{text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:52px;display:flex;gap:10px;align-items:flex-start}
+.act:hover{border-color:var(--sub)}
+.act[aria-pressed=true]{border-color:var(--red);background:light-dark(#fff0f0,#2a1618)}
+.act .box{flex:none;width:20px;height:20px;border-radius:5px;border:2px solid var(--sub);margin-top:3px}
+.act[aria-pressed=true] .box{background:var(--red);border-color:var(--red)}
+.act small{display:block;color:var(--sub);font-size:13px}
+.act:disabled{opacity:.55;cursor:default}
+.go{background:var(--red);color:#fff;border:0;border-radius:10px;min-height:52px;padding:0 22px;font-weight:900;font-size:18px}
+.go:disabled{opacity:.5}
+.ghost{background:transparent;border:2px solid var(--line);border-radius:10px;min-height:48px;padding:0 16px;font-weight:700}
+.timer{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0}
+.timer i{display:block;height:100%;background:var(--red);width:100%}
+.docs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.doc{font-size:14px;border-radius:999px;padding:4px 10px;background:var(--bg);border:1px solid var(--line)}
+.doc.miss{border-color:var(--bad);color:var(--bad);font-weight:700}
+.doc.ok{border-color:var(--ok);color:var(--ok)}
+.fb{list-style:none;margin:8px 0 0;padding:0}
+.fb li{padding:8px 0;border-top:1px solid var(--line)}
+.fb li b{margin-right:6px}
+.fb .y b{color:var(--ok)}.fb .n b{color:var(--bad)}.fb .w b{color:var(--warn)}
+.fb small{display:block;color:var(--sub)}
+
+/* 結算 */
+.res{padding:24px 0}
+.score{display:flex;gap:24px;align-items:center;flex-wrap:wrap;background:var(--red);color:#fff;border-radius:14px;padding:18px 22px}
+.score .big{font-family:"Chakra Petch",monospace;font-size:72px;font-weight:700;line-height:1}
+.score h2{font-size:clamp(24px,4vw,34px)}
+.bars{display:grid;gap:10px;margin:18px 0}
+.bar{display:grid;grid-template-columns:8em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:15px}
+.bar .t{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--red)}
+.bar span:last-child{text-align:right;font-family:"Chakra Petch",monospace}
+.tl{list-style:none;padding:0;margin:0}
+.tl li{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.tl li span{font-family:"Chakra Petch",monospace;color:var(--sub)}
+.send{font-size:14px;color:var(--sub);margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+
+<div class="stripe"><div class="wrap"><b>轉出之前</b><span class="sp"></span><button id="home" class="hidden" type="button">回首頁</button></div></div>
+
+<!-- 首頁 -->
+<main id="vHome" class="wrap">
+  <section class="hero">
+    <div>
+      <h1>病人上車之後，<br>只剩你和你帶上去的東西</h1>
+      <p>你是隨車護理師。接手交班、出發前準備、處理路上的狀況，最後到院交班。每多問一句、多做一項準備都要花時間，少做一項，路上出事就沒人能補。</p>
+    </div>
+    <svg viewBox="0 0 520 260" role="img" aria-label="救護車後艙">
+      <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2b3a"/><stop offset="1" stop-color="#3b4f63"/></linearGradient></defs>
+      <rect width="520" height="260" rx="16" fill="url(#sky)"/>
+      <circle cx="440" cy="52" r="20" fill="#f4f1d0" opacity=".9"/>
+      <rect x="0" y="200" width="520" height="60" fill="#23272b"/>
+      <g fill="#f2f2f2" opacity=".6"><rect x="20" y="228" width="60" height="6"/><rect x="140" y="228" width="60" height="6"/><rect x="260" y="228" width="60" height="6"/><rect x="380" y="228" width="60" height="6"/></g>
+      <ellipse cx="250" cy="206" rx="200" ry="8" fill="#000" opacity=".35"/>
+      <path d="M70 80 h250 v120 H70z" fill="#fafafa"/>
+      <path d="M320 104 h62 l52 46 v50 H320z" fill="#f0f0f0"/>
+      <path d="M332 114 h46 l38 34 h-84z" fill="#8fb6d6"/>
+      <path d="M70 80 h250 v10 H70z" fill="#e6e6e6"/>
+      <rect x="70" y="150" width="364" height="16" fill="#d8232a"/>
+      <rect x="160" y="100" width="44" height="44" rx="4" fill="#d8232a"/><rect x="176" y="106" width="12" height="32" fill="#fff"/><rect x="166" y="116" width="32" height="12" fill="#fff"/>
+      <rect x="250" y="66" width="40" height="14" rx="3" fill="#ff3b3b"/><rect x="100" y="66" width="40" height="14" rx="3" fill="#3f8cff"/>
+      <rect x="80" y="96" width="60" height="44" rx="4" fill="#0b0d0f"/>
+      <polyline points="84,122 94,122 98,110 103,132 108,122 118,122 122,114 126,122 136,122" fill="none" stroke="#3df27a" stroke-width="2"/>
+      <circle cx="130" cy="200" r="24" fill="#1a1a1a"/><circle cx="130" cy="200" r="10" fill="#9aa1a8"/>
+      <circle cx="370" cy="200" r="24" fill="#1a1a1a"/><circle cx="370" cy="200" r="10" fill="#9aa1a8"/>
+      <text x="230" y="140" font-size="18" font-weight="900" fill="#d8232a" font-family="Noto Sans TC, sans-serif">救護車</text>
+    </svg>
+  </section>
+
+  <h2 style="font-size:22px;margin-top:12px">選一個教案</h2>
+  <div class="cases" id="caseList"></div>
+
+  <details id="who">
+    <summary>院內教育訓練請填（一般玩家可略過）</summary>
+    <p class="note">填了才會隨成績一起記錄，用來核對訓練紀錄；只存在這台裝置，下次自動帶入。</p>
+    <div class="row">
+      <div class="field"><label for="fName">姓名</label><input id="fName" autocomplete="off"></div>
+      <div class="field"><label for="fEmp">員工編號</label><input id="fEmp" autocomplete="off"></div>
+      <div class="field"><label for="fUnit">單位</label><input id="fUnit" autocomplete="off"></div>
+    </div>
+  </details>
+
+  <details>
+    <summary>玩法</summary>
+    <p><b>1. 交班：</b>交班的人不會什麼都講。點問題去問，每問一題花 1 分鐘；記得清點文件。</p>
+    <p><b>2. 出發前準備：</b>勾選要做的準備，每項都要花時間。該做的沒做，路上會出事；不必要的拖太久也扣分。</p>
+    <p><b>3. 轉送途中：</b>每個狀況可以複選處置，有時間限制。給藥需要醫囑：預立醫囑沒涵蓋的，要同時選「打電話請示轉出醫師」。</p>
+    <p><b>4. 到院交班：</b>勾選要交班的內容，該講的要講，無關的別講。</p>
+    <p>每次的事件、順序、交班漏掉的東西都不一樣。</p>
+  </details>
+
+  <details id="recBox">
+    <summary>我的成績紀錄</summary>
+    <div class="scroll"><table id="recTable"></table></div>
+  </details>
+
+  <div class="foot">
+    教案改編自 2026 緊急傷病患轉送安全模擬訓練工作坊（教案一：洪士強；教案三：周上琳、盧毓宏、趙培君；教案二、四：工作坊團隊）。內容依據工作坊講義〈轉診安全〉〈轉診途中的狀況排除〉〈轉診到院後交接安全〉〈院際轉診法規及相關文獻探討〉。<br>
+    這是簡化的模擬，不能取代實際訓練；藥物劑量以院內規範與醫囑為準。<span id="shareNote"></span><br>
+    版本 <span id="ver"></span>
+  </div>
+</main>
+
+<!-- 遊戲畫面 -->
+<main id="vGame" class="wrap hidden">
+  <div class="top">
+    <strong id="gTitle"></strong>
+    <div class="steps" id="steps" aria-label="進度"><i></i><i></i><i></i><i></i></div>
+    <span class="clock" id="clock">00:00</span>
+  </div>
+  <div class="stage">
+    <aside class="mon" aria-label="生命徵象監視器">
+      <div class="grid">
+        <div class="vit" id="vHR"><small style="color:var(--hr)">HR</small><b style="color:var(--hr)">--</b></div>
+        <div class="vit" id="vSP"><small style="color:var(--sp)">SpO₂ %</small><b style="color:var(--sp)">--</b></div>
+        <div class="vit" id="vBP" style="grid-column:1/-1"><small style="color:var(--bp)">BP mmHg</small><b style="color:var(--bp)">--</b></div>
+        <div class="vit" id="vRR"><small style="color:var(--rr)">RR</small><b style="color:var(--rr)">--</b></div>
+        <div class="vit" id="vGCS"><small>GCS</small><b>--</b></div>
+      </div>
+      <svg class="ecg" id="ecg" viewBox="0 0 300 46" preserveAspectRatio="none"><polyline id="ecgLine" fill="none" stroke="#3df27a" stroke-width="2"/></svg>
+      <div class="rhythm" id="rhythm"></div>
+      <div class="lines" id="tubes"></div>
+    </aside>
+    <section class="scene" id="scene"></section>
+  </div>
+</main>
+
+<!-- 結算 -->
+<main id="vRes" class="wrap hidden"><div class="res" id="res"></div></main>
+
+<script>
+{
+// ===== 設定 =====
+const RULES = 'v2026.12.28';  // 改教案、評分規則時一併更新，統計才不會混在一起
+// Apps Script 收件網址；留白就不送出。部署方式見同資料夾 collector.gs
+const COLLECT_URL = 'https://script.google.com/macros/s/AKfycbwKQ8IS3NTinWkUu-QknwkB_bm_BKKZBsGX99bllMidnH1dsl8Q_x6zY7vvQZGIHMxEIA/exec';
+const EVENT_SEC = 45;          // 途中每個狀況的作答秒數
+
+const Q = new URLSearchParams(location.search);
+const CLS = (Q.get('class') || '').replace(/[^\p{L}\p{N}_-]/gu, '').slice(0, 20);
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 無痕模式不存 */ } },
+};
+
+// 出處（結算時引用）
+const REF = {
+  L01: '工作坊講義〈轉診安全〉',
+  L03: '工作坊講義〈院際轉診法規及相關文獻探討〉',
+  L05: '工作坊講義〈轉診途中的狀況排除〉',
+  L06: '工作坊講義〈轉診到院後交接安全〉',
+};
+
+// 每個狀況都可以選的共通處置：打電話請示
+const CALL = { id: 'call', label: '打電話請示轉出醫師', sub: '閉迴路溝通：複誦醫囑、記錄時間' };
+
+// ===== 教案 =====
+// 動作欄位：req 必做｜harm 不該做｜crit 致命錯誤｜order 給藥需醫囑｜standing 預立醫囑涵蓋｜why 檢討說明｜ref 出處
+const CASES = [
+// ---------- 教案一 ----------
+{
+  id: 'cva', title: '急性腦梗塞，溶栓中轉取栓', tag: '時間就是腦', author: '教案一（洪士強）',
+  brief: '60 歲男性，90 分鐘前在辦公室突發左側無力。地區醫院 CT 無出血，已給靜脈血栓溶解劑，NIHSS 18 降到 14，效果不佳，轉醫學中心評估取栓。車程約 40 分鐘，太太隨車。',
+  vitals: { hr: 90, sbp: 176, dbp: 70, rr: 12, sp: 99, gcs: 'E4V5M6', rhythm: 'Atrial fibrillation' },
+  tubes: ['左手 IV：rt-PA 54 mg 幫浦滴注中', '右手 IV：N/S 40 mL/hr', '室內空氣'],
+  budget: 8,
+  handoff: {
+    who: '轉出醫師',
+    open: '病人是急性腦梗塞，rt-PA 在滴了，那邊神經內科在等取栓，你們盡快出發。',
+    qs: [
+      { id: 'meds', q: '急診給過哪些藥？', a: 'labetalol 20 mg IV 把血壓壓下來，rt-PA 推了 6 mg，剩下 54 mg 用幫浦滴。', key: 1 },
+      { id: 'tpa', q: 'rt-PA 幾點開始、預計幾點滴完？', a: '十分鐘前開始，一個小時滴完，路上就會滴完。', key: 1 },
+      { id: 'bp', q: '途中血壓目標是多少？', a: '不要超過 180/105，也別讓他掉太低。', key: 1 },
+      { id: 'order', q: '有預立醫囑嗎？藥放哪？怎麼聯絡你？', a: '有，給你這張醫囑單：SBP>180 或 DBP>105，labetalol 半支慢推 2 分鐘，10 分鐘後可重複。藥盒照分類放，有事打急診專線找我。', key: 1, flag: 'standing' },
+      { id: 'allergy', q: '藥物過敏？平常吃什麼藥？', key: 1, a: (S) => S.hidden.acei ? '過敏不清楚。太太說他平常吃的降血壓藥名字有「pril」。' : '過敏不清楚，平常吃什麼藥太太也說不出來。' },
+      { id: 'neuro', q: '神經學狀況？', a: 'NIHSS 18 降到 14，左側肢體無力，意識清楚。', key: 1 },
+      { id: 'weight', q: '體重多少？', a: '70 公斤，rt-PA 就是照這個算的。' },
+      { id: 'family', q: '誰陪同？', a: '太太會跟車，她很緊張。' },
+      { id: 'lunch', q: '病人中午吃了什麼？', a: '……這個跟轉院有關係嗎？' },
+    ],
+    docs: ['轉診單', '病歷摘要', '腦部 CT 光碟', '抽血報告', '溶栓同意書'],
+  },
+  prep: [
+    { id: 'monitor', label: '接上心電監視器、血壓、血氧', min: 1, role: 'ess', why: '溶栓後要密集監測血壓與心律。' },
+    { id: 'pump', label: '確認幫浦電量、rt-PA 剩餘量與管路', min: 1, role: 'ess', why: 'rt-PA 靠幫浦滴注，沒電或管路錯誤會中斷治療。' },
+    { id: 'iv', label: '確認兩條 IV 通暢、固定、標示', min: 1, role: 'ess', why: '出發前每條管路都要固定、標示清楚。', ref: 'L05' },
+    { id: 'o2', label: '確認氧氣筒壓力、估算用量、帶備用鋼瓶', min: 1, role: 'good', why: '途中可能需要給氧，量要夠車程加緩衝。', ref: 'L05' },
+    { id: 'suction', label: '備好抽吸設備並測試', min: 1, role: 'good', why: '中風病人吞嚥差，嘔吐容易嗆入。' },
+    { id: 'emesis', label: '預防性給止吐藥（請示醫師）', min: 1, role: 'good', why: '嘔吐會讓血壓上升、增加吸入風險。' },
+    { id: 'airway', label: '備口咽、鼻咽呼吸道與甦醒球', min: 1, role: 'good', why: '意識可能變化，呼吸道用物要在手邊。' },
+    { id: 'morebp', label: '出發前再給一劑降壓藥', min: 2, role: 'harm', why: '目前 176/70 未超過目標，再壓可能造成腦部灌流不足。' },
+    { id: 'ct', label: '再照一次 CT 確認', min: 20, role: 'over', why: '已有 CT，再照會延誤取栓；時間就是腦。' },
+    { id: 'intub', label: '出發前先插管', min: 12, role: 'harm', why: 'GCS 15、呼吸道暢通，沒有插管適應症，還會延誤。' },
+    { id: 'restrain', label: '預防性約束四肢', min: 2, role: 'over', why: '病人清醒配合，沒有約束適應症。' },
+  ],
+  pick(S) {
+    const pool = ['feed', 'ooze', 'vomit', 'bpup'];
+    if (S.rng() < (S.hidden.acei ? 0.8 : 0.35)) pool.push('angio');
+    if (S.rng() < 0.45) pool.push('seize');
+    return shuffle(S, pool).slice(0, 4 + (S.rng() < 0.4 ? 1 : 0));
+  },
+  setup(S) { S.hidden.acei = S.rng() < 0.5; },
+  events: {
+    feed: {
+      title: '太太要餵水和降壓藥',
+      text: '病人說口好渴。太太拿出飲料，還有一包「早上還沒吃的降血壓藥」，準備餵他。',
+      v: { sbp: 170, dbp: 80 },
+      acts: [
+        { id: 'npo', label: '阻止進食，說明要禁食', req: 1, why: '中風病人可能吞嚥困難，進食易嗆入；口服降壓藥無法控制劑量。' },
+        { id: 'explain', label: '安撫太太並解釋原因', req: 1, why: '家屬是出於好意，同理後說明才能避免再次發生。' },
+        { id: 'vs', label: '重新量生命徵象並記錄', why: '每次狀況都是重新評估的時機。' },
+        { id: 'sip', label: '讓他喝一小口水潤喉', harm: 1, why: '未做吞嚥評估前一口水也可能嗆入。' },
+        { id: 'pill', label: '讓他吃早上的降壓藥', harm: 1, why: '血壓要照醫囑控制，不能自行加口服藥。' },
+      ],
+      report: '途中家屬欲餵食，已維持禁食',
+    },
+    ooze: {
+      title: '點滴處滲血',
+      text: '太太說：「打點滴的地方一直在流血！」兩側針孔都有滲血。',
+      v: { sbp: 176, dbp: 80, hr: 96, rr: 16, sp: 98 },
+      acts: [
+        { id: 'press', label: '戴手套，抬高肢體、紗布加壓止血', req: 1, why: '溶栓後針孔滲血常見，加壓即可。' },
+        { id: 'other', label: '檢查其他出血處與意識變化', req: 1, why: '要排除牙齦、尿液、顱內等嚴重出血。' },
+        { id: 'vs', label: '重新量生命徵象並記錄', req: 1, why: '出血時要確認血壓、心跳有沒有變化。' },
+        { id: 'tell', label: '向病人、家屬說明', why: '降低家屬焦慮。' },
+        { id: 'stop', label: '立刻停掉 rt-PA', harm: 1, why: '輕微針孔滲血不是停藥理由，停藥會影響治療。' },
+      ],
+      report: '途中雙側針孔滲血，加壓後止住，無其他出血',
+    },
+    vomit: {
+      title: '頭暈、想吐',
+      text: (S) => S.prep.has('emesis') ? '病人抱怨頭暈想吐，吐了幾口口水。' : '病人抱怨頭暈想吐，接著大吐，伴隨嗆咳，針孔又開始滲血。',
+      v: (S) => S.prep.has('emesis') ? { sbp: 180, dbp: 90, sp: 98 } : { sbp: 200, dbp: 90, sp: 92 },
+      acts: (S) => {
+        const big = !S.prep.has('emesis');
+        return [
+          { id: 'pos', label: '半坐臥、頭側一邊，給嘔吐袋', req: 1, why: '降低吸入風險。' },
+          { id: 'suc', label: '抽吸口腔', req: big ? 1 : 0, why: big ? (S.prep.has('suction') ? '大吐合併嗆咳要立刻抽吸。' : '大吐合併嗆咳要立刻抽吸；出發前沒備好抽吸，現在手忙腳亂。') : '小吐不一定需要抽吸。' },
+          { id: 'o2', label: '給氧', req: big ? 1 : 0, why: '血氧掉到 92% 要給氧。' },
+          { id: 'vs', label: '重新量血壓', req: 1, why: '嘔吐會讓血壓上升，要對照目標血壓。' },
+          { id: 'antiemetic', label: '給 metoclopramide 止吐', order: 1, why: '止吐藥需要醫囑。' },
+          { id: 'flat', label: '讓病人平躺休息', harm: 1, why: '平躺時嘔吐更容易嗆入。' },
+        ];
+      },
+      report: (S) => S.prep.has('emesis') ? '途中噁心小吐，已預防性給止吐' : '途中大吐合併嗆咳、血氧一度 92%，已抽吸給氧',
+    },
+    bpup: {
+      title: '血壓警示',
+      text: '監視器響了：血壓 188/100。病人說頭有點脹。',
+      v: { sbp: 188, dbp: 100 },
+      acts: [
+        { id: 'recheck', label: '重新量一次確認', req: 1, why: '先確認數值，排除量測誤差。' },
+        { id: 'labe', label: '依醫囑給 labetalol 12.5 mg 慢推 2 分鐘', req: 1, order: 1, standing: 1, why: '溶栓後血壓要控制在 180/105 以下。' },
+        { id: 'record', label: '記錄給藥時間、劑量，10 分鐘後再量', req: 1, why: '給藥要記錄並追蹤效果。' },
+        { id: 'nicar', label: '給 nicardipine 一次壓到 120 以下', harm: 1, order: 1, why: '降太快、太低會影響腦部灌流。' },
+        { id: 'wait', label: '先觀察，到院再說', harm: 1, why: '溶栓後血壓過高會增加腦出血風險。' },
+      ],
+      report: '途中血壓 188/100，依預立醫囑給 labetalol 12.5 mg',
+    },
+    angio: {
+      title: '臉腫起來了',
+      text: '太太說：「他的臉怎麼腫起來了？」病人雙眼眼瞼、嘴唇、舌頭腫脹，聽得到輕微哮鳴音，皮膚癢。',
+      v: { hr: 102, rr: 20, sp: 95, sbp: 178, dbp: 80 },
+      acts: [
+        { id: 'stop', label: '停掉 rt-PA', req: 1, crit: 1, why: 'rt-PA 可能引起血管性水腫（服用 ACEI 者風險較高），要先停藥。' },
+        { id: 'o2', label: '給氧', req: 1, why: '有哮鳴、血氧下降。' },
+        CALL,
+        { id: 'antih', label: '給 diphenhydramine、famotidine、methylprednisolone', req: 1, order: 1, why: '依線上醫囑給藥。' },
+        { id: 'neb', label: '霧化吸入支氣管擴張劑', order: 1, why: '有哮鳴時可考慮。' },
+        { id: 'airprep', label: '備好呼吸道用物，持續觀察舌頭腫脹', why: '舌頭腫脹可能進展成呼吸道阻塞。' },
+        { id: 'cont', label: '繼續 rt-PA，到院再處理', harm: 1, crit: 1, why: '繼續給藥，水腫可能惡化到呼吸道阻塞。' },
+        { id: 'epi', label: '給 epinephrine 1 mg IV 推注', harm: 1, why: '1 mg IV 是心跳停止的劑量；過敏要用肌肉注射劑量，且需醫囑。' },
+      ],
+      after(S, ch) { return ch.has('stop') ? [] : ['airway']; },
+      report: '途中發生血管性水腫，已停 rt-PA 並依線上醫囑給藥',
+    },
+    airway: {
+      title: '吸氣有喘鳴聲',
+      text: '舌頭越來越腫，吸氣時有喘鳴聲，病人很躁動。',
+      v: { hr: 118, rr: 26, sp: 88 },
+      acts: [
+        { id: 'stop', label: '現在立刻停掉 rt-PA', req: 1, crit: 1, why: '水腫持續進展，原因還在。' },
+        { id: 'o2', label: '高流量氧氣（非再吸入面罩）', req: 1, why: '維持血氧。' },
+        CALL,
+        { id: 'near', label: '通知接收醫院準備困難呼吸道，評估就近送醫', req: 1, why: '呼吸道可能完全阻塞，車上處理能力有限。' },
+        { id: 'opa', label: '放口咽呼吸道', harm: 1, why: '清醒病人放口咽呼吸道會引發嘔吐，也無法解決舌頭腫脹。' },
+      ],
+      report: '血管性水腫進展出現喘鳴，已停藥並通知接收醫院',
+    },
+    seize: {
+      title: '全身抽搐',
+      text: '病人突然全身抽搐約 20 秒，身體往擔架床邊滑，差點跌落。抽完後叫不太醒，喉嚨有口水聲。',
+      v: { hr: 116, rr: 22, sp: 95, sbp: 190, dbp: 80, gcs: 'E2V4M5' },
+      acts: [
+        { id: 'protect', label: '保護防跌落，抽完後側躺', req: 1, why: '先保護病人安全，側躺維持呼吸道。' },
+        { id: 'suc', label: '抽吸', req: 1, why: '有口水聲，要清除分泌物。' },
+        { id: 'o2', label: '給氧', req: 1, why: '抽搐後血氧下降。' },
+        { id: 'stop', label: '停掉 rt-PA', req: 1, why: '溶栓後意識變差、抽搐，要懷疑腦出血。' },
+        { id: 'call2', label: '打電話報告轉出醫師，並通知接收醫院', req: 1, why: '神經學惡化要立刻回報，讓接收端準備。' },
+        { id: 'hold', label: '用力壓住四肢讓他停下來', harm: 1, why: '強壓會造成骨折或肌肉傷害。' },
+        { id: 'bite', label: '在嘴裡塞東西防止咬舌', harm: 1, why: '塞東西會阻塞呼吸道、造成傷害。' },
+      ],
+      report: '途中全身抽搐約 20 秒，GCS 降到 E2V4M5，已停 rt-PA、維持呼吸道並回報',
+    },
+  },
+  arrival: {
+    key: ['病人身分與轉診目的（評估取栓）', '發病時間、rt-PA 開始時間與剩餘劑量', 'NIHSS 18 降到 14、左側無力', '急診用藥：labetalol 20 mg、rt-PA', '最後一組生命徵象'],
+    noise: ['病人中午吃了稀飯', '太太一路上很緊張', '路上塞車十分鐘'],
+  },
+},
+// ---------- 教案二 ----------
+{
+  id: 'stab', title: '胸部穿刺傷合併大量血胸', tag: '看起來對的動作', author: '教案二（工作坊）',
+  brief: '20 歲男性，半夜喝酒與人起衝突，遭球棒毆打並被小刀刺中右胸。地區醫院 CT 顯示右側大量氣血胸，已放右側胸管，左手肱骨開放性骨折、遠端橈骨骨折已上副木。院內無胸腔外科、骨科，轉醫學中心，車程約 50 分鐘，母親陪同。',
+  vitals: { hr: 90, sbp: 120, dbp: 90, rr: 14, sp: 100, gcs: 'E3V5M6', rhythm: 'Sinus rhythm' },
+  tubes: ['右手 IV：N/S 100 mL/hr', '右側胸管：引流 300 mL', '左手石膏副木', '酒測 268 mg/dL'],
+  budget: 10,
+  handoff: {
+    who: '轉出護理師',
+    open: '右胸刺傷，胸管放好了，手也固定了，病人有點醉，你們注意一下。',
+    qs: [
+      { id: 'meds', q: '給過哪些藥？幾點給的？', a: '破傷風、cefazolin 1 g，morphine 5 mg 肌肉注射，大概半小時前。', key: 1 },
+      { id: 'drain', q: '胸管引流量多少？什麼時候記的？', a: '放完到現在 300 mL，剛剛記的。', key: 1 },
+      { id: 'injury', q: '有哪些傷？影像結果？', a: '右側大量氣血胸，左手肱骨開放性骨折、遠端橈骨骨折，左手肘 4 公分撕裂傷，雙手挫傷。', key: 1 },
+      { id: 'allergy', q: '藥物過敏？', a: '他說沒有。', key: 1 },
+      { id: 'void', q: '最後一次解尿是什麼時候？', a: '來到現在都還沒尿過。', key: 1 },
+      { id: 'order', q: '路上要用藥怎麼聯絡醫師？', a: '打急診專線找值班醫師，沒有預立醫囑。', key: 1 },
+      { id: 'alcohol', q: '酒測多少？', a: '268 mg/dL。' },
+      { id: 'family', q: '誰陪同？', a: '他媽媽，剛到，很激動。' },
+      { id: 'fight', q: '他跟誰打架？報警了嗎？', a: '那是警察的事啦……' },
+    ],
+    docs: ['轉診單', '病歷摘要', 'CT 與 X 光光碟', '抽血報告（含酒測）', '轉院同意書'],
+  },
+  prep: [
+    { id: 'monitor', label: '接上心電監視器、血壓、血氧', min: 1, role: 'ess', why: '外傷病人要持續監測。' },
+    { id: 'chest', label: '確認胸管通暢、引流瓶低於胸部、記錄引流量', min: 1, role: 'ess', why: '出發前記錄引流量，途中才看得出變化。', ref: 'L05' },
+    { id: 'iv', label: '確認 IV 通暢、固定', min: 1, role: 'ess', why: '醉酒病人容易扯管路，要固定好。', ref: 'L05' },
+    { id: 'line2', label: '建立第二條大號 IV', min: 3, role: 'good', why: '大量血胸隨時可能休克，先備好第二條管路。' },
+    { id: 'cast', label: '檢查副木鬆緊與左手末梢循環', min: 1, role: 'good', why: '骨折會持續腫脹，太緊會壓迫循環。' },
+    { id: 'foley', label: '包尿布或放尿管', min: 3, role: 'good', why: '病人需要臥床，酒醉又沒解尿，路上一定會吵著要尿。' },
+    { id: 'warm', label: '保暖', min: 1, role: 'good', why: '外傷病人失溫會加重出血。', ref: 'L05' },
+    { id: 'o2', label: '確認氧氣筒壓力、估算用量、帶備用鋼瓶', min: 1, role: 'good', why: '休克時需要給氧。', ref: 'L05' },
+    { id: 'sedate', label: '給鎮靜劑讓他安靜', min: 2, role: 'harm', why: '酒醉加上胸部外傷，鎮靜可能抑制呼吸、掩蓋意識變化。' },
+    { id: 'restrain', label: '預防性四肢約束', min: 2, role: 'over', why: '目前可配合，先溝通；不需要預防性約束。' },
+    { id: 'intub', label: '出發前先插管', min: 12, role: 'over', why: '目前呼吸道暢通、血氧 100%，沒有插管適應症。' },
+  ],
+  setup() {},
+  pick(S) {
+    const pre = shuffle(S, ['urine', 'ivpull', 'compart', 'mother']).slice(0, 2 + (S.rng() < 0.5 ? 1 : 0));
+    const k = Math.floor(S.rng() * (pre.length + 1));
+    // 休克一定會發生；位置隨機，後面接是否返回的決定
+    return [...pre.slice(0, k), 'shock', 'turn', ...pre.slice(k)];
+  },
+  events: {
+    urine: {
+      title: '吵著要下床尿尿',
+      text: (S) => S.prep.has('foley') ? '病人說想尿尿，你提醒他已經包好尿布，他抱怨幾句就安靜了。' : '病人醉醺醺地說尿急，情緒激動，一直要爬下床去尿尿。下腹看得到膀胱脹。',
+      v: { hr: 110, sbp: 160, dbp: 80 },
+      acts: (S) => S.prep.has('foley') ? [
+        { id: 'calm', label: '安撫，提醒可以直接尿在尿布', req: 1, why: '出發前做好準備，路上就省事。' },
+        { id: 'stand', label: '讓他站起來尿比較快', harm: 1, why: '行進中站立會跌倒，也可能扯掉胸管。' },
+      ] : [
+        { id: 'calm', label: '安撫勸說，請他留在床上', req: 1, why: '先溝通。' },
+        { id: 'urinal', label: '給尿壺或尿套', req: 1, why: '提供替代方式解決需求。' },
+        { id: 'restr', label: '仍無法配合時考慮保護性約束', why: '溝通無效時才使用，並記錄原因。' },
+        { id: 'stand', label: '讓他站起來尿比較快', harm: 1, why: '行進中站立會跌倒，也可能扯掉胸管。' },
+        { id: 'sed', label: '給鎮靜劑讓他睡', harm: 1, order: 1, why: '酒醉合併胸部外傷，鎮靜會抑制呼吸。' },
+      ],
+      report: '途中酒醉躁動要下床解尿，已安撫處理',
+    },
+    ivpull: {
+      title: '點滴被扯掉了',
+      text: '病人剛剛太激動，把右手的點滴扯掉了，地上一灘液體。',
+      v: {},
+      acts: [
+        { id: 'press', label: '發現後壓迫止血', req: 1, why: '先止血。' },
+        { id: 'reiv', label: '重新建立靜脈管路', req: 1, why: '大量血胸病人一定要有通暢的管路。' },
+        { id: 'checkall', label: '順便檢查胸管等其他管路', req: 1, why: '扯掉一條，其他管路也可能被拉動。' },
+        { id: 'later', label: '反正快到了，到院再打', harm: 1, why: '休克隨時可能發生，沒有管路就無法輸液。' },
+      ],
+      report: '途中右手 IV 被扯掉，已重新建立管路',
+    },
+    compart: {
+      title: '左手越來越痛、越來越麻',
+      text: (S) => S.prep.has('cast') ? '病人說左手有點痛。你出發前檢查過副木，末梢循環仍正常。' : '病人說左手痛得越來越厲害，手掌越來越麻。左手腫脹變嚴重，末梢摸起來冰冷，微血管充填變慢。',
+      v: { hr: 110, sbp: 150, dbp: 85 },
+      acts: [
+        { id: 'assess', label: '評估末梢循環：脈搏、充填時間、感覺', req: 1, why: '提早警覺腔室症候群。' },
+        { id: 'loosen', label: '鬆開副木繃帶重新固定', req: (S) => !S.prep.has('cast'), why: '繃帶太緊會壓迫循環，鬆開重綁通常可改善。' },
+        { id: 'pain', label: '追加止痛藥', order: 1, why: '止痛需要醫囑。' },
+        { id: 'ignore', label: '骨折本來就會痛，到院再說', harm: 1, why: '腔室症候群延誤處理可能造成永久傷害。' },
+      ],
+      report: (S) => S.prep.has('cast') ? '左手疼痛，末梢循環正常' : '途中左手腫脹、末梢循環變差，鬆開副木重新固定後改善',
+    },
+    mother: {
+      title: '母親一直追問',
+      text: '母親坐在旁邊，不停問：「他會不會死？為什麼還在流血？你們到底在幹嘛？」還伸手去摸胸管。',
+      v: {},
+      acts: [
+        { id: 'empathy', label: '同理安撫，簡短說明病況', req: 1, why: '同理家屬才能讓處置順利。', ref: 'L05' },
+        { id: 'seat', label: '請她坐好、繫上安全帶、不要碰管路', req: 1, why: '行車安全也是病人安全。', ref: 'L05' },
+        { id: 'shut', label: '請她安靜，不要干擾', harm: 1, why: '對立只會讓情況更糟。' },
+        { id: 'long', label: '先停下處置，好好跟她解釋清楚', harm: 1, why: '先顧病人，說明可以簡短。' },
+      ],
+      report: '母親焦慮干擾，已安撫並請其坐好',
+    },
+    shock: {
+      title: '血壓掉了',
+      text: '病人臉色蒼白、冒冷汗，說很喘。胸管引流瓶的血已經到 2000 mL，身上看不到其他明顯出血處。藥盒旁邊放著一支 Kelly 鉗。',
+      v: { hr: 140, sbp: 90, dbp: 55, rr: 18, sp: 90 },
+      tube: '右側胸管：引流 2000 mL',
+      acts: (S) => [
+        { id: 'find', label: '重新評估，確認是胸管出血', req: 1, why: '找出休克原因：引流量從 300 增加到 2000 mL。' },
+        { id: 'o2', label: '給氧', req: 1, why: '血氧 90%。' },
+        { id: 'fluid', label: '加快輸液', req: 1, why: '出血性休克要補充容積。' },
+        { id: 'line2', label: S.prep.has('line2') ? '使用出發前建好的第二條 IV' : '建立第二條大號 IV', req: 1, why: '大量輸液需要第二條管路；出發前先建好最省事。' },
+        { id: 'notify', label: '通報轉出醫師與接收醫院', req: 1, why: '讓接收端提早備血、準備手術。' },
+        { id: 'clamp', label: '用 Kelly 夾住胸管止血', harm: 1, crit: 1, why: '夾住胸管血不會停，只是積在胸腔，會造成張力性血胸。' },
+      ],
+      after(S, ch) { return ch.has('clamp') ? ['tension'] : []; },
+      report: '途中胸管引流增加到 2000 mL 合併休克，已輸液、建第二條管路並通報',
+    },
+    tension: {
+      title: '病人意識變差',
+      text: '病人意識變差、呼吸變慢，右側呼吸音減弱。胸管被夾住，引流量停在 2000 mL 沒有再增加。',
+      v: { hr: 45, sbp: 65, dbp: 40, rr: 8, sp: 76, gcs: 'E2V3M4', rhythm: 'Sinus bradycardia' },
+      acts: [
+        { id: 'unclamp', label: '鬆開夾住的胸管', req: 1, crit: 1, why: '張力性血胸要讓胸腔的血引流出來。' },
+        { id: 'bvm', label: '甦醒球輔助通氣', req: 1, why: '呼吸每分鐘 8 次，要輔助通氣。' },
+        { id: 'fluid', label: '持續大量輸液', req: 1, why: '仍在出血性休克。' },
+        { id: 'atro', label: '心跳慢，給 atropine', harm: 1, order: 1, why: '心跳慢是張力性血胸造成的，要處理原因。' },
+      ],
+      after(S, ch) { return ch.has('unclamp') ? [] : ['pea']; },
+      report: '夾胸管後發生張力性血胸，已鬆開胸管',
+    },
+    pea: {
+      title: '摸不到脈搏',
+      text: '監視器上有心律，但摸不到脈搏，病人沒有呼吸。',
+      v: { hr: 40, sbp: 0, dbp: 0, rr: 0, sp: 0, gcs: 'E1V1M1', rhythm: 'PEA' },
+      acts: [
+        { id: 'cpr', label: '開始 CPR', req: 1, why: 'PEA 要立刻 CPR。' },
+        { id: 'bvm', label: '甦醒球通氣，放人工呼吸道', req: 1, why: '維持通氣。' },
+        { id: 'epi', label: 'Epinephrine 1 mg IV，每 3–5 分鐘', req: 1, order: 1, why: 'PEA 的標準用藥。' },
+        { id: 'unclamp', label: '鬆開夾住的胸管', req: 1, crit: 1, why: '找可逆原因：張力性血胸。' },
+        CALL,
+        { id: 'shock', label: '電擊', harm: 1, why: 'PEA 是不可電擊心律。' },
+      ],
+      report: '途中因張力性血胸 PEA，CPR 並鬆開胸管',
+    },
+    turn: {
+      title: '要不要掉頭？',
+      text: '救護車已經開了 5 分鐘，再十幾分鐘就到醫學中心。司機問：「要回原醫院嗎？」',
+      v: {},
+      single: 1,
+      acts: [
+        { id: 'go', label: '繼續前往醫學中心，並先通知對方', req: 1, why: '原醫院沒有胸腔外科，能處理的是醫學中心。' },
+        { id: 'back', label: '掉頭回原醫院', harm: 1, why: '回去也沒人能開刀，只是浪費時間。' },
+        { id: 'clinic', label: '改送最近的診所', harm: 1, why: '診所沒有處理大量血胸的能力。' },
+      ],
+      report: '決定繼續前往醫學中心並預先通知',
+    },
+  },
+  arrival: {
+    key: ['病人身分與轉診原因（無胸腔外科、骨科）', '受傷機轉與傷勢', '胸管引流量變化（300 → 2000 mL）', '已給藥物：破傷風、cefazolin、morphine', '最後一組生命徵象'],
+    noise: ['跟他打架的人有幾個', '病人喝的是啤酒', '母親的職業'],
+  },
+},
+// ---------- 教案三 ----------
+{
+  id: 'psy', title: '思覺失調合併蛛網膜下腔出血', tag: '別被表面騙了', author: '教案三（周上琳、盧毓宏、趙培君）',
+  brief: '30 歲男性，思覺失調症未規則追蹤，這幾天有幻聽，覺得哥哥要殺他。騎車外出自摔，未戴安全帽：蛛網膜下腔出血、右前臂閉鎖性骨折、右前額撕裂傷已縫合。轉有精神科與神經外科的醫學中心。病人看到哥哥就激動，沒有家人陪同。',
+  vitals: { hr: 62, sbp: 150, dbp: 92, rr: 20, sp: 95, gcs: 'E4V5M6', rhythm: 'Sinus rhythm' },
+  tubes: ['左手 18G IV', '鼻導管', '右前臂短臂石膏', '瞳孔 3+/3+，四肢肌力 5 分'],
+  budget: 12,
+  handoff: {
+    who: '轉出醫師',
+    open: 'SAH 加右手骨折，傷口縫好了。他有思覺失調，看到哥哥會激動，所以哥哥不跟車。',
+    qs: [
+      { id: 'ct', q: 'CT 結果？神經學檢查？', a: '蛛網膜下腔出血，量不多。GCS 15，瞳孔 3+/3+，四肢肌力 5 分。', key: 1 },
+      { id: 'psyhx', q: '精神科病史？最近狀況？', a: '思覺失調沒規則吃藥，這幾天幻聽，覺得哥哥要害他。', key: 1 },
+      { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
+      { id: 'order', q: '路上躁動或頭痛可以用什麼藥？', a: '沒有預立醫囑，要用藥打給我，我在線上。', key: 1 },
+      { id: 'family', q: '有家屬可以聯絡嗎？', a: '他一直說要找媽媽，媽媽電話在轉診單上，剛剛打沒人接。', key: 1 },
+      { id: 'belong', q: '身上的東西檢查過了嗎？', a: '呃……還沒，你們幫忙看一下。', key: 1, flag: 'askBelong' },
+      { id: 'job', q: '他平常做什麼工作？', a: '不清楚欸。' },
+    ],
+    docs: ['轉診單', '病歷摘要', 'CT 與 X 光光碟', '抽血報告', '轉院同意書'],
+  },
+  prep: [
+    { id: 'monitor', label: '接上心電監視器、血壓、血氧', min: 1, role: 'ess', why: '顱內出血病人要監測血壓、心跳變化。' },
+    { id: 'search', label: '檢查身上有無危險物品，收起保管', min: 1, role: 'ess', why: '精神病人轉送前要做安全檢查。', ref: 'L01' },
+    { id: 'iv', label: '確認 IV 通暢、固定', min: 1, role: 'ess', why: '躁動病人容易扯掉管路。', ref: 'L05' },
+    { id: 'head', label: '床頭抬高', min: 1, role: 'good', why: '顱內出血病人床頭抬高、避免平躺。' },
+    { id: 'strap', label: '約束帶準備在手邊（先不綁）', min: 1, role: 'good', why: '必要時能立即使用，但不預先約束。', ref: 'L01' },
+    { id: 'airway', label: '備鼻咽呼吸道、甦醒球、抽吸', min: 1, role: 'good', why: '若需要鎮靜，呼吸道可能失守。' },
+    { id: 'bag', label: '準備嘔吐袋', min: 1, role: 'good', why: '顱內壓上升常合併嘔吐。' },
+    { id: 'tie', label: '預防性四肢約束', min: 2, role: 'harm', why: '沒有暴力行為就約束會加劇被害妄想，也有法律爭議。', ref: 'L01' },
+    { id: 'sedate', label: '出發前先給鎮靜劑', min: 2, role: 'harm', why: '會掩蓋顱內出血的意識變化，也可能抑制呼吸。' },
+    { id: 'ct', label: '再照一次 CT', min: 20, role: 'over', why: '沒有新的神經學變化，再照只會延誤。' },
+  ],
+  setup() {},
+  pick(S) {
+    const list = [];
+    if (!S.prep.has('search')) list.push('lighter');
+    if (S.rng() < 0.7) list.push('headache');
+    list.push('agitate');
+    if (S.rng() < 0.6) list.push('icout');
+    list.push('attack'); // 是否發生在 agitate 處理後決定
+    if (S.rng() < 0.5) list.push('vomit');
+    list.push('cushing');
+    return list;
+  },
+  events: {
+    lighter: {
+      title: '病人掏出打火機',
+      text: '病人從口袋掏出打火機，喀喀地點：「點瓦斯桶要用的啦，炸死我哥哈哈哈。」車上有氧氣筒。',
+      v: { hr: 80 },
+      acts: [
+        { id: 'take', label: '冷靜地請他交出來，代為保管', req: 1, why: '出發前沒做危險物品檢查，車上有氧氣，打火機很危險。', ref: 'L01' },
+        { id: 'o2off', label: '先關閉氧氣', req: 1, why: '有明火時要先遠離氧氣。' },
+        { id: 'grab', label: '直接撲上去搶', harm: 1, why: '會激怒病人，可能造成傷害。' },
+      ],
+      report: '出發前未搜身，途中病人拿出打火機，已收起保管',
+    },
+    headache: {
+      title: '頭痛、想吐',
+      text: '病人說：「我頭好痛，平躺會想吐……我哥用外星奈米蟲在我腦袋裡爬！」情緒還算平穩。',
+      v: { hr: 80, sbp: 170, dbp: 92, rr: 22 },
+      acts: [
+        { id: 'neuro', label: '評估 GCS、瞳孔、肌力', req: 1, why: '頭痛加劇要排除顱內出血惡化。' },
+        { id: 'head', label: '床頭抬高或側躺', req: 1, why: '平躺會加重頭痛與嘔吐。' },
+        { id: 'calm', label: '安撫病人', req: 1, why: '維持情緒平穩。' },
+        { id: 'argue', label: '跟他解釋沒有奈米蟲', harm: 1, why: '跟妄想爭辯只會讓病人更激動。' },
+        { id: 'flat', label: '讓他平躺休息', harm: 1, why: '平躺會加重頭痛與嘔吐風險。' },
+      ],
+      report: '途中頭痛、想吐，神經學檢查無變化',
+    },
+    agitate: {
+      title: '越來越激動',
+      text: '病人頭痛難忍開始激動：「你們也是外星人嗎？要把我帶去我哥的總部對不對？我要找媽媽！」',
+      v: { hr: 80, sbp: 190, dbp: 110, rr: 22 },
+      acts: [
+        { id: 'deesc', label: '言語降階：放慢語速、說明要去哪裡', req: 1, why: '降階溝通是處理躁動的第一步。' },
+        { id: 'callpain', label: '打給轉出醫師請示止痛藥', req: 1, why: '頭痛是激動的原因之一；轉出醫師可給 morphine 5 mg。' },
+        { id: 'mom', label: '試著打給媽媽', why: '熟悉的人可能幫助安撫；但這次沒人接。' },
+        { id: 'vs', label: '重新評估 GCS、血壓', req: 1, why: '血壓 190/110，要注意顱內壓。' },
+        { id: 'tieall', label: '立刻全身約束', harm: 1, why: '還沒有攻擊行為，太早約束會讓他更激動。' },
+        { id: 'argue', label: '告訴他哥哥沒有要害他', harm: 1, why: '跟妄想爭辯沒有幫助。' },
+      ],
+      // 降階加止痛都做到，後面有一半機會不會失控
+      after(S, ch) { S.flags.calm = ch.has('deesc') && ch.has('callpain'); return []; },
+      report: '途中激動、血壓 190/110，言語降階並請示止痛',
+    },
+    icout: {
+      title: '留置針掉了',
+      text: '病人越來越激動，要求馬上停車，想爬起來，揮舞四肢。左手的靜脈留置針掉了，一直流血。',
+      v: { hr: 80, sbp: 170, dbp: 92, gcs: 'E4V4M6' },
+      acts: [
+        { id: 'press', label: '壓迫止血', req: 1, why: '先止血。' },
+        { id: 'safe', label: '注意自身安全，保持距離', req: 1, why: '人員安全優先。', ref: 'L01' },
+        CALL,
+        { id: 'stick', label: '馬上重新打針', harm: 1, why: '病人揮舞中靠近扎針，有針扎與受傷風險。' },
+      ],
+      report: '途中躁動、留置針脫落，已壓迫止血',
+    },
+    attack: {
+      title: '病人掙脫攻擊',
+      skip(S) { return S.flags.calm && S.rng() < 0.5; },
+      text: '病人掙脫，揮動石膏手臂、作勢咬後艙人員：「你們非法拘禁我！我要告你們妨害自由！」',
+      v: { hr: 110, sbp: 180, dbp: 100, rr: 24 },
+      acts: [
+        { id: 'safe', label: '保護自己與病人，保持距離', req: 1, why: '人員安全優先。', ref: 'L01' },
+        { id: 'stop', label: '請駕駛停車，前艙人員協助', req: 1, why: '一個人處理不來，停車才安全。' },
+        { id: 'restrain', label: '依規範約束並記錄原因', req: 1, why: '已有攻擊行為，約束有適應症，要記錄。', ref: 'L01' },
+        CALL,
+        { id: 'lora', label: '給 lorazepam 2 mg', req: 1, order: 1, why: '轉出醫師可指示 lorazepam 2 mg。' },
+        { id: 'police', label: '考慮請警方協助或就近送醫', why: '無法控制時的選項。' },
+        { id: 'solo', label: '一個人硬壓制他', harm: 1, why: '容易造成雙方受傷。' },
+        { id: 'back', label: '回嗆：「是你自己要來的」', harm: 1, why: '對立會讓情況失控。' },
+      ],
+      after() { return ['sedated']; },
+      report: '途中攻擊人員，停車約束並依線上醫囑給 lorazepam',
+    },
+    sedated: {
+      title: '鎮靜後睡著了',
+      text: '給藥後病人安靜下來，呼吸開始有打鼾聲。左手針孔和右小腿傷口在流血。',
+      v: { hr: 70, sbp: 180, dbp: 96, rr: 18, sp: 93, gcs: 'E2V2M5' },
+      acts: [
+        { id: 'jaw', label: '抬下巴，放鼻咽呼吸道', req: 1, why: '打鼾表示上呼吸道部分阻塞。' },
+        { id: 'o2', label: '給氧、監測血氧', req: 1, why: '鎮靜後呼吸可能受抑制。' },
+        { id: 'neuro', label: '重新評估瞳孔、GCS', req: 1, why: '鎮靜後更難分辨意識變化，要建立新的基準。' },
+        { id: 'press', label: '加壓止血', req: 1, why: '處理出血。' },
+        { id: 'good', label: '終於睡了，不用處理', harm: 1, why: '打鼾就是呼吸道問題。' },
+        { id: 'more', label: '再追加一劑鎮靜', harm: 1, order: 1, why: '已經睡著，追加會抑制呼吸。' },
+      ],
+      report: '鎮靜後 GCS E2V2M5、打鼾，已放鼻咽呼吸道給氧',
+    },
+    vomit: {
+      title: '病人嘔吐',
+      text: (S) => S.prep.has('bag') ? '病人突然嘔吐，你拿嘔吐袋接住。' : '病人突然嘔吐，吐了一地，你到處找嘔吐袋。',
+      v: { sbp: 190, dbp: 100, rr: 22 },
+      acts: [
+        { id: 'side', label: '側躺', req: 1, why: '避免吸入。' },
+        { id: 'suc', label: '抽吸口腔', req: 1, why: '清除嘔吐物。' },
+        { id: 'flat', label: '平躺讓他休息', harm: 1, why: '平躺時嘔吐容易嗆入。' },
+      ],
+      report: '途中嘔吐，已側躺抽吸',
+    },
+    cushing: {
+      title: '心跳變慢了',
+      text: (S) => S.done.has('sedated') ? '病人還在睡。監視器顯示心跳慢慢變慢，血壓還在升高。你看了一下瞳孔。' : '病人越來越嗜睡，叫名字才勉強睜眼。監視器顯示心跳慢慢變慢，血壓還在升高。你看了一下瞳孔。',
+      v: (S) => ({ hr: 52, sbp: 196, dbp: 104, rr: 22, sp: 95, gcs: S.done.has('sedated') ? 'E2V2M5' : 'E2V3M5' }),
+      tube: '瞳孔 4+/4+',
+      acts: (S) => [
+        { id: 'icp', label: '判斷為顱內壓上升（庫欣反應）', req: 1, crit: 1, why: '心跳變慢、血壓升高、瞳孔變大，是顱內壓上升的警訊。' },
+        { id: 'notify', label: '通知轉出醫師與接收醫院', req: 1, why: '讓神經外科提早準備。' },
+        { id: 'head', label: '床頭抬高 30 度，維持呼吸道與給氧', req: 1, why: '降低顱內壓、避免缺氧。' },
+        S.done.has('sedated')
+          ? { id: 'drug', label: '應該是鎮靜藥的效果，繼續觀察', harm: 1, crit: 1, why: '鎮靜不會讓瞳孔放大、心跳變慢、血壓升高。' }
+          : { id: 'drug', label: '應該只是累了想睡，繼續觀察', harm: 1, crit: 1, why: '意識變差合併心跳慢、血壓高、瞳孔放大，是顱內壓上升。' },
+        { id: 'atro', label: '心跳慢，給 atropine', harm: 1, order: 1, why: '要處理的是顱內壓，不是心跳。' },
+      ],
+      report: '途中出現心跳 52、血壓 196/104、瞳孔 4+/4+，疑顱內壓上升，已通知',
+    },
+  },
+  arrival: {
+    key: ['病人身分與轉診原因（需神經外科、精神科）', '蛛網膜下腔出血、右前臂骨折、額頭撕裂傷', '思覺失調病史與幻聽內容', '最後一組生命徵象與瞳孔', '建議重新評估頭部出血'],
+    noise: ['病人說哥哥用奈米蟲害他的細節', '哥哥沒有陪同的原因很複雜', '病人口袋裡有多少錢'],
+  },
+},
+// ---------- 教案四 ----------
+{
+  id: 'flu', title: '流感肺炎合併呼吸衰竭', tag: '交班不完整', author: '教案四（工作坊）',
+  brief: '50 歲男性，糖尿病、肥胖，A 型流感合併右下肺嚴重肺炎、呼吸衰竭，戴 BiPAP。原院沒有加護病房，轉醫學中心 ICU，車程約 45 分鐘，太太隨車。交班的是病房護理師。',
+  vitals: { hr: 104, sbp: 118, dbp: 70, rr: 24, sp: 96, gcs: 'E4V5M6', rhythm: 'Sinus tachycardia' },
+  tubes: ['BiPAP，FiO₂ 60%', 'IV：N/S 60 mL/hr', '高階假人（流感，需飛沫防護）'],
+  budget: 12,
+  handoff: {
+    who: '病房護理師',
+    open: '喔你來了喔，就那個 12 床啦，肺炎啦，醫師說要轉走。戴那個 BiPAP，氧氣開 60% 還是多少我忘了，反正接著就對了。',
+    nag: '啊你還要問多久？救護車在外面等耶，我等下還要交接下一床。',
+    qs: [
+      { id: 'abg', q: '最後一次生命徵象、SpO₂、ABG 是幾點？數值？', a: 'ABG 有做啊，報告在護理站桌上那疊，你自己拿。SpO₂ 剛剛 96。', key: 1 },
+      { id: 'abx', q: '藥物過敏？最後一劑抗生素幾點？', a: '應該沒有過敏，他太太說沒有。Rocephin 1 g 我好像三小時前打的？克流感早上吃了。', key: 1 },
+      { id: 'bipap', q: 'BiPAP 設定？戴多久？會漏氣嗎？', a: 'IPAP 14、EPAP 8、FiO₂ 60%，戴一個早上了，有時候會叫。', key: 1 },
+      { id: 'fluid', q: 'IV 幾條、速度？尿量？血糖？', a: '一條，N/S 60 吧，速度我沒特別看。他有糖尿病，但血糖我剛剛沒驗。', key: 1 },
+      { id: 'sputum', q: '最後一次抽痰？痰量痰色？', a: '早上抽過吧，黃黃稠稠的，蠻多的。', key: 1 },
+      { id: 'dnr', q: '同意書簽了嗎？DNR 的意願？', a: '轉院同意書簽了。DNR 沒簽，他清醒的時候沒講。', key: 1 },
+      { id: 'tank', q: '氧氣筒剩多少？有備用面罩嗎？', a: '你自己看啦。' },
+      { id: 'family', q: '誰陪同？家屬知道病情多少？', a: '他太太，很焦慮，一直問問題。' },
+      { id: 'bed', q: '他住院幾天了？', a: '三天吧，這跟轉院有關嗎？' },
+    ],
+    docs: ['轉診單', '病歷摘要', '胸部 X 光光碟', 'ABG 報告', '轉院同意書'],
+    missPool: ['胸部 X 光光碟', 'ABG 報告'],
+  },
+  prep: [
+    { id: 'monitor', label: '接上心電監視器、血壓、血氧', min: 1, role: 'ess', why: '呼吸衰竭病人要持續監測。' },
+    { id: 'o2', label: '確認氧氣筒壓力、估算用量、帶備用鋼瓶', min: 1, role: 'ess', why: 'BiPAP 加上 FiO₂ 60% 很耗氧，一定要算夠車程加緩衝。', ref: 'L05' },
+    { id: 'mask', label: '檢查 BiPAP 面罩貼合、管路，帶備用面罩', min: 1, role: 'ess', why: '面罩漏氣是 BiPAP 最常見的問題。' },
+    { id: 'ppe', label: '穿戴口罩、手套、護目鏡', min: 1, role: 'ess', why: '流感病人要做飛沫防護。' },
+    { id: 'suction', label: '備好抽吸設備並測試', min: 1, role: 'ess', why: '痰多黏稠，途中很可能需要抽痰。' },
+    { id: 'kit', label: '備插管包、甦醒球、口咽與鼻咽呼吸道', min: 1, role: 'ess', why: 'BiPAP 失敗時要能立即接手呼吸道。' },
+    { id: 'line2', label: '建立第二條 IV', min: 3, role: 'good', why: '肺炎合併敗血症可能休克，先備好管路。' },
+    { id: 'glu', label: '驗血糖', min: 1, role: 'good', why: '糖尿病病人，交班說沒驗。' },
+    { id: 'ask', label: '請醫師評估是否出發前插管', min: 2, role: 'good', why: '出發前能處理的先處理；醫師評估後認為目前可先不插。', ref: 'L05' },
+    { id: 'sedate', label: '給鎮靜劑讓他比較好戴面罩', min: 2, role: 'harm', why: '戴 BiPAP 的病人鎮靜會抑制呼吸、增加吸入風險。' },
+    { id: 'reabg', label: '再抽一次 ABG，等報告出來再走', min: 15, role: 'over', why: '已有 ABG，等報告只會延誤。' },
+  ],
+  setup() {},
+  pick(S) {
+    const mid = shuffle(S, ['septic', ...(S.rng() < 0.75 ? ['sputum'] : [])]);
+    return ['leak', ...mid, 'agit', 'fail'];
+  },
+  events: {
+    leak: {
+      title: 'BiPAP 漏氣警示',
+      text: '機器警示聲響起，SpO₂ 從 100% 慢慢掉到 92%。太太緊張地說：「他怎麼又喘了？你們是不是用錯了？」伸手想去拉面罩。',
+      v: { sp: 92, rr: 26 },
+      acts: [
+        { id: 'stopfam', label: '阻止家屬碰觸管路', req: 1, why: '先保護管路。' },
+        { id: 'fit', label: '檢查面罩貼合，重新調整綁帶', req: 1, why: '漏氣最常見原因是面罩沒貼好。' },
+        { id: 'empathy', label: '同理回應家屬，說明是面罩問題', req: 1, why: '說明原因可以降低焦慮。' },
+        { id: 'watch', label: '觀察 SpO₂ 是否回升', why: '確認處置有效。' },
+        { id: 'nc', label: '拿掉面罩改鼻導管', harm: 1, why: '鼻導管給不到這麼高的氧氣與壓力支持。' },
+        { id: 'fio2', label: '把 FiO₂ 調到 100%，不管漏氣', harm: 1, why: '漏氣不解決，調高濃度也沒用，還更耗氧。' },
+      ],
+      report: '途中 BiPAP 面罩漏氣，調整後 SpO₂ 回升',
+    },
+    septic: {
+      title: '血壓掉了，臉很紅',
+      text: '病人皮膚潮紅、冒汗，越來越嗜睡。太太：「他臉怎麼這麼紅？為什麼不開快一點！」',
+      v: { hr: 120, sbp: 80, dbp: 50, sp: 95, gcs: 'E3V4M5' },
+      acts: (S) => [
+        { id: 'vs', label: '重新量生命徵象並記錄', req: 1, why: '確認休克。' },
+        { id: 'line2', label: S.prep.has('line2') ? '使用出發前建好的第二條 IV' : '建立第二條 IV（16/18G）', req: 1, why: '敗血性休克需要大量輸液與升壓劑。' },
+        CALL,
+        { id: 'bolus', label: 'N/S 輸液 bolus 500–1000 mL', req: 1, order: 1, why: '轉出醫師指示 bolus 1000 mL 後再評估。' },
+        { id: 'vaso', label: 'MAP 仍 <65 時開始 norepinephrine', order: 1, why: '依醫囑使用升壓劑。' },
+        { id: 'tell', label: '告知家屬正在處理', req: 1, why: '家屬安撫也是處置的一部分。' },
+        { id: 'lasix', label: '給 furosemide', harm: 1, order: 1, why: '休克時給利尿劑會讓血壓更低。' },
+        { id: 'speed', label: '叫司機開快一點、闖紅燈', harm: 1, why: '路權是優先不是絕對，行車安全也是病人安全。', ref: 'L05' },
+      ],
+      report: '途中敗血性休克 BP 80/50，建第二條 IV、bolus 並依醫囑用升壓劑',
+    },
+    sputum: {
+      title: '劇咳、痰卡住',
+      text: '病人劇烈咳嗽，SpO₂ 掉到 90%，聽得到濕囉音和喘鳴音。太太擠到你和病人中間：「你是新來的喔？抽痰要不要戴手套？」',
+      v: { sp: 90, rr: 28 },
+      acts: (S) => [
+        { id: 'ppe', label: '戴口罩、手套、護目鏡', req: 1, why: '流感病人抽痰會產生飛沫。' },
+        { id: 'suc', label: '抽痰，單次不超過 15 秒', req: 1, why: S.prep.has('suction') ? '無菌技術、時間要短。' : '無菌技術、時間要短；出發前沒測試抽吸，現在才發現管子沒接好。' },
+        { id: 'fam', label: '請家屬退到安全位置', req: 1, why: '有禮貌但堅定。' },
+        { id: 'look', label: '評估痰量痰色', why: '記錄供交班。' },
+        { id: 'neb', label: '給支氣管擴張劑', order: 1, why: '有喘鳴可考慮，需醫囑。' },
+        { id: 'noppe', label: '情況緊急，不戴防護直接抽', harm: 1, why: '暴露在流感飛沫中，自己也會成為病人。' },
+        { id: 'long', label: '一次抽 30 秒，抽乾淨', harm: 1, why: '抽太久會缺氧。' },
+      ],
+      report: '途中痰阻塞 SpO₂ 90%，已抽痰（黃稠痰）',
+    },
+    agit: {
+      title: '躁動拉管路',
+      text: '病人突然躁動，一直拉面罩和點滴。太太：「不要綁我先生！他只是不舒服！」',
+      v: { hr: 124, sp: 93, rr: 30 },
+      acts: (S) => [
+        { id: 'why', label: '評估躁動原因：缺氧？低血糖？', req: 1, why: '躁動常是缺氧的表現。' },
+        { id: 'glu', label: S.prep.has('glu') ? '再驗一次血糖' : '驗血糖', why: '糖尿病病人要排除低血糖；結果 154。' },
+        { id: 'consent', label: '向太太解釋必要性', req: 1, why: '取得家屬理解。' },
+        { id: 'soft', label: '軟式約束保護管路', req: 1, why: '避免拔掉面罩與點滴，並記錄。' },
+        { id: 'sed', label: '給鎮靜劑讓他睡', harm: 1, order: 1, why: '戴 BiPAP 時鎮靜會抑制呼吸。' },
+      ],
+      report: '途中躁動，評估後約束保護管路',
+    },
+    fail: {
+      title: '叫不醒了',
+      text: '病人意識越來越差，不講話了。SpO₂ 掉到 85%，FiO₂ 已經 60%。太太大哭：「他怎麼不講話了！你們做了什麼！」',
+      v: { hr: 130, sp: 85, rr: 8, gcs: 'E2V2M4' },
+      acts: [
+        { id: 'recog', label: '判斷為呼吸衰竭', req: 1, crit: 1, why: '意識下降加上血氧下降、呼吸變慢。' },
+        { id: 'bvm', label: '改甦醒球加壓給氧 FiO₂ 100%', req: 1, why: 'BiPAP 已無法維持，要接手通氣。' },
+        { id: 'opa', label: '放口咽或鼻咽呼吸道', req: 1, why: '維持呼吸道暢通。' },
+        CALL,
+        { id: 'rsi', label: '依線上醫囑給插管藥物，準備插管', req: 1, order: 1, why: '需要確定性呼吸道。' },
+        { id: 'tell', label: '簡短告訴太太需要插管', why: '先救命，到院後再詳細說明。' },
+        { id: 'wait', label: '快到了，到院再處理', harm: 1, crit: 1, why: '呼吸衰竭等不到到院。' },
+      ],
+      after(S, ch) { return ch.has('rsi') || ch.has('bvm') ? ['deep'] : []; },
+      report: '途中呼吸衰竭，BVM 給氧並依線上醫囑插管',
+    },
+    deep: {
+      title: '插管後血氧還是很低',
+      text: '車上 EMT-P 依線上指示插管後，SpO₂ 只有 80%。左肺呼吸音明顯比右肺小，管子固定在 26 公分。',
+      v: { hr: 128, sp: 80, rr: 14 },
+      tube: '氣管內管 7.5，26 cm',
+      acts: [
+        { id: 'aus', label: '聽診雙肺', req: 1, why: '插管後一定要確認雙側呼吸音。' },
+        { id: 'recog', label: '判斷管子插太深（進右主支氣管）', req: 1, crit: 1, why: '左側呼吸音小、深度 26 cm。' },
+        { id: 'pull', label: '退管到約 23 公分，再聽診', req: 1, why: '退到雙側呼吸音對稱。' },
+        { id: 'fix', label: '重新固定，記錄深度', req: 1, why: '轉送中搬動容易移位。' },
+        { id: 'reintub', label: '把管子拔掉重插', harm: 1, why: '位置只是太深，退管即可。' },
+        { id: 'needle', label: '判斷是氣胸，針刺減壓', harm: 1, why: '沒有張力性氣胸的證據。' },
+      ],
+      report: '插管後插太深（26 cm），已退至 23 cm、雙側呼吸音對稱',
+    },
+  },
+  arrival: {
+    key: ['病人身分與轉診原因（原院無 ICU）', 'A 型流感、右下肺炎、糖尿病、無過敏', 'Rocephin 給藥時間、克流感已服', '氣管內管號碼與深度、目前給氧', '最後一組生命徵象與升壓劑劑量', 'DNR 未簽'],
+    noise: ['病人住院三天', '交班護理師態度很差', '太太一路上哭了好幾次'],
+  },
+},
+];
+
+// 通用事件：隨機疊加在任何教案上
+const UNI = {
+  o2low: {
+    title: '氧氣筒快沒了',
+    text: (S) => S.prep.has('o2') ? '氧氣筒壓力只剩四分之一，比預期低。好在出發前帶了備用鋼瓶。' : '氧氣筒壓力只剩四分之一。你找了一下，車上沒有備用鋼瓶。',
+    v: {},
+    acts: (S) => S.prep.has('o2') ? [
+      { id: 'swap', label: '換上備用鋼瓶，確認流量', req: 1, why: '換完要看錶、看流量、看病人。', ref: 'L05' },
+      { id: 'eta', label: '重新估算剩餘用量', req: 1, why: '確認夠到院。' },
+    ] : [
+      { id: 'low', label: '在可接受範圍調低流量，密切監測', req: 1, why: '盡量延長使用時間。' },
+      { id: 'notify', label: '通知轉出醫師，評估就近補給或送醫', req: 1, why: '氧氣用完是致命的。' },
+      { id: 'ignore', label: '應該撐得到', harm: 1, why: '香港曾有轉送病人因氧氣問題缺氧死亡。', ref: 'L05' },
+    ],
+    report: (S) => S.prep.has('o2') ? '途中氧氣不足，已換備用鋼瓶' : '途中氧氣不足、無備用鋼瓶，已降低流量並通報',
+    miss: (S) => S.prep.has('o2') ? null : { t: '出發前沒有估算氧氣量、沒帶備用鋼瓶', ref: 'L05' },
+  },
+  lead: {
+    title: '監視器狂叫',
+    text: '監視器突然顯示一條平線，警示聲大作。',
+    v: { _flat: 1 },
+    acts: [
+      { id: 'look', label: '先看病人：意識、呼吸、脈搏', req: 1, why: '先看病人，再看機器。', ref: 'L05' },
+      { id: 'lead', label: '檢查並重新貼好導線', req: 1, why: '導線脫落是最常見的假警報。' },
+      { id: 'cpr', label: '立刻 CPR', harm: 1, why: '病人清醒、有脈搏，只是導線掉了。' },
+      { id: 'shock', label: '立刻電擊', harm: 1, why: '平線不可電擊，何況這是假警報。' },
+    ],
+    report: '途中監視器導線脫落，已重新貼好',
+  },
+  divert: {
+    title: '接收醫院說滿床了',
+    text: '接收醫院來電：「我們 ICU 剛剛滿了，可能沒辦法收。」',
+    v: {},
+    acts: [
+      { id: 'call', label: '聯絡轉出醫師協調', req: 1, why: '轉出前確認對方能收是轉出醫院的責任，途中變化也由轉出端協調。', ref: 'L01' },
+      { id: 'keep', label: '維持病人照護，等候指示', req: 1, why: '病人照護不能中斷。' },
+      { id: 'self', label: '自己決定改送別家', harm: 1, why: '未經聯繫就送去，對方也不一定能收。', ref: 'L05' },
+    ],
+    report: '途中接收醫院告知滿床，已由轉出醫師協調',
+  },
+  traffic: {
+    title: '前方車禍大塞車',
+    text: '前方發生車禍，車流幾乎不動，司機估計要多 20 分鐘。',
+    v: {},
+    acts: [
+      { id: 'calc', label: '重新估算氧氣、藥物、幫浦電量', req: 1, why: '車程變長，所有資源都要重算。', ref: 'L05' },
+      { id: 'eta', label: '通知接收醫院更新抵達時間', req: 1, why: '讓接收端掌握狀況。' },
+      { id: 'red', label: '要司機逆向、闖紅燈趕路', harm: 1, why: '路權是優先不是絕對，救護車車禍時人員與病人都是傷者。', ref: 'L05' },
+    ],
+    report: '途中塞車延誤約 20 分鐘，已重新估算資源並通知接收醫院',
+  },
+};
+
+// ===== 工具 =====
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffle(S, arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(S.rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const val = (x, S) => typeof x === 'function' ? x(S) : x;
+
+// ===== 狀態 =====
+let S = null;
+let tick = null;
+
+function show(view) {
+  for (const v of ['vHome', 'vGame', 'vRes']) $(v).classList.toggle('hidden', v !== view);
+  $('home').classList.toggle('hidden', view === 'vHome');
+  window.scrollTo(0, 0);
+}
+
+function start(c) {
+  const seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
+  S = {
+    c, seed, rng: mulberry(seed), phase: 0, min: 0, hidden: {}, flags: {},
+    asked: new Set(), log: [], docsChecked: false, docGot: false,
+    prep: new Set(), queue: [], done: new Set(), evIdx: 0,
+    v: { ...c.vitals }, tubes: c.tubes.slice(),
+    miss: [],       // 檢討清單 {phase, t, why, ref, kind}
+    traps: [],      // 中了哪些陷阱（送統計）
+    evScores: [], orderViol: 0, timeline: [],
+  };
+  c.setup(S);
+  const pool = c.handoff.missPool || c.handoff.docs.slice(2);
+  S.missingDoc = pool[Math.floor(S.rng() * pool.length)];
+  S.log.push({ who: c.handoff.who, t: c.handoff.open });
+  $('gTitle').textContent = c.title;
+  show('vGame');
+  drawVitals();
+  renderHandoff();
+}
+
+// ===== 監視器 =====
+function drawVitals() {
+  const v = S.v;
+  const set = (id, txt, alarm) => { const el = $(id); el.querySelector('b').textContent = txt; el.classList.toggle('alarm', !!alarm); };
+  const flat = v._flat;
+  set('vHR', flat ? '---' : v.hr, flat || v.hr > 130 || v.hr < 50);
+  set('vSP', v.sp || '--', v.sp && v.sp < 92);
+  set('vBP', v.sbp ? `${v.sbp}/${v.dbp}` : '--/--', v.sbp && (v.sbp > 180 || v.sbp < 90));
+  set('vRR', v.rr || '--', v.rr && (v.rr < 10 || v.rr > 28));
+  set('vGCS', v.gcs, false);
+  $('rhythm').textContent = flat ? 'LEADS OFF' : v.rhythm;
+  $('tubes').innerHTML = S.tubes.map((t) => `<div>${esc(t)}</div>`).join('');
+  // 心電圖：心跳越快波越密；平線時畫直線
+  const pts = [];
+  const beats = flat || !v.hr ? 0 : Math.max(2, Math.round(v.hr / 25));
+  for (let x = 0; x <= 300; x += 3) {
+    let y = 30;
+    if (beats) { const p = (x / 300 * beats) % 1; if (p > .40 && p < .44) y = 34; else if (p >= .44 && p < .47) y = 6; else if (p >= .47 && p < .50) y = 40; else if (p > .62 && p < .72) y = 26; }
+    pts.push(`${x},${y}`);
+  }
+  $('ecgLine').setAttribute('points', pts.join(' '));
+  $('clock').textContent = `第 ${Math.round(S.min)} 分鐘`;
+}
+
+function steps() { [...$('steps').children].forEach((i, k) => { i.className = k < S.phase ? 'done' : k === S.phase ? 'on' : ''; }); }
+
+// ===== 1. 交班 =====
+function renderHandoff() {
+  S.phase = 0; steps();
+  const h = S.c.handoff;
+  const docs = h.docs.map((d) => {
+    if (!S.docsChecked) return `<span class="doc">${esc(d)}</span>`;
+    if (d === S.missingDoc && !S.docGot) return `<span class="doc miss">缺：${esc(d)}</span>`;
+    return `<span class="doc ok">✓ ${esc(d)}</span>`;
+  }).join('');
+  $('scene').innerHTML = `
+    <div class="card"><h2>交班</h2><p>${esc(S.c.brief)}</p></div>
+    <div class="card log" id="log">${S.log.map((l) => `<div class="say${l.me ? ' me' : ''}"><b>${esc(l.who)}</b><p>${esc(l.t)}</p></div>`).join('')}</div>
+    <div class="card"><h3>問問題（每題 1 分鐘）</h3>
+      <div class="acts" style="margin-top:8px">${h.qs.map((q) => `<button class="act" type="button" data-q="${q.id}" ${S.asked.has(q.id) ? 'disabled' : ''}><span>${esc(q.q)}</span></button>`).join('')}</div>
+    </div>
+    <div class="card"><h3>文件袋</h3><div class="docs">${docs}</div>
+      <div class="row" style="margin-top:10px">
+        ${S.docsChecked ? '' : '<button class="ghost" type="button" id="chk">清點文件（1 分鐘）</button>'}
+        ${S.docsChecked && !S.docGot ? '<button class="ghost" type="button" id="getdoc">向交班人員索取缺的文件（1 分鐘）</button>' : ''}
+      </div>
+    </div>
+    <div class="row"><button class="go" type="button" id="next">交班結束，開始準備</button></div>`;
+  const log = $('log'); log.scrollTop = log.scrollHeight;
+  for (const b of $('scene').querySelectorAll('[data-q]')) b.onclick = () => ask(b.dataset.q);
+  if ($('chk')) $('chk').onclick = () => { S.docsChecked = true; S.min += 1; drawVitals(); renderHandoff(); };
+  if ($('getdoc')) $('getdoc').onclick = () => { S.docGot = true; S.min += 1; S.log.push({ who: h.who, t: `喔，${S.missingDoc}忘了給你，拿去。` }); drawVitals(); renderHandoff(); };
+  $('next').onclick = endHandoff;
+}
+
+function ask(id) {
+  const h = S.c.handoff;
+  const q = h.qs.find((x) => x.id === id);
+  S.asked.add(id); S.min += 1;
+  S.log.push({ who: '我', t: q.q, me: 1 });
+  S.log.push({ who: h.who, t: val(q.a, S) });
+  if (q.flag) S.flags[q.flag] = true;
+  if (h.nag && S.asked.size === 5) S.log.push({ who: h.who, t: h.nag });
+  drawVitals(); renderHandoff();
+}
+
+function endHandoff() {
+  const h = S.c.handoff;
+  for (const q of h.qs) if (q.key && !S.asked.has(q.id)) {
+    S.miss.push({ phase: '交班', t: `沒問：${q.q}`, why: `交班的人沒主動講的，要自己問。答案是：「${val(q.a, S)}」`, ref: 'L06' });
+    S.traps.push('q:' + q.id);
+  }
+  if (!S.docsChecked) { S.miss.push({ phase: '交班', t: '沒有清點文件', why: `少了${S.missingDoc}，到院後接收端無法參考。`, ref: 'L05' }); S.traps.push('doc:nocheck'); }
+  else if (!S.docGot) { S.miss.push({ phase: '交班', t: `發現缺${S.missingDoc}卻沒索取`, why: '出發前缺的文件要當場補齊。', ref: 'L05' }); S.traps.push('doc:noget'); }
+  S.handoffMin = S.min;
+  renderPrep();
+}
+
+// ===== 2. 出發前準備 =====
+function renderPrep() {
+  S.phase = 1; steps();
+  const items = S.order || (S.order = shuffle(S, S.c.prep));
+  const total = items.filter((p) => S.prep.has(p.id)).reduce((a, p) => a + p.min, 0);
+  $('scene').innerHTML = `
+    <div class="card"><h2>出發前準備</h2><p>勾選出發前要做的事。<b>已用 ${S.handoffMin + total} 分鐘</b>（交班 ${S.handoffMin}＋準備 ${total}）。</p></div>
+    <div class="acts">${items.map((p) => `<button class="act" type="button" data-p="${p.id}" aria-pressed="${S.prep.has(p.id)}"><span class="box"></span><span>${esc(p.label)}<small>${p.min} 分鐘</small></span></button>`).join('')}</div>
+    <div class="row"><button class="go" type="button" id="depart">出發</button><button class="ghost" type="button" id="back">回去補問交班</button></div>`;
+  for (const b of $('scene').querySelectorAll('[data-p]')) b.onclick = () => { const id = b.dataset.p; S.prep.has(id) ? S.prep.delete(id) : S.prep.add(id); renderPrep(); };
+  $('depart').onclick = depart;
+  $('back').onclick = () => renderHandoff();
+}
+
+function depart() {
+  const c = S.c;
+  S.prepMin = c.prep.filter((p) => S.prep.has(p.id)).reduce((a, p) => a + p.min, 0);
+  S.min = S.handoffMin + S.prepMin;
+  for (const p of c.prep) {
+    const on = S.prep.has(p.id);
+    if (p.role === 'ess' && !on) { S.miss.push({ phase: '準備', t: `沒做：${p.label}`, why: p.why, ref: p.ref }); S.traps.push('p:' + p.id); }
+    if ((p.role === 'harm' || p.role === 'over') && on) { S.miss.push({ phase: '準備', t: `不必要：${p.label}`, why: p.why, ref: p.ref, kind: 'w' }); S.traps.push('p:' + p.id); }
+  }
+  if (S.prep.has('ask')) S.log.push({ who: '醫師', t: '目前 BiPAP 下 SpO₂ 96%、意識清楚，先不插，路上有狀況打給我。' });
+  S.timeline.push({ m: S.min, t: '出發' });
+  // 事件順序在出發時決定（有些事件看出發前準備）
+  S.queue = c.pick(S).map((id) => ({ id, src: 'case' }));
+  // 一半機會加一個通用事件；氧氣用量大的教案沒準備氧氣時一定會遇到
+  const uk = Object.keys(UNI);
+  let u = null;
+  if (!S.prep.has('o2') && (c.id === 'flu' || S.rng() < 0.5)) u = 'o2low';
+  else if (S.rng() < 0.5) u = uk[Math.floor(S.rng() * uk.length)];
+  if (u) S.queue.splice(1 + Math.floor(S.rng() * (S.queue.length - 1)), 0, { id: u, src: 'uni' });
+  S.phase = 2; steps();
+  nextEvent();
+}
+
+// ===== 3. 途中 =====
+function evDef(q) { return q.src === 'uni' ? UNI[q.id] : S.c.events[q.id]; }
+
+function nextEvent() {
+  while (S.evIdx < S.queue.length) {
+    const q = S.queue[S.evIdx];
+    const e = evDef(q);
+    if (e.skip && e.skip(S)) { S.evIdx++; continue; }
+    return renderEvent(q, e);
+  }
+  renderArrival();
+}
+
+function renderEvent(q, e) {
+  S.min += 4 + Math.floor(S.rng() * 5);
+  const v = val(e.v, S) || {};
+  S.v = { ...S.v, _flat: 0, ...v };
+  if (e.tube) { const k = e.tube.split('：')[0]; const i = S.tubes.findIndex((t) => t.startsWith(k.slice(0, 2))); i >= 0 ? S.tubes[i] = e.tube : S.tubes.push(e.tube); }
+  drawVitals();
+  let acts = val(e.acts, S).map((a) => ({ ...a, req: val(a.req, S) }));
+  if (!acts.some((a) => a.id === 'call') && !e.single) acts.push(CALL);
+  acts = shuffle(S, acts);
+  S.cur = { q, e, acts, ch: new Set() };
+  $('scene').innerHTML = `
+    <div class="card"><h2>${esc(e.title)}</h2><p>${esc(val(e.text, S))}</p>
+      <div class="timer"><i id="bar"></i></div>
+      <p class="note">${e.single ? '選一個。' : '可以複選，選好按「執行」。'}剩 <span id="sec">${EVENT_SEC}</span> 秒</p></div>
+    <div class="acts">${acts.map((a) => `<button class="act" type="button" data-a="${a.id}" aria-pressed="false"><span class="box"></span><span>${esc(a.label)}${a.sub ? `<small>${esc(a.sub)}</small>` : ''}</span></button>`).join('')}</div>
+    <div class="row"><button class="go" type="button" id="doit">執行</button></div>`;
+  for (const b of $('scene').querySelectorAll('[data-a]')) b.onclick = () => {
+    const id = b.dataset.a, ch = S.cur.ch;
+    if (e.single) { ch.clear(); for (const x of $('scene').querySelectorAll('[data-a]')) x.setAttribute('aria-pressed', 'false'); }
+    ch.has(id) ? ch.delete(id) : ch.add(id);
+    b.setAttribute('aria-pressed', ch.has(id));
+  };
+  $('doit').onclick = submitEvent;
+  let left = EVENT_SEC;
+  clearInterval(tick);
+  tick = setInterval(() => {
+    left--;
+    const s = $('sec'); if (!s) return clearInterval(tick);
+    s.textContent = left; $('bar').style.width = (left / EVENT_SEC * 100) + '%';
+    if (left <= 0) { clearInterval(tick); S.cur.timeout = true; submitEvent(); }
+  }, 1000);
+}
+
+function submitEvent() {
+  clearInterval(tick);
+  const { q, e, acts, ch, timeout } = S.cur;
+  const fb = [];
+  let req = 0, hit = 0, harm = 0, crit = false;
+  const called = ch.has('call') || ch.has('call2') || ch.has('callpain') || ch.has('notify');
+  for (const a of acts) {
+    const on = ch.has(a.id);
+    if (a.req) { req++; if (on) { hit++; fb.push({ k: 'y', t: a.label, why: a.why }); } else { fb.push({ k: 'n', t: '漏了：' + a.label, why: a.why }); if (a.crit) crit = true; S.miss.push({ phase: e.title, t: '漏了：' + a.label, why: a.why, ref: a.ref }); S.traps.push(`${q.id}:${a.id}-`); } }
+    if (a.harm && on) { harm += a.crit ? 2 : 1; if (a.crit) crit = true; fb.push({ k: 'n', t: '不該做：' + a.label, why: a.why }); S.miss.push({ phase: e.title, t: '不該做：' + a.label, why: a.why, ref: a.ref }); S.traps.push(`${q.id}:${a.id}+`); }
+    // 給藥要有醫囑：預立醫囑涵蓋，或這次有打電話請示
+    if (a.order && on && !a.harm && !called && !(a.standing && S.flags.standing)) {
+      S.orderViol++; fb.push({ k: 'w', t: '沒有醫囑就給藥：' + a.label, why: a.standing ? '交班時沒問預立醫囑，就得打電話請示。' : '預立醫囑沒涵蓋的藥，要打電話請示並複誦。' });
+      S.miss.push({ phase: e.title, t: '沒有醫囑就給藥：' + a.label, why: '給藥前要有醫囑，並以閉迴路溝通複誦。', ref: 'L03', kind: 'w' }); S.traps.push(`${q.id}:order`);
+    }
+  }
+  if (timeout) fb.unshift({ k: 'w', t: '時間到', why: '狀況不會等人，以目前選的處置執行。' });
+  const sc = Math.max(0, (req ? hit / req : 1) - harm * 0.34);
+  S.evScores.push(sc);
+  if (crit) S.crit = (S.crit || 0) + 1;
+  S.done.add(q.id);
+  if (q.src === 'uni' && e.miss) { const m = e.miss(S); if (m) { S.miss.push({ phase: '準備', t: m.t, why: '途中才發現。', ref: m.ref }); S.traps.push('p:o2-uni'); } }
+  S.timeline.push({ m: S.min, t: e.title, sc });
+  const extra = e.after ? e.after(S, ch) : [];
+  if (extra.length) S.queue.splice(S.evIdx + 1, 0, ...extra.map((id) => ({ id, src: q.src })));
+  S.evIdx++;
+  const good = sc >= 0.99;
+  $('scene').innerHTML = `
+    <div class="card"><h2>${good ? '處理得很好' : crit ? '這一步有致命的問題' : '還可以更好'}</h2>
+      <ul class="fb">${fb.map((f) => `<li class="${f.k}"><b>${f.k === 'y' ? '✓' : f.k === 'n' ? '✗' : '!'}</b>${esc(f.t)}<small>${esc(f.why)}</small></li>`).join('')}</ul></div>
+    <div class="row"><button class="go" type="button" id="cont">繼續</button></div>`;
+  $('cont').onclick = nextEvent;
+  $('cont').focus();
+}
+
+// ===== 4. 到院交班 =====
+function renderArrival() {
+  S.phase = 3; steps();
+  S.min += 3;
+  S.timeline.push({ m: S.min, t: '抵達' });
+  const a = S.c.arrival;
+  const happened = S.queue.filter((q, i) => i < S.evIdx && S.done.has(q.id)).map((q) => val(evDef(q).report, S)).filter(Boolean);
+  const keys = [...a.key, ...happened];
+  const items = shuffle(S, [...keys.map((t) => ({ t, key: 1 })), ...a.noise.map((t) => ({ t, key: 0 }))]);
+  S.arr = { items, ch: new Set() };
+  $('scene').innerHTML = `
+    <div class="card"><h2>到院交班</h2><p>接收端的人很忙：「講重點，ISBAR 給我，我只有兩分鐘。」勾選你要交班的內容。</p></div>
+    <div class="acts">${items.map((x, i) => `<button class="act" type="button" data-i="${i}" aria-pressed="false"><span class="box"></span><span>${esc(x.t)}</span></button>`).join('')}</div>
+    <div class="row">
+      <button class="act" type="button" id="hand" aria-pressed="false" style="flex:1 1 260px"><span class="box"></span><span>當面點交文件</span></button>
+      <button class="go" type="button" id="fin">交班完成</button>
+    </div>`;
+  for (const b of $('scene').querySelectorAll('[data-i]')) b.onclick = () => { const i = +b.dataset.i; S.arr.ch.has(i) ? S.arr.ch.delete(i) : S.arr.ch.add(i); b.setAttribute('aria-pressed', S.arr.ch.has(i)); };
+  $('hand').onclick = () => { S.arr.hand = !S.arr.hand; $('hand').setAttribute('aria-pressed', S.arr.hand); };
+  $('fin').onclick = finish;
+}
+
+// ===== 結算 =====
+function finish() {
+  const c = S.c;
+  // 交班 20：關鍵問題 15＋文件 5
+  const keyQ = c.handoff.qs.filter((q) => q.key);
+  const askedKey = keyQ.filter((q) => S.asked.has(q.id)).length;
+  const pHand = 15 * askedKey / keyQ.length + (S.docGot ? 5 : 0);
+  // 準備 15：必要項目 12＋加分項目 3，不該做的每項扣 3
+  const ess = c.prep.filter((p) => p.role === 'ess'), good = c.prep.filter((p) => p.role === 'good');
+  const bad = c.prep.filter((p) => (p.role === 'harm' || p.role === 'over') && S.prep.has(p.id));
+  const pPrep = Math.max(0, 12 * ess.filter((p) => S.prep.has(p.id)).length / ess.length + 3 * good.filter((p) => S.prep.has(p.id)).length / good.length - 3 * bad.length);
+  // 途中 40
+  const avg = S.evScores.length ? S.evScores.reduce((a, b) => a + b, 0) / S.evScores.length : 1;
+  const pRoad = Math.max(0, 40 * avg - 2 * S.orderViol);
+  // 到院 15：關鍵內容 12＋點交文件 3，講無關的每項扣 1
+  const it = S.arr.items, ch = S.arr.ch;
+  const keyN = it.filter((x) => x.key).length, keyHit = it.filter((x, i) => x.key && ch.has(i)).length;
+  const noise = it.filter((x, i) => !x.key && ch.has(i)).length;
+  for (const [i, x] of it.entries()) if (x.key && !ch.has(i)) { S.miss.push({ phase: '到院交班', t: '沒交班：' + x.t, why: '人到、資訊到、責任到，才是安全交接。', ref: 'L06' }); S.traps.push('arr:miss'); }
+  if (noise) S.miss.push({ phase: '到院交班', t: `講了 ${noise} 項無關的內容`, why: '交班時間有限，講重點。', ref: 'L06', kind: 'w' });
+  if (!S.arr.hand) S.miss.push({ phase: '到院交班', t: '沒有當面點交文件', why: '文件要當面點交，避免遺失。', ref: 'L06' });
+  const pArr = Math.max(0, 12 * keyHit / keyN + (S.arr.hand ? 3 : 0) - noise);
+  // 效率 10：交班加準備超過時間預算，每分鐘扣 1
+  const used = S.handoffMin + S.prepMin;
+  const over = Math.max(0, used - c.budget);
+  if (over > 0) S.miss.push({ phase: '效率', t: `出發前花了 ${used} 分鐘（建議 ${c.budget} 分鐘內）`, why: c.id === 'cva' ? '取栓有黃金時間，準備夠了就走。' : '轉送有時效，準備夠了就走。', ref: 'L05', kind: 'w' });
+  const pEff = Math.max(0, 10 - over);
+  const parts = { hand: Math.round(pHand), prep: Math.round(pPrep), road: Math.round(pRoad), arr: Math.round(pArr), eff: Math.round(pEff) };
+  const total = Math.min(100, Math.round(pHand + pPrep + pRoad + pArr + pEff));
+  const grade = total >= 85 ? 'A' : total >= 70 ? 'B' : total >= 55 ? 'C' : 'D';
+  const died = S.done.has('pea') || (S.crit || 0) >= 3;
+  const worse = !died && (S.crit || 0) > 0;
+  const outcome = died ? '病人到院時情況危急' : worse ? '病人到院時情況惡化' : '病人平安送達';
+  const recs = store.get('xfer_recs', []);
+  const n = (store.get('xfer_n', 0) || 0) + 1; store.set('xfer_n', n);
+  const rec = { d: new Date().toLocaleString('zh-TW', { hour12: false }), c: c.id, total, grade, outcome };
+  recs.unshift(rec); store.set('xfer_recs', recs.slice(0, 20));
+  const sent = send({ k: 'end', case: c.id, n, total, grade, ...parts, outcome, used, orderViol: S.orderViol, events: [...S.done].join(','), traps: S.traps.join(','), seed: S.seed });
+  renderResult({ total, grade, parts, outcome, used, sent });
+}
+
+function renderResult(r) {
+  const c = S.c;
+  const rows = [['交班', r.parts.hand, 20], ['出發前準備', r.parts.prep, 15], ['途中處置', r.parts.road, 40], ['到院交班', r.parts.arr, 15], ['效率', r.parts.eff, 10]];
+  const worst = S.miss.filter((m) => m.kind !== 'w');
+  const title = r.grade === 'A' ? '漂亮的轉送' : r.grade === 'B' ? '大致安全，有幾處要注意' : r.grade === 'C' ? '病人有驚無險' : '這趟路上太多漏洞';
+  $('res').innerHTML = `
+    <div class="score"><div class="big">${r.total}</div><div><h2>${title}</h2><p style="margin:4px 0 0">${esc(r.outcome)}｜等級 ${r.grade}｜出發前用了 ${r.used} 分鐘</p></div></div>
+    <div class="bars">${rows.map(([t, v, m]) => `<div class="bar"><span>${t}</span><span class="t"><i style="width:${v / m * 100}%"></i></span><span>${v}／${m}</span></div>`).join('')}</div>
+    <div class="card"><h2>要改進的地方（${worst.length} 項${S.miss.length > worst.length ? `，另有 ${S.miss.length - worst.length} 項提醒` : ''}）</h2>
+      ${S.miss.length ? `<ul class="fb">${S.miss.map((m) => `<li class="${m.kind === 'w' ? 'w' : 'n'}"><b>${m.kind === 'w' ? '!' : '✗'}</b>【${esc(m.phase)}】${esc(m.t)}<small>${esc(m.why)}${m.ref ? `　出處：${REF[m.ref]}` : ''}</small></li>`).join('')}</ul>` : '<p>全部做到了。</p>'}
+    </div>
+    <div class="card" style="margin-top:12px"><h2>這一趟的經過</h2>
+      <ul class="tl">${S.timeline.map((t) => `<li><span>${Math.round(t.m)} 分</span><div>${esc(t.t)}${t.sc != null ? `　<b style="color:${t.sc >= .99 ? 'var(--ok)' : t.sc >= .5 ? 'var(--warn)' : 'var(--bad)'}">${t.sc >= .99 ? '處理得很好' : t.sc >= .5 ? '部分做到' : '處理不當'}</b>` : ''}</div></li>`).join('')}</ul>
+      <p class="note">每次的事件、順序、交班漏掉的文件都不一樣，再玩一次會遇到不同狀況。</p>
+    </div>
+    <div class="row" style="margin-top:16px"><button class="go" type="button" id="again">再玩一次這個教案</button><button class="ghost" type="button" id="other">選別的教案</button></div>
+    <p class="send">${r.sent ? '成績已匿名送出供教學統計' + (who().name || who().emp ? '（含你填的姓名或員編）' : '') + '。' : ''}</p>
+    <p class="note">${esc(c.author)}　改編自 2026 緊急傷病患轉送安全模擬訓練工作坊</p>`;
+  show('vRes');
+  $('again').onclick = () => start(c);
+  $('other').onclick = goHome;
+}
+
+// ===== 成績收集 =====
+function who() { return { name: $('fName').value.trim().slice(0, 20), emp: $('fEmp').value.trim().slice(0, 20), unit: $('fUnit').value.trim().slice(0, 30) }; }
+function send(data) {
+  if (!COLLECT_URL) return false;
+  const w = who();
+  try {
+    // no-cors 拿不到回應；送不出去也不影響遊戲
+    fetch(COLLECT_URL, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true,
+      body: JSON.stringify({ ...data, v: RULES, cls: CLS, ...w }) }).catch(() => {});
+    return true;
+  } catch { return false; }
+}
+
+// ===== 首頁 =====
+function goHome() {
+  clearInterval(tick);
+  show('vHome');
+  renderRecs();
+}
+function renderRecs() {
+  const recs = store.get('xfer_recs', []);
+  const name = (id) => (CASES.find((c) => c.id === id) || {}).title || id;
+  $('recTable').innerHTML = recs.length
+    ? `<tr><th>時間</th><th>教案</th><th>分數</th><th>結果</th></tr>${recs.map((r) => `<tr><td>${esc(r.d)}</td><td>${esc(name(r.c))}</td><td>${esc(r.total)}（${esc(r.grade)}）</td><td>${esc(r.outcome)}</td></tr>`).join('')}`
+    : '<tr><td>還沒有紀錄。</td></tr>';
+}
+
+$('caseList').innerHTML = CASES.map((c) => `<button class="case" type="button" data-c="${c.id}"><em>${esc(c.tag)}</em><h3>${esc(c.title)}</h3><span>${esc(c.brief.slice(0, 46))}…</span></button>`).join('')
+  + '<button class="case rand" type="button" data-c="*"><em>考驗臨場反應</em><h3>隨機教案</h3><span>不知道會遇到哪一位病人。</span></button>';
+for (const b of $('caseList').querySelectorAll('[data-c]')) b.onclick = () => {
+  const id = b.dataset.c;
+  start(id === '*' ? CASES[Math.floor(Math.random() * CASES.length)] : CASES.find((c) => c.id === id));
+};
+$('home').onclick = goHome;
+// 員編等資料只存在本機
+const saved = store.get('xfer_who', {});
+for (const [k, id] of [['name', 'fName'], ['emp', 'fEmp'], ['unit', 'fUnit']]) { $(id).value = saved[k] || ''; $(id).oninput = () => store.set('xfer_who', who()); }
+if (saved.name || saved.emp) $('who').open = true;
+$('ver').textContent = RULES + (CLS ? `｜課程代碼 ${CLS}` : '');
+if (COLLECT_URL) $('shareNote').textContent = ' 每局分數與決策會送到教學統計試算表；未填姓名員編則為匿名。';
+renderRecs();
+}
+</script>
+</body>
+</html>
