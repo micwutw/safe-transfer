@@ -1944,7 +1944,6 @@ function make3D(T, MD, SU) {
     // 上方耗材櫃：透明拉門，裡面放耗材盒
     for (let i = 0; i < 4; i++) {
       const x = -1.55 + i * 0.62;
-      if (i === 3) continue;   // 右上留給監視器
       add(rbox(0.6, 0.38, 0.32, 0.015), cabM, x, 1.62, -0.82, g);
       for (let k = 0; k < 4; k++) add(Bx(0.1 + rnd() * 0.04, 0.12 + rnd() * 0.08, 0.16), mat(['#f2f2f2', '#9fd3f2', '#f7c873', '#c8e6a0', '#f4a6a6'][Math.floor(rnd() * 5)]), x - 0.2 + k * 0.13, 1.54, -0.8, g);
       add(Bx(0.56, 0.32, 0.01), glass('#bfe3ff', 0.28), x, 1.62, -0.655, g, false);
@@ -1979,8 +1978,6 @@ function make3D(T, MD, SU) {
       const wnd = add(new T.PlaneGeometry(0.6, 0.42), new T.MeshBasicMaterial({ map: street.t }), 1.99, 1.45, z, g, false); wnd.rotation.y = -Math.PI / 2;
       add(Bx(0.02, 0.06, 0.12), shiny('#aeb7c0'), 1.985, 1.0, z + (z < 0 ? 0.32 : -0.32), g);
     }
-    // 監視器牆架
-    add(Bx(0.06, 0.06, 0.32), shiny('#8a949e'), 1.02, 1.55, -0.84, g);
   }
   // ---- 轉出醫院急診 ----
   {
@@ -2133,7 +2130,8 @@ function make3D(T, MD, SU) {
   const hipB = bone(PM, 'Hips');
   { PM.updateMatrixWorld(true); const h = wpos(hipB); PM.position.add(V(HX + 0.05, MT + 0.11, 0).sub(h)); PM.updateMatrixWorld(true); }
   for (const [s, zs] of [['L', -1], ['R', 1]]) {
-    legPose(PM, s, V(1, 0.08, zs * 0.05), V(1, -0.1, zs * 0.02));
+    legPose(PM, s, V(1, -0.09, zs * 0.03), V(1, -0.01, zs * 0.01));
+    turn(bone(PM, 'Foot.' + s), V(0, 0, 1), -0.75);   // 平躺時腳掌放鬆、腳尖微微前傾，不直立
     aim(bone(PM, 'UpperArm.' + s), bone(PM, 'LowerArm.' + s), dBack.clone().negate().add(V(0, 0, zs * 0.3)).add(nBack.clone().multiplyScalar(0.25)));
   }
   const hipP = wpos(hipB);
@@ -2146,7 +2144,7 @@ function make3D(T, MD, SU) {
   const headQ0 = headB.quaternion.clone(), chestQ0 = chestB.quaternion.clone();
   let vtx = skinVerts(PM, ARM);
   // 被子：身體頂點投影成高度圖，再用錐形擴張做出蓋住雙腿、垂到床緣的形狀
-  const BX0 = hipP.x - 0.06, BX1 = 1.0, BZ = 0.36, NX = 72, NZ = 30;
+  const BX0 = hipP.x - 0.02, BX1 = 1.0, BZ = 0.36, NX = 72, NZ = 30;
   const hm = new Float32Array((NX + 1) * (NZ + 1)).fill(0);
   for (const [x, y, z, arm] of vtx) {
     if (arm || x < BX0 || x > BX1 || Math.abs(z) > BZ) continue;
@@ -2163,7 +2161,10 @@ function make3D(T, MD, SU) {
     hb[j * (NX + 1) + i] = h;
   }
   for (let pass = 0; pass < 3; pass++) for (let j = 1; j < NZ; j++) for (let i = 1; i < NX; i++) { const k = j * (NX + 1) + i; hb[k] = (hb[k] * 2 + hb[k - 1] + hb[k + 1] + hb[k - NX - 1] + hb[k + NX + 1]) / 6; }
-  for (let k = 0; k < hb.length; k++) hb[k] = Math.max(hb[k], hm[k] + 0.012);
+  for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) {
+    let m = 0; for (let jj = Math.max(0, j - 1); jj <= Math.min(NZ, j + 1); jj++) for (let ii = Math.max(0, i - 1); ii <= Math.min(NX, i + 1); ii++) m = Math.max(m, hm[jj * (NX + 1) + ii]);
+    const k = j * (NX + 1) + i; if (m) hb[k] = Math.max(hb[k], m + 0.025);
+  }
   const bY = (x, z) => {
     const fi = Math.min(NX, Math.max(0, (x - BX0) / dx)), fj = Math.min(NZ, Math.max(0, (z + BZ) / dz)), i = Math.min(NX - 1, Math.floor(fi)), j = Math.min(NZ - 1, Math.floor(fj)), u = fi - i, w = fj - j;
     const g = (a, b) => hb[b * (NX + 1) + a];
@@ -2176,8 +2177,9 @@ function make3D(T, MD, SU) {
     for (let i = 0; i < pos.count; i++) { const x = BX0 + (pos.getX(i) + 0.5) * (BX1 - BX0), z = -BZ + (pos.getY(i) + 0.5) * 2 * BZ; pos.setXYZ(i, x, bY(x, z), z); }
     geo.computeVertexNormals();
     add(geo, mat('#ffffff', { map: blanketTex.t, side: T.DoubleSide, roughness: 0.9 }), 0, 0, 0, pt);
-    const fold = add(Cap(0.03, 0.6), mat('#e9edf1'), BX0, bY(BX0, 0) - 0.01, 0, pt); fold.rotation.x = Math.PI / 2;
   }
+  // 腿和鞋子整個在被子底下：隱藏，免得穿出被子
+  PM.traverse((m) => { if (m.isMesh && /LightBlue|Red_Dark|^White$/.test(m.material.name)) m.visible = false; });
   // 雙手放在被子上（右手前臂有點滴）
   for (const [s, zs, fx] of [['L', -1, 0.3], ['R', 1, 0.36]]) {
     const x = hipP.x + fx, z = zs * 0.13;
@@ -2199,25 +2201,28 @@ function make3D(T, MD, SU) {
     return add(g, strapM, 0, 0, 0, pt);
   }
   function buckle(p, n) { const b = new T.Group(); b.position.copy(p); b.quaternion.setFromUnitVectors(V(0, 1, 0), n); pt.add(b); add(rbox(0.075, 0.018, 0.055, 0.008), buckM, 0, 0, 0, b); add(Cy(0.012, 0.012, 0.01, 12), redM, 0, 0.012, 0, b); }
-  for (const x of [hipP.x + 0.16, wpos(bone(PM, 'LowerLeg.R')).x + 0.03]) {
+  const waistX = hipP.x + 0.04, kneeX = wpos(bone(PM, 'LowerLeg.R')).x - 0.1;
+  for (const x of [waistX, kneeX]) {   // 腰帶扣在骨盆、腿帶在膝蓋上方
     const pts = []; for (let z = -0.34; z <= 0.341; z += 0.02) pts.push(V(x, bY(x, z) + 0.006, z));
     ribbon(pts, 0.05, () => V(0, 1, 0)); buckle(V(x, bY(x, 0) + 0.014, 0), V(0, 1, 0));
   }
   // 身體表面：沿背板法線找最外側的頂點，讓肩帶貼著胸口
   const surf = (p, r, arms) => { let m = -9; const d0 = p.dot(nBack); for (const [x, y, z, arm] of vtx) { if (arm && !arms) continue; const q = V(x, y, z); const off = q.clone().sub(p); off.addScaledVector(nBack, -off.dot(nBack)); if (off.length() < r) m = Math.max(m, q.dot(nBack)); } return m < -8 ? p : p.clone().addScaledVector(nBack, m - d0 + 0.012); };
   {
-    const sh = { L: wpos(bone(PM, 'UpperArm.L')), R: wpos(bone(PM, 'UpperArm.R')) }, buck = surf(hipP.clone().addScaledVector(dBack, 0.24), 0.04);
+    const sh = { L: wpos(bone(PM, 'UpperArm.L')), R: wpos(bone(PM, 'UpperArm.R')) };
+    // 肩帶：從背板後方越過雙肩，沿胸前往下接到腰帶兩側
     for (const s of ['L', 'R']) {
-      const S = sh[s], zs = s === 'L' ? -1 : 1, pts = [];
-      pts.push(bkP(BK - 0.06, TH + 0.01, zs * 0.12));
-      for (let k = 0; k <= 10; k++) { const t = k / 10; const base = S.clone().lerp(buck, t); base.z = zs * (0.11 * (1 - t) + 0.03 * t); base.addScaledVector(dBack, 0.05 * (1 - t)); pts.push(surf(base, 0.035)); }
+      const S = sh[s], zs = s === 'L' ? -1 : 1, pts = [], end = V(waistX, bY(waistX, zs * 0.12) + 0.008, zs * 0.12);
+      pts.push(bkP(BK - 0.04, TH + 0.01, zs * 0.1));
+      const top0 = S.clone().addScaledVector(dBack, 0.06); top0.z = zs * 0.1;
+      for (let k = 0; k <= 8; k++) { const t = k / 8; const base = top0.clone().lerp(end, t * 0.85); base.z = zs * 0.1; pts.push(surf(base, 0.035)); }
+      pts.push(end);
       ribbon(pts, 0.045, () => nBack);
     }
-    buckle(buck.clone().addScaledVector(nBack, 0.008), nBack);
     // 胸前橫帶（壓過雙手）
-    const cy = wpos(chestB).addScaledVector(dBack, -0.02), pts = [];
+    const cy = wpos(chestB).addScaledVector(dBack, -0.06), pts = [];
     for (let z = -0.3; z <= 0.301; z += 0.02) pts.push(surf(V(cy.x, cy.y, z), 0.03, true));
-    ribbon(pts, 0.05, () => nBack);
+    ribbon(pts, 0.05, () => nBack); buckle(surf(V(cy.x, cy.y, 0), 0.03, true).addScaledVector(nBack, 0.008), nBack);
   }
   // 臉部狀態：流汗、嘔吐物、嘴唇腫
   const sweat = new T.Group(); fc.add(sweat);
@@ -2263,9 +2268,9 @@ function make3D(T, MD, SU) {
     return o;
   }
   const fams = {
-    cva: seat(prep(MD.wf.scene, 1.58), 1.05, -0.7, -0.35, 0.51),
-    stab: seat(prep(MD.mh.scene, 1.74), 1.05, -0.7, -0.35, 0.51),
-    flu: seat(prep(SU.clone(MD.wc.scene), 1.62), 1.05, -0.7, -0.35, 0.51),
+    cva: seat(prep(MD.wf.scene, 1.58), 1.3, -0.7, -0.45, 0.51),
+    stab: seat(prep(MD.mh.scene, 1.74), 1.3, -0.7, -0.45, 0.51),
+    flu: seat(prep(SU.clone(MD.wc.scene), 1.62), 1.3, -0.7, -0.45, 0.51),
   };
   fams.cva.userData.col('Red', '#8f8a85'); fams.cva.userData.col('LimeGreen', '#6f5566'); fams.cva.userData.col('Gold', '#4a3a40');
   fams.stab.userData.col('Purple', '#4d5b73');
@@ -2315,8 +2320,10 @@ function make3D(T, MD, SU) {
   const needle = new T.Group(); needle.position.set(tx, 1.1, tz + 0.056); tank.add(needle);
   add(Bx(0.005, 0.048, 0.003), mat('#111'), 0, 0.022, 0, needle);
 
-  // ================= 監視器（牆架，畫面每格重畫） =================
-  const monG = new T.Group(); monG.position.set(1.02, 1.6, -0.62); monG.rotation.y = -0.28; scene.add(monG);
+  // ================= 監視器：固定在擔架床尾支桿的托架上，隨床升降（畫面每格重畫） =================
+  limb([0.92, -0.02, 0.16], [0.92, 0.3, 0.16], 0.016, metal, top);
+  add(rbox(0.3, 0.025, 0.22, 0.01), dark, 0.9, 0.31, 0.16, top);
+  const monG = new T.Group(); monG.position.set(0.9, 0.47, 0.16); monG.rotation.set(-0.3, -0.35, 0, 'YXZ'); monG.scale.setScalar(0.8); top.add(monG);
   add(rbox(0.66, 0.46, 0.14, 0.03), mat('#3a3f45'), 0, 0, 0, monG);
   add(rbox(0.3, 0.05, 0.05, 0.02), mat('#2a2e33'), 0, 0.26, 0, monG);
   const scr = ctex(512, 352, () => {});
