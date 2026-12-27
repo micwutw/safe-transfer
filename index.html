@@ -1049,6 +1049,701 @@ const CASES = [
     noise: ['病人住院三天', '交班護理師態度很差', '太太一路上哭了好幾次'],
   },
 },
+// ---------- 教案五（新設計，醫學內容待審閱） ----------
+{
+  id: 'stemi', title: '急性下壁心肌梗塞，轉心導管', tag: '夠了就走',
+  brief: '58 歲男性，一小時前在家看電視時胸悶、冒冷汗。地區醫院心電圖下壁 ST 上升，院內沒有 24 小時心導管，轉醫學中心直接進導管室。車程約 40 分鐘，太太隨車。',
+  vitals: { hr: 58, sbp: 108, dbp: 70, rr: 18, sp: 96, gcs: 'E4V5M6', rhythm: 'Sinus bradycardia' },
+  tubes: ['右手 18G IV：N/S KVO', '室內空氣', '一般心電圖導線'],
+  slack: 1,
+  handoff: {
+    who: '轉出醫師',
+    open: '下壁 STEMI，藥都給了，那邊導管室在等，你們直接推進去就好。',
+    qs: [
+      { id: 'ecg', q: '心電圖哪幾導程上升？有做右側導程嗎？', a: 'II、III、aVF ST 上升，V4R 也上升 1 mm。', key: 1 },
+      { id: 'meds', q: '給了哪些藥？幾點給的？', a: 'Aspirin 300 mg 嚼服、ticagrelor 180 mg、heparin 5000 單位 IV，二十分鐘前。', key: 1 },
+      { id: 'onset', q: '胸痛幾點開始？', a: '一個小時前，在家看電視時開始。', key: 1 },
+      { id: 'cath', q: '接收醫院導管室確認了嗎？', a: '確認了，心臟科說直接進導管室，不用再經過急診。', key: 1 },
+      { id: 'order', q: '有預立醫囑嗎？怎麼聯絡你？', a: '有，醫囑單給你：胸痛可給 morphine 2 mg IV，5 分鐘可重複，總量 6 mg；SBP<90 先給 N/S 250 mL 快速滴注。不要給 NTG。有事打急診專線找我。', key: 1, flag: 'standing' },
+      { id: 'allergy', q: '藥物過敏？平常吃什麼藥？', key: 1, a: (S) => S.hidden.pde5 ? '沒有過敏，高血壓吃 amlodipine。太太小聲說他昨天晚上有吃威而鋼。' : '沒有過敏，高血壓吃 amlodipine。' },
+      { id: 'pads', q: '電擊貼片貼了嗎？', a: '還沒，監視器接的是一般導線。' },
+      { id: 'weight', q: '體重多少？', a: '75 公斤。' },
+      { id: 'job', q: '他做什麼工作？', a: '……這個跟轉院有關嗎？' },
+    ],
+    docs: ['轉診單', '病歷摘要', '12 導程心電圖', '抽血報告', '導管同意書'],
+  },
+  prep: [
+    { id: 'monitor', label: '接上心電監視器、血壓、血氧', min: 1, role: 'ess', why: '心肌梗塞要持續監測心律。' },
+    { id: 'pads', label: '貼好電擊貼片，接上電擊器', min: 1, role: 'ess', why: '心肌梗塞早期最容易發生 VF，貼片先貼好，出事時能立刻電擊。', ref: 'L05' },
+    { id: 'iv', label: '確認 IV 通暢、固定', min: 1, role: 'ess', why: '途中要給藥、輸液。', ref: 'L05' },
+    { id: 'o2', label: '確認氧氣筒壓力、估算用量、帶備用鋼瓶', min: 1, role: 'good', why: '目前血氧 96% 不需給氧，但途中可能需要。', ref: 'L05' },
+    { id: 'eta', label: '通知導管室預計抵達時間', min: 1, role: 'good', why: '讓導管團隊就位，縮短門到再灌流時間。' },
+    { id: 'o2now', label: '先給高流量氧氣面罩', min: 1, role: 'over', why: '血氧 90% 以上不需要常規給氧，高濃度氧氣對心肌梗塞沒有好處。' },
+    { id: 'ntg', label: '給 NTG 舌下止痛', min: 1, role: 'harm', why: '下壁合併右心梗塞（V4R 上升）靠前負荷維持血壓，NTG 會讓血壓崩。' },
+    { id: 'echo', label: '等心臟超音波做完再走', min: 10, role: 'over', why: '不影響再灌流決策，只會延誤；時間就是心肌。' },
+    { id: 'trop', label: '等第二次 troponin 結果', min: 15, role: 'over', why: 'STEMI 靠心電圖診斷，不必等抽血。' },
+  ],
+  pick(S) {
+    const pool = ['pain', 'hypo', 'wife'];
+    if (S.rng() < 0.55) pool.push('vf'); else pool.push('brady');
+    return shuffle(S, pool);
+  },
+  setup(S) { S.hidden.pde5 = S.rng() < 0.4; },
+  events: {
+    pain: {
+      title: '胸口又痛起來',
+      text: '病人抓著胸口說：「又開始痛了，壓得很緊。」冒冷汗。太太從包包拿出一罐舌下含片：「他以前痛都含這個。」',
+      v: { hr: 62, sbp: 104, dbp: 66, sp: 95 },
+      acts: (S) => [
+        { id: 'mor', label: '依預立醫囑給 morphine 2 mg IV', req: 1, order: 1, standing: 1, why: '預立醫囑涵蓋，止痛可降低心肌耗氧。' },
+        { id: 'vs', label: '重新量血壓並記錄', req: 1, why: '給 morphine 前後都要看血壓。' },
+        { id: 'tell', label: '通知接收醫院症狀變化', why: '讓導管室掌握狀況。' },
+        { id: 'ntg', label: '讓他含太太帶的 NTG', harm: 1, crit: 1, why: S.hidden.pde5 ? '右心梗塞靠前負荷，加上昨晚吃過 PDE5 抑制劑，NTG 會造成嚴重低血壓。' : '下壁合併右心梗塞靠前負荷，NTG 會讓血壓崩；醫囑也寫明不要給。' },
+        { id: 'o2', label: '給高流量氧氣', harm: 1, why: '血氧 95% 不需要給氧。' },
+      ],
+      report: '途中胸痛復發，依預立醫囑給 morphine 2 mg',
+    },
+    hypo: {
+      title: '血壓掉了',
+      text: '病人說頭暈。監視器：血壓 82/50，心跳 56。肺音清澈，頸靜脈鼓起。',
+      v: { hr: 56, sbp: 82, dbp: 50 },
+      acts: [
+        { id: 'fluid', label: '依預立醫囑給 N/S 250 mL 快速滴注', req: 1, order: 1, standing: 1, why: '右心梗塞靠前負荷，肺音清澈時先給輸液。' },
+        { id: 'recheck', label: '5 分鐘後重新量血壓、聽肺音', req: 1, why: '輸液後要看反應，也要注意有沒有肺水腫。' },
+        { id: 'notify', label: '通報轉出醫師與接收醫院', req: 1, why: '血壓掉要回報，必要時線上醫囑升壓劑。' },
+        { id: 'furo', label: '頸靜脈鼓起，給 furosemide 利尿', harm: 1, why: '這是右心衰竭，不是水太多；利尿會讓血壓更低。' },
+        { id: 'dopa', label: '自行開始 dopamine', harm: 1, why: '升壓劑要有醫囑；右心梗塞先補輸液。' },
+      ],
+      report: '途中血壓 82/50（懷疑右心梗塞），依預立醫囑輸液 250 mL',
+    },
+    vf: {
+      title: '病人突然沒反應',
+      text: '病人抽動一下就沒反應，監視器出現亂波，警示聲大作。',
+      v: { hr: 0, sbp: 0, dbp: 0, rr: 0, sp: 0, gcs: 'E1V1M1', rhythm: 'VF' },
+      acts: (S) => [
+        { id: 'check', label: '確認沒有反應、沒有脈搏', req: 1, why: '十秒內確認。' },
+        { id: 'shock', label: S.prep.has('pads') ? '用已貼好的貼片立刻電擊' : '貼上電擊貼片後電擊', req: 1, crit: 1, why: S.prep.has('pads') ? 'VF 越早電擊存活率越高。' : 'VF 越早電擊越好；出發前沒貼貼片，現在多花了寶貴的時間。' },
+        { id: 'cpr', label: '電擊後立刻 CPR 2 分鐘', req: 1, why: '電擊後不要等，馬上壓胸。' },
+        { id: 'notify', label: '通報接收醫院與轉出醫師', req: 1, why: '讓接收端準備。' },
+        { id: 'epi', label: '先給 epinephrine 再電擊', harm: 1, why: 'VF 第一步是電擊，不要因為給藥延誤。' },
+        { id: 'lead', label: '先檢查導線是不是掉了', harm: 1, why: '病人已經沒反應，不是假警報。' },
+      ],
+      after() { return ['rosc']; },
+      report: '途中 VF，電擊並 CPR',
+    },
+    rosc: {
+      title: '恢復心跳',
+      text: '急救後病人咳了一聲，眼睛睜開，摸得到脈搏。',
+      v: { hr: 96, sbp: 100, dbp: 64, rr: 16, sp: 94, gcs: 'E3V4M6', rhythm: 'Sinus rhythm' },
+      acts: [
+        { id: 'abc', label: '重新評估呼吸道、呼吸、循環', req: 1, why: '恢復心跳後先確認 ABC。' },
+        { id: 'keep', label: '貼片留著，隨時準備再電擊', req: 1, why: '可能再次 VF。' },
+        { id: 'tell', label: '通報接收醫院：已恢復自發循環', req: 1, why: '更新病況。' },
+        { id: 'off', label: '拆掉貼片，讓病人舒服一點', harm: 1, why: '再灌流前隨時可能再 VF。' },
+      ],
+      report: '電擊後恢復自發循環，持續監測',
+    },
+    brady: {
+      title: '心跳變慢',
+      text: '監視器：心跳 38，病人說頭暈、快昏倒，血壓 78/46。',
+      v: { hr: 38, sbp: 78, dbp: 46 },
+      acts: [
+        CALL,
+        { id: 'atro', label: '依線上醫囑給 atropine 1 mg IV', req: 1, order: 1, why: '下壁心肌梗塞常因迷走神經張力或房室傳導阻斷造成心跳慢，atropine 是第一線。' },
+        { id: 'pace', label: '準備經皮節律器，確認貼片位置', req: 1, why: 'atropine 無效時要經皮節律。' },
+        { id: 'notify', label: '通知接收醫院', why: '讓導管室準備暫時性節律器。' },
+        { id: 'epi', label: '給 epinephrine 1 mg IV 推注', harm: 1, why: '有脈搏的心跳過慢不是用 1 mg 推注。' },
+      ],
+      report: '途中心跳 38 合併低血壓，依線上醫囑給 atropine',
+    },
+    wife: {
+      title: '太太要求改送',
+      text: '太太說：「我們家附近那間比較近，可以先去那邊嗎？他會不會撐不到？」',
+      v: {},
+      single: 1,
+      acts: [
+        { id: 'explain', label: '同理並說明：導管室已經在等，繼續前往', req: 1, why: '能做心導管的醫院才能打通血管，中途改送只會延誤。' },
+        { id: 'go', label: '照太太的意思改送附近醫院', harm: 1, why: '未經聯繫，對方不一定有導管室。', ref: 'L05' },
+        { id: 'ignore', label: '請太太不要干擾', harm: 1, why: '對立只會讓情況更糟。' },
+      ],
+      report: '太太焦慮要求改送，說明後繼續前往',
+    },
+  },
+  arrival: {
+    key: ['身分與轉診目的（直接進導管室）', '胸痛開始時間、心電圖（下壁＋V4R 上升）', '已給藥：aspirin、ticagrelor、heparin 與時間', '過敏與用藥（是否用過 PDE5 抑制劑）', '最後一組生命徵象'],
+    noise: ['太太說他最近工作壓力大', '路上下了一陣雨', '病人喜歡看棒球'],
+  },
+},
+// ---------- 教案六（新設計，醫學內容待審閱） ----------
+{
+  id: 'aod', title: '主動脈剝離，轉心臟外科', tag: '先控心跳再上路',
+  brief: '52 歲男性，搬重物時突然胸口撕裂痛、痛到背後。地區醫院 CT 為 Stanford A 型主動脈剝離，院內沒有心臟外科，轉醫學中心緊急手術。車程約 50 分鐘，太太隨車。',
+  vitals: { hr: 96, sbp: 172, dbp: 98, rr: 20, sp: 97, gcs: 'E4V5M6', rhythm: 'Sinus rhythm' },
+  tubes: ['左手 IV：esmolol 幫浦滴注中', '右手 IV：N/S KVO', '雙手血壓：右 172/98、左 140/80'],
+  slack: 2,
+  handoff: {
+    who: '轉出醫師',
+    open: 'A 型主動脈剝離，心臟外科在等，CT 已經傳過去了，快點走。',
+    qs: [
+      { id: 'type', q: '剝離範圍到哪？有心包膜積液嗎？', a: '從升主動脈到腹主動脈，心包膜有少量積液。', key: 1 },
+      { id: 'goal', q: '心跳、血壓目標多少？', a: '心跳 60 以下，收縮壓 100 到 120。現在還沒到。', key: 1 },
+      { id: 'meds', q: '給了哪些藥？', a: 'Morphine 3 mg IV；esmolol 剛開始，現在 50 mcg/kg/min。', key: 1 },
+      { id: 'order', q: '路上可以怎麼調藥？', a: '醫囑單給你：心跳>60 時 esmolol 每 5 分鐘加 50，最多 200；心跳已到但收縮壓>120 打給我加 nicardipine。痛可以給 morphine 2 mg IV。血壓掉了馬上打給我。', key: 1, flag: 'standing' },
+      { id: 'bp', q: '雙手血壓有量嗎？', a: '右手 172/98，左手 140/80，以右手為準。', key: 1 },
+      { id: 'anti', q: '有吃或給過抗凝血劑、aspirin 嗎？', a: '沒有，我們也沒有給 aspirin。', key: 1 },
+      { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
+      { id: 'blood', q: '有備血嗎？', a: '抽了血型和交叉試驗，資料傳過去了。' },
+      { id: 'weight', q: '體重多少？', a: '80 公斤，esmolol 照這個算。' },
+      { id: 'lift', q: '他搬的是什麼東西？', a: '……好像是冰箱吧。' },
+    ],
+    docs: ['轉診單', '病歷摘要', 'CT 光碟', '抽血報告', '轉院同意書'],
+  },
+  prep: [
+    { id: 'monitor', label: '接上心電監視器、血壓、血氧', min: 1, role: 'ess', why: '要持續看心跳、血壓。' },
+    { id: 'titrate', label: '依醫囑調整 esmolol，心跳、血壓到目標再出發', min: 4, role: 'ess', why: '剪力會讓剝離延伸或破裂；先控心跳、再控血壓是送開刀前最重要的保護。' },
+    { id: 'iv', label: '確認兩條大號 IV 通暢、固定', min: 1, role: 'ess', why: '隨時可能破裂大出血。', ref: 'L05' },
+    { id: 'pain', label: '依醫囑止痛', min: 1, role: 'good', why: '疼痛會讓心跳、血壓上升。' },
+    { id: 'pump', label: '確認幫浦電量、藥量夠車程', min: 1, role: 'good', why: 'esmolol 中斷，心跳血壓會反彈。' },
+    { id: 'o2', label: '確認氧氣筒壓力、估算用量、帶備用鋼瓶', min: 1, role: 'good', why: '途中可能需要給氧。', ref: 'L05' },
+    { id: 'asa', label: '胸痛常規：給 aspirin 300 mg', min: 1, role: 'harm', why: '主動脈剝離給抗血小板會增加出血，而且要開刀。' },
+    { id: 'echo', label: '再做一次心臟超音波確認', min: 10, role: 'over', why: 'CT 已確診，A 型要盡快手術。' },
+    { id: 'bolus', label: '先灌 1000 mL 輸液', min: 2, role: 'harm', why: '血壓已經偏高，大量輸液會讓血壓更高。' },
+  ],
+  pick(S) {
+    const pool = ['pain', 'strain'];
+    if (S.rng() < 0.6) pool.push('hypo');
+    if (S.rng() < 0.45) pool.push('neuro');
+    if (pool.length < 4) pool.push('wife');
+    return shuffle(S, pool);
+  },
+  setup() {},
+  events: {
+    pain: {
+      title: '又痛起來，血壓上升',
+      text: (S) => S.prep.has('titrate') ? '病人說背後又開始痛。監視器：心跳 72，右手血壓 138/84。' : '病人說背後痛得受不了。監視器：心跳 104，右手血壓 176/100。',
+      v: (S) => S.prep.has('titrate') ? { hr: 72, sbp: 138, dbp: 84 } : { hr: 104, sbp: 176, dbp: 100 },
+      acts: [
+        { id: 'mor', label: '依醫囑給 morphine 2 mg IV', req: 1, order: 1, standing: 1, why: '止痛能降低心跳、血壓。' },
+        { id: 'esm', label: '依醫囑把 esmolol 加 50 mcg/kg/min', req: 1, order: 1, standing: 1, why: '先控心跳到 60 以下。' },
+        { id: 'record', label: '記錄調藥時間，5 分鐘後再量右手血壓', req: 1, why: '調藥要追蹤效果；以右手（較高側）為準。' },
+        { id: 'nicar', label: '心跳還沒控制，先開 nicardipine 把血壓壓下來', harm: 1, why: '只用血管擴張劑會反射性心跳加快，剪力反而增加；要先控心跳。' },
+        { id: 'left', label: '改量左手血壓，數字比較好看', harm: 1, why: '要以較高的一側為準，量低的一側會低估血壓。' },
+      ],
+      report: '途中疼痛、血壓上升，依醫囑止痛並調升 esmolol',
+    },
+    strain: {
+      title: '病人想用力解便',
+      text: '病人說肚子脹，想坐起來用力解大便。',
+      v: { sbp: 150, dbp: 90 },
+      acts: [
+        { id: 'stop', label: '請他不要用力，說明原因', req: 1, why: '憋氣用力會讓血壓瞬間上升，增加破裂風險。' },
+        { id: 'pan', label: '躺著使用便盆，不要坐起用力', req: 1, why: '減少用力與搬動。' },
+        { id: 'tell', label: '安撫並告知快到醫院了', why: '緊張也會讓血壓上升。' },
+        { id: 'sit', label: '扶他坐起來比較好用力', harm: 1, why: '用力加上姿勢改變，血壓會更高。' },
+      ],
+      report: '途中想用力解便，已說明並避免用力',
+    },
+    hypo: {
+      title: '血壓突然掉了',
+      text: '病人說好喘、好暈。監視器：心跳 118，血壓 78/50，頸靜脈鼓起，心音變得很遠。',
+      v: { hr: 118, sbp: 78, dbp: 50, rr: 26, sp: 92 },
+      acts: [
+        { id: 'stopesm', label: '停掉 esmolol', req: 1, crit: 1, why: '低血壓時繼續降心跳、降血壓的藥會更糟。' },
+        CALL,
+        { id: 'small', label: '依線上醫囑給 N/S 250 mL', req: 1, order: 1, why: '可能是心包填塞或破裂，少量輸液暫時撐血壓。' },
+        { id: 'notify', label: '通報接收醫院：懷疑心包填塞，請開刀房準備', req: 1, why: 'A 型剝離破進心包膜要立刻開刀。' },
+        { id: 'o2', label: '給氧', req: 1, why: '血氧 92%。' },
+        { id: 'flood', label: '快速灌 2000 mL 把血壓拉上來', harm: 1, why: '大量輸液會讓破口出血更多，以少量、目標導向為原則。' },
+      ],
+      report: '途中血壓掉到 78/50、懷疑心包填塞，已停 esmolol、輸液並通報開刀房',
+    },
+    neuro: {
+      title: '左手腳沒力',
+      text: '病人說左手腳麻、沒力，講話有點含糊。',
+      v: { sbp: 132, dbp: 80 },
+      acts: [
+        { id: 'assess', label: '評估意識、瞳孔、肌力並記錄時間', req: 1, why: '剝離延伸到頸動脈會造成中風，要記錄發生時間。' },
+        { id: 'notify', label: '通報接收醫院與轉出醫師', req: 1, why: '神經學變化會影響手術計畫。' },
+        { id: 'keep', label: '維持血壓目標，不再往下壓', req: 1, why: '已經有腦灌流不足，壓過頭會更糟。' },
+        { id: 'stroke', label: '當成中風，把血壓壓到 100 以下', harm: 1, why: '腦灌流不足時降壓會讓中風擴大。' },
+        { id: 'asa', label: '當成中風給 aspirin', harm: 1, why: '主動脈剝離不能給抗血小板。' },
+      ],
+      report: '途中出現左側無力、構音不清，已記錄時間並通報',
+    },
+    wife: {
+      title: '太太一直問',
+      text: '太太哭著說：「醫生說要開大刀，會不會死？可以等明天再開嗎？」',
+      v: {},
+      acts: [
+        { id: 'empathy', label: '同理安撫，說明手術的必要與接收醫院團隊在等', req: 1, why: '同理家屬，讓她了解時間的重要。', ref: 'L05' },
+        { id: 'doc', label: '請接收醫院醫師到院後詳細說明', req: 1, why: '手術風險由手術醫師說明。' },
+        { id: 'promise', label: '跟她保證一定會沒事', harm: 1, why: '不能給不實的保證。' },
+      ],
+      report: '太太焦慮，已安撫並請接收醫師說明',
+    },
+  },
+  arrival: {
+    key: ['A 型剝離、範圍與心包膜積液', '雙手血壓差（以右手為準）', 'esmolol 劑量與心跳、血壓變化', '已給 morphine，沒有給 aspirin', '最後一組生命徵象'],
+    noise: ['他搬的是冰箱', '太太很擔心手術費', '路上有一段在修路'],
+  },
+},
+// ---------- 教案七（新設計，醫學內容待審閱） ----------
+{
+  id: 'pelvis', title: '骨盆骨折合併出血性休克', tag: '綁對位置',
+  brief: '35 歲男性，機車自撞電線桿。地區醫院 CT：開書型骨盆骨折合併骨盆腔血腫，輸血中。院內沒有介入性血管攝影，轉醫學中心血管栓塞止血。車程約 35 分鐘，哥哥隨車。',
+  vitals: { hr: 118, sbp: 96, dbp: 60, rr: 22, sp: 97, gcs: 'E4V5M6', rhythm: 'Sinus tachycardia' },
+  tubes: ['右手 16G IV：pRBC 輸注中', '左手 18G IV：N/S', '鼻導管 2 L/min'],
+  slack: 2,
+  handoff: {
+    who: '轉出護理師',
+    open: '機車車禍骨盆骨折，血在輸了，我們沒有血管攝影，那邊在等。',
+    qs: [
+      { id: 'binder', q: '骨盆帶綁了嗎？綁在哪？', key: 1, a: (S) => S.hidden.binder ? '有，綁在肚臍那邊。' : '還沒，在等你們。' },
+      { id: 'blood', q: '血輸了多少？有帶血嗎？', a: '第一袋 pRBC 快滴完，血庫多給兩袋放在冰桶讓你們帶。', key: 1 },
+      { id: 'fluid', q: '晶體液給了多少？', a: '1000 mL。', key: 1 },
+      { id: 'txa', q: 'TXA 給了嗎？幾點？', a: '受傷後一小時內給了 1 g，第二劑 1 g 要接著 8 小時滴。', key: 1 },
+      { id: 'urine', q: '有血尿嗎？尿管放了嗎？', a: '尿道口有血，所以沒放尿管。', key: 1 },
+      { id: 'order', q: '路上要用藥、輸血怎麼辦？', a: '醫囑單給你：收縮壓<80 可以掛第二袋血。其他打急診專線。', key: 1, flag: 'standing' },
+      { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
+      { id: 'other', q: '還有哪些傷？', a: '左小腿擦傷，腹部超音波沒有積液。' },
+      { id: 'drink', q: '有喝酒嗎？', a: '他說沒有。' },
+      { id: 'bike', q: '他的機車還在現場嗎？', a: '……那是警察的事啦。' },
+    ],
+    docs: ['轉診單', '病歷摘要', 'CT 光碟', '抽血報告', '輸血同意書'],
+  },
+  prep: [
+    { id: 'monitor', label: '接上心電監視器、血壓、血氧', min: 1, role: 'ess', why: '出血性休克要持續監測。' },
+    { id: 'binder', label: '在大轉子高度重新綁好骨盆帶', min: 2, role: 'ess', why: '骨盆帶要綁在股骨大轉子；綁在肚臍、腸骨嵴壓不到骨盆環，止不了血。' },
+    { id: 'blood', label: '帶上備血冰桶，核對血品與輸血紀錄', min: 1, role: 'ess', why: '途中可能需要再輸血。' },
+    { id: 'iv', label: '確認兩條大號 IV 通暢、固定', min: 1, role: 'ess', why: '大量輸血要有足夠管路。', ref: 'L05' },
+    { id: 'warm', label: '保暖（毯子、加溫輸液）', min: 1, role: 'good', why: '失溫會讓凝血功能變差。', ref: 'L05' },
+    { id: 'o2', label: '確認氧氣筒壓力、估算用量、帶備用鋼瓶', min: 1, role: 'good', why: '休克要給氧。', ref: 'L05' },
+    { id: 'slide', label: '用平移板搬運，不要翻身', min: 1, role: 'good', why: '反覆翻動骨盆會再出血。' },
+    { id: 'foley', label: '放尿管監測尿量', min: 2, role: 'harm', why: '尿道口有血，懷疑尿道損傷，不可以盲目放尿管。' },
+    { id: 'xray', label: '等骨盆 X 光複查', min: 10, role: 'over', why: 'CT 已確診，只會延誤止血。' },
+    { id: 'flood', label: '晶體液開全速', min: 1, role: 'harm', why: '大量晶體液會稀釋凝血因子；出血性休克以輸血為主，血壓不必拉到正常。' },
+  ],
+  pick(S) {
+    const pool = ['bump', 'cold', 'pee'];
+    pool.push(S.rng() < 0.45 ? 'react' : 'bro');
+    return shuffle(S, pool);
+  },
+  setup(S) { S.hidden.binder = S.rng() < 0.5; },
+  events: {
+    bump: {
+      title: '過橋顛簸，血壓掉了',
+      text: (S) => S.prep.has('binder') ? '過橋時車子顛了一下，病人痛得大叫。監視器：心跳 128，血壓 84/52。' : '過橋時車子顛了一下，病人痛得大叫，骨盆晃動。監視器：心跳 138，血壓 76/46。',
+      v: (S) => S.prep.has('binder') ? { hr: 128, sbp: 84, dbp: 52 } : { hr: 138, sbp: 76, dbp: 46 },
+      acts: [
+        { id: 'check', label: '檢查骨盆帶位置與鬆緊', req: 1, why: '骨盆帶要在大轉子高度、夠緊才有效。' },
+        { id: 'blood2', label: '依醫囑掛第二袋血', req: 1, order: 1, standing: 1, why: '收縮壓<80 或持續休克，輸血優先。' },
+        { id: 'notify', label: '通報接收醫院：持續出血，請血管攝影室準備', req: 1, why: '讓接收端提早準備止血。' },
+        { id: 'flood', label: '晶體液再灌 2000 mL', harm: 1, why: '大量晶體液會稀釋凝血因子、加重出血。' },
+        { id: 'roll', label: '翻身檢查背部有沒有傷', harm: 1, why: '翻動骨盆會讓血塊鬆脫、再出血。' },
+      ],
+      report: '途中顛簸後血壓下降，檢查骨盆帶並依醫囑輸第二袋血',
+    },
+    cold: {
+      title: '病人一直發抖',
+      text: '病人全身發抖，說好冷，嘴唇發白，耳溫 35.2 度。',
+      v: { hr: 122 },
+      acts: [
+        { id: 'warm', label: '蓋保暖毯、調高車內溫度', req: 1, why: '失溫、酸中毒、凝血異常是外傷的死亡三角。' },
+        { id: 'dry', label: '換掉濕衣物，輸液改用加溫', req: 1, why: '減少熱量流失。' },
+        { id: 'temp', label: '15 分鐘後再量體溫', why: '追蹤效果。' },
+        { id: 'ac', label: '冷氣開強一點，免得他流汗', harm: 1, why: '失溫會加重出血。' },
+      ],
+      report: '途中失溫（35.2 度），已保暖、加溫輸液',
+    },
+    pee: {
+      title: '想尿尿',
+      text: '病人說想尿尿，可是尿不出來，下腹很脹。',
+      v: {},
+      acts: [
+        { id: 'no', label: '不放尿管，說明原因並通報接收醫院', req: 1, why: '尿道口有血，懷疑尿道損傷，要由泌尿科評估。' },
+        { id: 'urinal', label: '給尿壺讓他試著解', why: '可以試，但不要用力壓肚子。' },
+        { id: 'cath', label: '自己幫他放尿管', harm: 1, crit: 1, why: '尿道損傷時放尿管可能讓部分斷裂變完全斷裂。' },
+        { id: 'press', label: '幫他壓下腹幫忙解', harm: 1, why: '骨盆骨折加膀胱可能受傷，不可以壓。' },
+      ],
+      report: '途中尿意但解不出，未放尿管並通報接收醫院',
+    },
+    react: {
+      title: '輸血後發冷、背痛',
+      text: '第二袋血掛上 10 分鐘，病人說好冷、背好痛，身上起紅疹，耳溫 38.6 度，血壓 86/50。',
+      v: { hr: 130, sbp: 86, dbp: 50 },
+      acts: [
+        { id: 'stop', label: '立刻停止輸血，保留血袋與管路', req: 1, crit: 1, why: '懷疑輸血反應，第一步就是停止輸血。' },
+        { id: 'ns', label: '換新管路，用生理食鹽水維持 IV', req: 1, why: '不要再把管路裡的血推進去。' },
+        { id: 'id', label: '再次核對病人與血袋資料', req: 1, why: '急性溶血反應最常見原因是輸錯血。' },
+        CALL,
+        { id: 'slow', label: '放慢速度繼續輸', harm: 1, why: '輸血反應不能用調慢來處理。' },
+      ],
+      report: '途中疑似輸血反應，已停止輸血、保留血袋並請示',
+    },
+    bro: {
+      title: '哥哥要拍傷口',
+      text: '哥哥一直講電話罵人，說要找律師，還要你掀開毯子讓他拍傷口。',
+      v: {},
+      acts: [
+        { id: 'empathy', label: '同理並說明以病人安全為先', req: 1, why: '先讓家屬冷靜。', ref: 'L05' },
+        { id: 'privacy', label: '婉拒拍攝傷口，保護病人隱私與保暖', req: 1, why: '掀開毯子會失溫，也侵犯隱私。' },
+        { id: 'seat', label: '請他坐好、繫安全帶', req: 1, why: '行車安全也是病人安全。', ref: 'L05' },
+        { id: 'show', label: '掀開毯子讓他拍', harm: 1, why: '失溫、隱私都有問題。' },
+      ],
+      report: '哥哥情緒激動要求拍傷口，已婉拒並安撫',
+    },
+  },
+  arrival: {
+    key: ['機轉與骨盆骨折型態、轉診目的（血管栓塞）', '輸血量、晶體液量、TXA 時間', '骨盆帶綁的時間與位置', '尿道口有血，沒有放尿管', '最後一組生命徵象'],
+    noise: ['機車是新買的', '哥哥說要告人', '路上有一段塞車'],
+  },
+},
+// ---------- 教案八（新設計，醫學內容待審閱） ----------
+{
+  id: 'sepsis', title: '敗血性休克，升壓劑使用中', tag: '藥夠不夠走',
+  brief: '78 歲女性，護理之家住民，發燒、意識變差一天。地區醫院診斷泌尿道感染合併敗血性休克，已輸液並從周邊管路開始升壓劑。院內加護病房滿床，轉醫學中心。車程約 60 分鐘，女兒隨車。',
+  vitals: { hr: 112, sbp: 92, dbp: 54, rr: 24, sp: 94, gcs: 'E3V4M6', rhythm: 'Sinus tachycardia' },
+  tubes: ['右手 18G IV：norepinephrine 幫浦滴注中', '左手 20G IV：N/S', '鼻導管 3 L/min', '尿管：1 小時 15 mL'],
+  slack: 3,
+  handoff: {
+    who: '轉出護理師',
+    open: '敗血性休克，升壓劑在跑，我們 ICU 滿了，你們送過去。',
+    qs: [
+      { id: 'abx', q: '抗生素給了嗎？', a: '醫師開了 ceftriaxone，藥剛送來，還沒掛。', key: 1 },
+      { id: 'ne', q: '升壓劑濃度、速率多少？還剩多少？', a: '4 mg 泡 250 mL，現在每小時 10 mL，大概還剩 20 mL。', key: 1 },
+      { id: 'map', q: '平均動脈壓目標多少？', a: '65 以上。', key: 1 },
+      { id: 'order', q: '升壓劑可以怎麼調？', a: '醫囑單給你：平均壓<65 每 5 分鐘加 2 mL/hr，最多 30；超過打電話。', key: 1, flag: 'standing' },
+      { id: 'line', q: '升壓劑走周邊還是中心靜脈？', a: '周邊，右手 18G，中心靜脈導管還沒放。', key: 1 },
+      { id: 'dnr', q: '有簽 DNR 嗎？', key: 1, a: (S) => S.hidden.dnr ? '女兒說有簽，不插管、不 CPR，同意書正本在這裡。' : '沒有，女兒說要全力救。' },
+      { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
+      { id: 'cx', q: '培養抽了嗎？', a: '血液培養兩套，尿液也送了。' },
+      { id: 'lac', q: '乳酸多少？', a: '4.8。' },
+      { id: 'home', q: '她住哪一間護理之家？', a: '……這個問女兒吧。' },
+    ],
+    docs: ['轉診單', '病歷摘要', '胸部 X 光光碟', '抽血報告（含乳酸、培養）', '轉院同意書'],
+  },
+  prep: [
+    { id: 'monitor', label: '接上心電監視器、血壓、血氧', min: 1, role: 'ess', why: '升壓劑使用中要密集監測。' },
+    { id: 'abx', label: '出發前先掛上抗生素', min: 2, role: 'ess', why: '敗血性休克要在一小時內給抗生素，不要拖到接收醫院。' },
+    { id: 'pump', label: '確認幫浦電量與藥量，備好下一袋升壓劑', min: 1, role: 'ess', why: '只剩 20 mL、每小時 10 mL，一加量途中就會用完。', ref: 'L05' },
+    { id: 'iv', label: '確認升壓劑管路通暢、固定，檢查注射部位', min: 1, role: 'ess', why: '周邊管路打升壓劑容易外滲，造成組織壞死。', ref: 'L05' },
+    { id: 'o2', label: '確認氧氣筒壓力、估算用量、帶備用鋼瓶', min: 1, role: 'good', why: '車程 60 分鐘，可能需要加大氧氣。', ref: 'L05' },
+    { id: 'suction', label: '備好抽吸設備並測試', min: 1, role: 'good', why: '意識差、痰多，容易嗆到。' },
+    { id: 'dnrdoc', label: '確認急救意願與同意書', min: 1, role: 'good', why: '途中惡化時才知道要怎麼處理。' },
+    { id: 'flood', label: '出發前再灌 2000 mL', min: 2, role: 'harm', why: '已經給過輸液，再大量給可能肺水腫；要依反應評估。' },
+    { id: 'cvc', label: '等中心靜脈導管放好再走', min: 20, role: 'over', why: '短時間可以從周邊管路給，注意外滲即可；等導管延誤轉送。' },
+    { id: 'dopa', label: '改成 dopamine，比較好調', min: 2, role: 'harm', why: 'norepinephrine 是第一線，途中換藥徒增風險。' },
+  ],
+  pick(S) {
+    const pool = ['map', 'empty', 'dau'];
+    pool.push(S.rng() < 0.5 ? 'extrav' : 'resp');
+    return shuffle(S, pool);
+  },
+  setup(S) { S.hidden.dnr = S.rng() < 0.5; },
+  events: {
+    map: {
+      title: '血壓又掉了',
+      text: '監視器：血壓 78/44（平均壓 55），心跳 124。病人比剛剛更嗜睡。',
+      v: { hr: 124, sbp: 78, dbp: 44 },
+      acts: [
+        { id: 'check', label: '先檢查升壓劑管路與注射部位', req: 1, why: '血壓突然掉，先排除管路阻塞、脫落或外滲。' },
+        { id: 'up', label: '依醫囑把 norepinephrine 加 2 mL/hr', req: 1, order: 1, standing: 1, why: '平均壓<65 照醫囑調整。' },
+        { id: 'recheck', label: '5 分鐘後重新量血壓', req: 1, why: '調藥後要追蹤。' },
+        { id: 'push', label: '把升壓劑直接推一小管', harm: 1, crit: 1, why: '升壓劑推注會讓血壓暴衝、引發心律不整。' },
+        { id: 'flush', label: '用生理食鹽水快速沖升壓劑管路', harm: 1, why: '沖管會把管路裡的升壓劑一次推進去。' },
+      ],
+      report: '途中平均壓降到 55，檢查管路並依醫囑調升 norepinephrine',
+    },
+    empty: {
+      title: '幫浦響了',
+      text: (S) => S.prep.has('pump') ? '幫浦警示：「藥量即將用完」，剩 3 mL。下一袋已經備在旁邊。' : '幫浦警示：「藥量即將用完」，剩 3 mL。出發前沒有備下一袋。',
+      v: { hr: 118, sbp: 88, dbp: 50 },
+      acts: (S) => S.prep.has('pump') ? [
+        { id: 'swap', label: '換上備好的下一袋，接續滴注', req: 1, why: '升壓劑不能中斷。' },
+        { id: 'label', label: '核對藥名、濃度並標示更換時間', req: 1, why: '給藥五對。' },
+        { id: 'pause', label: '先關掉幫浦，到院再換', harm: 1, crit: 1, why: '升壓劑中斷幾分鐘血壓就會崩。' },
+      ] : [
+        CALL,
+        { id: 'tell', label: '通報接收醫院預備升壓劑，縮短交接', req: 1, why: '讓對方一到就能接手。' },
+        { id: 'vs', label: '每 3 分鐘量血壓，必要時依醫囑輸液', req: 1, why: '藥用完前後血壓會掉。' },
+        { id: 'slow', label: '把速度調慢一點，撐到醫院', harm: 1, crit: 1, why: '減量就是讓血壓掉。' },
+      ],
+      report: (S) => S.prep.has('pump') ? '途中升壓劑用完，已換備用藥袋' : '途中升壓劑即將用完、無備用，已請示並通報',
+    },
+    extrav: {
+      title: '注射處腫起來',
+      text: '右手打升壓劑的地方腫脹、發白、摸起來冰冰的，病人一直喊痛。',
+      v: {},
+      acts: [
+        { id: 'stop', label: '立即停止從這條管路滴注', req: 1, crit: 1, why: '升壓劑外滲會造成組織壞死。' },
+        { id: 'move', label: '改接到另一條 IV 繼續升壓劑', req: 1, why: '升壓劑不能中斷。' },
+        { id: 'mark', label: '標記範圍、抬高患肢並記錄', req: 1, why: '追蹤範圍，到院交班。' },
+        CALL,
+        { id: 'phen', label: '依線上醫囑局部注射 phentolamine', order: 1, why: '外滲的解藥，需要醫囑。' },
+        { id: 'keep', label: '繼續從原管路滴，到院再處理', harm: 1, crit: 1, why: '持續外滲會讓壞死範圍擴大。' },
+      ],
+      report: '途中升壓劑外滲，已停止該管路、改接另一條 IV 並請示',
+    },
+    resp: {
+      title: '越來越喘',
+      text: '病人呼吸越來越急，每分鐘 34 次，血氧 86%，用力呼吸。',
+      v: { rr: 34, sp: 86, hr: 128 },
+      tube: '非再吸入面罩 15 L/min', replaces: '鼻導管',
+      acts: (S) => [
+        { id: 'o2', label: '改用非再吸入面罩高流量氧氣', req: 1, why: '血氧 86%。' },
+        { id: 'sit', label: '半坐臥', req: 1, why: '改善呼吸。' },
+        { id: 'notify', label: '通報轉出醫師與接收醫院', req: 1, why: '呼吸衰竭要回報。' },
+        S.hidden.dnr
+          ? { id: 'respect', label: '依 DNR 意願不插管，告知女兒並持續支持', req: 1, why: '尊重病人與家屬已簽署的意願。' }
+          : { id: 'bvm', label: '準備甦醒球，必要時輔助通氣', req: 1, why: '可能需要插管，先備好。' },
+        S.hidden.dnr
+          ? { id: 'intub', label: '準備插管', harm: 1, why: '病人已簽 DNR（不插管）。' }
+          : { id: 'wait', label: '先觀察，到院再說', harm: 1, why: '血氧 86% 要立刻處理。' },
+      ],
+      report: (S) => S.hidden.dnr ? '途中呼吸衰竭，依 DNR 意願給高流量氧氣、未插管' : '途中呼吸衰竭，已給高流量氧氣、備甦醒球並通報',
+    },
+    dau: {
+      title: '女兒要餵退燒藥',
+      text: '女兒說：「媽媽在發燒，我帶了退燒藥，讓她吞一顆好不好？」',
+      v: {},
+      acts: [
+        { id: 'no', label: '不給口服藥，說明意識差會嗆到', req: 1, why: '意識差吞嚥不安全，給藥也要有醫囑。' },
+        { id: 'empathy', label: '同理並說明會依醫囑處理發燒', req: 1, why: '家屬是出於好意。', ref: 'L05' },
+        { id: 'pill', label: '讓她配一小口水吞下去', harm: 1, why: '意識差容易嗆入。' },
+      ],
+      report: '女兒欲餵口服退燒藥，已說明並婉拒',
+    },
+  },
+  arrival: {
+    key: ['身分、感染源（泌尿道）與轉診原因（ICU 滿床）', 'norepinephrine 濃度與速率變化、走周邊管路', '抗生素名稱與給藥時間、培養已抽', '急救意願（DNR 與否）', '最後一組生命徵象'],
+    noise: ['護理之家的名字', '女兒是從台北趕回來的', '病人以前是老師'],
+  },
+},
+// ---------- 教案九（新設計，醫學內容待審閱） ----------
+{
+  id: 'pree', title: '嚴重子癲前症，34 週', tag: '鎂與血壓',
+  brief: '32 歲女性，第一胎 34 週，頭痛、看東西模糊，血壓 172/112，尿蛋白 3+。地區醫院已給硫酸鎂與降壓藥，院內沒有新生兒加護病房，轉醫學中心。車程約 45 分鐘，先生隨車。',
+  vitals: { hr: 96, sbp: 168, dbp: 108, rr: 18, sp: 98, gcs: 'E4V5M6', rhythm: 'Sinus rhythm' },
+  tubes: ['左手 IV：硫酸鎂 1 g/hr 幫浦滴注中', '右手 IV：N/S 60 mL/hr', '尿管：1 小時 40 mL', '胎心音 140 次/分'],
+  slack: 2,
+  handoff: {
+    who: '轉出醫師',
+    open: '嚴重子癲前症，34 週，硫酸鎂在跑，那邊新生兒加護病房準備好了。',
+    qs: [
+      { id: 'mg', q: '硫酸鎂給了多少？幾點？', a: '30 分鐘前 4 g 負荷劑量推完，現在 1 g/hr 維持。', key: 1 },
+      { id: 'bp', q: '降壓藥給了什麼？目標多少？', a: 'Labetalol 20 mg IV 一次。目標 140–150 / 90–100，不要壓太低，寶寶會缺血。', key: 1 },
+      { id: 'order', q: '有預立醫囑嗎？', a: '有：收縮壓≥160 或舒張壓≥110 持續 15 分鐘，labetalol 20 mg IV；抽搐給硫酸鎂 2 g IV 慢推。Calcium gluconate 在藥盒，要用打給我。', key: 1, flag: 'standing' },
+      { id: 'sym', q: '有頭痛、視力模糊、上腹痛嗎？', a: '頭痛、看東西模糊，上腹不痛。', key: 1 },
+      { id: 'fhr', q: '胎心音、宮縮？', a: '胎心音 140，沒有規則宮縮。', key: 1 },
+      { id: 'lab', q: '血小板、肝功能？', a: '血小板 98,000，GOT 85。', key: 1 },
+      { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
+      { id: 'weight', q: '體重多少？', a: '68 公斤。' },
+      { id: 'name', q: '寶寶取名字了嗎？', a: '……先生說還在想。' },
+    ],
+    docs: ['轉診單', '病歷摘要', '產檢手冊', '抽血報告', '胎心監測紙'],
+  },
+  prep: [
+    { id: 'monitor', label: '接上心電監視器、血壓、血氧', min: 1, role: 'ess', why: '要密集量血壓、看呼吸。' },
+    { id: 'left', label: '左側躺（或墊高右臀）', min: 1, role: 'ess', why: '仰躺時子宮壓迫下腔靜脈，造成低血壓與胎兒缺氧。' },
+    { id: 'ca', label: '確認 calcium gluconate 帶在身邊', min: 1, role: 'ess', why: '硫酸鎂中毒（反射消失、呼吸變慢）的解毒劑。' },
+    { id: 'pump', label: '確認硫酸鎂幫浦電量、劑量與管路標示', min: 1, role: 'ess', why: '劑量錯誤會呼吸抑制；兩條管路要標清楚。', ref: 'L05' },
+    { id: 'base', label: '記錄膝反射、呼吸次數、尿量基準值', min: 1, role: 'good', why: '途中才比得出硫酸鎂中毒的變化。' },
+    { id: 'o2', label: '確認氧氣筒壓力、估算用量、帶備用鋼瓶', min: 1, role: 'good', why: '抽搐時要給氧。', ref: 'L05' },
+    { id: 'suction', label: '備好抽吸設備與呼吸道用物', min: 1, role: 'good', why: '抽搐時要維持呼吸道。' },
+    { id: 'quiet', label: '調暗車內燈光、降低噪音', min: 1, role: 'good', why: '強光、噪音可能誘發抽搐。' },
+    { id: 'cs', label: '先在本院剖腹產再轉', min: 15, role: 'over', why: '本院沒有新生兒加護病房；母親穩定時，在子宮內轉送對早產兒最好。' },
+    { id: 'lowbp', label: '再追加降壓藥把血壓壓到 120/80', min: 1, role: 'harm', why: '降太低會減少胎盤血流。' },
+  ],
+  pick(S) {
+    const pool = ['bpup', 'hus'];
+    pool.push(S.rng() < 0.5 ? 'seize' : 'mgtox');
+    if (S.rng() < 0.5) pool.push('labor');
+    return shuffle(S, pool);
+  },
+  setup() {},
+  events: {
+    bpup: {
+      title: '血壓又上來了',
+      text: '監視器：血壓 172/114，15 分鐘後再量還是 170/112。病人說頭更痛了。',
+      v: { sbp: 172, dbp: 114, hr: 100 },
+      acts: [
+        { id: 'labe', label: '依預立醫囑給 labetalol 20 mg IV', req: 1, order: 1, standing: 1, why: '持續 15 分鐘以上的嚴重高血壓要在 30–60 分鐘內處理，避免腦出血。' },
+        { id: 'recheck', label: '10 分鐘後重新量血壓', req: 1, why: '追蹤效果，也避免降太低。' },
+        { id: 'fhr', label: '聽胎心音', req: 1, why: '降壓後要確認寶寶狀況。' },
+        { id: 'nif', label: '給 nifedipine 舌下含', harm: 1, why: '舌下給藥降壓太快、無法控制，已不建議。' },
+        { id: 'flat', label: '讓她平躺休息', harm: 1, why: '仰躺會壓迫下腔靜脈。' },
+      ],
+      report: '途中血壓 172/114，依預立醫囑給 labetalol 20 mg',
+    },
+    seize: {
+      title: '全身抽搐',
+      text: '病人突然雙眼上吊、全身抽搐，口吐白沫。',
+      v: { hr: 128, sp: 88, sbp: 180, dbp: 116, rr: 8, gcs: 'E1V1M3' },
+      acts: [
+        { id: 'protect', label: '側躺、保護防跌落', req: 1, why: '先顧安全與呼吸道；側躺也避免壓迫下腔靜脈。' },
+        { id: 'o2', label: '給氧，必要時抽吸', req: 1, why: '血氧 88%。' },
+        { id: 'mg', label: '依預立醫囑給硫酸鎂 2 g IV 慢推', req: 1, order: 1, standing: 1, why: '子癲症抽搐首選硫酸鎂。' },
+        { id: 'notify', label: '通報接收醫院產科與新生兒科', req: 1, why: '子癲症發作可能需要緊急生產。' },
+        { id: 'dzp', label: '給 diazepam 止抽', harm: 1, why: '子癲症首選硫酸鎂；benzodiazepine 只在硫酸鎂無效時考慮。' },
+        { id: 'bite', label: '在嘴裡塞東西防咬舌', harm: 1, why: '會阻塞呼吸道、造成傷害。' },
+      ],
+      report: '途中子癲症抽搐，側躺給氧、依預立醫囑追加硫酸鎂 2 g 並通報',
+    },
+    mgtox: {
+      title: '呼吸變慢',
+      text: '病人很想睡，叫得醒但講話含糊，呼吸每分鐘 9 次，膝反射消失，尿袋這一小時只有 15 mL。',
+      v: { rr: 9, sp: 91, gcs: 'E3V4M6' },
+      acts: [
+        { id: 'stop', label: '立即停止硫酸鎂', req: 1, crit: 1, why: '反射消失、呼吸變慢、尿少是硫酸鎂中毒。' },
+        CALL,
+        { id: 'ca', label: '依線上醫囑給 calcium gluconate 1 g IV 慢推', req: 1, order: 1, why: '硫酸鎂中毒的解毒劑。' },
+        { id: 'o2', label: '給氧，必要時甦醒球輔助', req: 1, why: '呼吸每分鐘 9 次。' },
+        { id: 'more', label: '當成抽搐前兆，加快硫酸鎂', harm: 1, crit: 1, why: '會讓中毒更嚴重，甚至呼吸停止。' },
+      ],
+      tube: '左手 IV：硫酸鎂幫浦 已停',
+      report: '途中硫酸鎂中毒（反射消失、呼吸 9 次），已停藥並依線上醫囑給 calcium gluconate',
+    },
+    labor: {
+      title: '肚子一陣一陣痛',
+      text: '病人說肚子一陣一陣變硬、很痛，大約 5 分鐘一次。胎心音 150。',
+      v: { hr: 104 },
+      acts: [
+        { id: 'time', label: '記錄宮縮頻率與胎心音', req: 1, why: '判斷產程進展。' },
+        { id: 'notify', label: '通報接收醫院產房', req: 1, why: '讓產房與新生兒團隊準備。' },
+        { id: 'left', label: '維持左側躺', req: 1, why: '避免仰躺低血壓。' },
+        { id: 'kit', label: '準備車上的接生包', why: '萬一來不及。' },
+        { id: 'push', label: '叫她跟著宮縮用力', harm: 1, why: '還沒評估子宮頸，不可以叫她用力。' },
+      ],
+      report: '途中出現規則宮縮（5 分鐘一次），已記錄並通報產房',
+    },
+    hus: {
+      title: '先生一直拍照',
+      text: '先生一直開閃光燈拍照傳給親友，還打開車窗大聲講電話。',
+      v: {},
+      acts: [
+        { id: 'explain', label: '說明強光、噪音可能誘發抽搐，請他停止', req: 1, why: '減少刺激是子癲前症照護的一部分。' },
+        { id: 'seat', label: '請他關窗、坐好、繫安全帶', req: 1, why: '行車安全也是病人安全。', ref: 'L05' },
+        { id: 'grab', label: '直接沒收他的手機', harm: 1, why: '對立只會讓情況更糟。' },
+      ],
+      report: '先生拍照講電話，已說明並請其配合',
+    },
+  },
+  arrival: {
+    key: ['34 週、嚴重子癲前症症狀（頭痛、視力模糊）', '硫酸鎂負荷時間與維持劑量', '降壓藥種類、時間與血壓變化', '血小板 98,000、GOT 85', '胎心音與宮縮情形', '最後一組生命徵象'],
+    noise: ['寶寶名字還沒想好', '先生一路上都在拍照', '產檢都在別家診所'],
+  },
+},
+// ---------- 教案十（新設計，醫學內容待審閱） ----------
+{
+  id: 'burn', title: '火災燒傷合併吸入性傷害', tag: '呼吸道會關',
+  brief: '45 歲男性，住家火災在密閉房間被救出。臉、脖子、前胸、雙手二到三度燒傷約 30%，聲音沙啞、鼻毛燒焦、口內有煤灰。地區醫院沒有燒燙傷中心，轉醫學中心。車程約 60 分鐘，太太隨車。',
+  vitals: { hr: 118, sbp: 134, dbp: 82, rr: 24, sp: 98, gcs: 'E4V5M6', rhythm: 'Sinus tachycardia' },
+  tubes: ['雙手 18G IV：乳酸林格氏液 幫浦滴注中', '非再吸入面罩 15 L/min', '尿管：1 小時 30 mL'],
+  slack: 2,
+  handoff: {
+    who: '轉出醫師',
+    open: '火災燒傷 30%，臉跟脖子都有，燒燙傷中心收了，車程一個小時。',
+    qs: [
+      { id: 'voice', q: '聲音沙啞嗎？口鼻有沒有煤灰？', a: '有點沙啞，鼻毛燒焦，嘴巴裡有黑黑的煤灰。', key: 1 },
+      { id: 'airway', q: '呼吸道打算怎麼處理？', a: '我在猶豫要不要插，他現在還講得出話。你覺得呢？', key: 1 },
+      { id: 'time', q: '幾點受傷的？', a: '兩個小時前，在密閉房間裡被救出來。', key: 1 },
+      { id: 'tbsa', q: '燒傷面積、深度？', a: '大約 30%，臉、脖子、前胸、雙手，二到三度。', key: 1 },
+      { id: 'fluid', q: '輸液怎麼給？', a: '乳酸林格氏液 500 mL/hr，依尿量調整，目標每小時 40 mL 左右。', key: 1 },
+      { id: 'co', q: '一氧化碳濃度多少？', a: 'COHb 18%，血氧機上看起來 98%，那個不準。', key: 1 },
+      { id: 'order', q: '路上要用藥怎麼聯絡？', a: '止痛可以給 morphine 3 mg IV，其他打急診專線。', key: 1, flag: 'standing' },
+      { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
+      { id: 'tet', q: '破傷風打了嗎？', a: '打了。' },
+      { id: 'fire', q: '火災怎麼發生的？', a: '……消防局在調查。' },
+    ],
+    docs: ['轉診單', '病歷摘要', '燒傷面積圖', '抽血報告（含 COHb、ABG）', '轉院同意書'],
+  },
+  prep: [
+    { id: 'monitor', label: '接上心電監視器、血壓、血氧', min: 1, role: 'ess', why: '要持續監測；血氧機在一氧化碳中毒時會高估。' },
+    { id: 'airway', label: '請醫師出發前插管保護呼吸道', min: 12, role: 'ess', why: '聲音沙啞、口內煤灰、臉頸燒傷，車程一小時；呼吸道水腫會越來越嚴重，途中才插可能插不進。', tube: '氣管內管 8.0，23 cm', replaces: '非再吸入面罩' },
+    { id: 'o2', label: '確認 100% 氧氣、估算用量、帶備用鋼瓶', min: 1, role: 'ess', why: '一氧化碳中毒要給 100% 氧氣，一小時車程用量很大。', ref: 'L05' },
+    { id: 'warm', label: '乾淨乾燥的布覆蓋、保暖、調高車內溫度', min: 1, role: 'ess', why: '大面積燒傷很快失溫。', ref: 'L05' },
+    { id: 'pump', label: '確認輸液幫浦與輸液量夠車程', min: 1, role: 'good', why: '輸液中斷會影響復甦。' },
+    { id: 'pain', label: '依醫囑止痛', min: 1, role: 'good', why: '燒傷非常痛。' },
+    { id: 'ring', label: '拔除戒指、手錶等束縛物', min: 1, role: 'good', why: '肢體腫脹後會壓迫血流。' },
+    { id: 'cool', label: '用冷水持續沖濕紗布冷敷全身', min: 1, role: 'harm', why: '大面積冷敷會失溫；冷卻只適用受傷初期的小面積燒傷。' },
+    { id: 'cream', label: '先塗燒燙傷藥膏再走', min: 5, role: 'over', why: '接收醫院要評估傷口，藥膏會干擾，也延誤轉送。' },
+    { id: 'steroid', label: '給類固醇預防呼吸道水腫', min: 1, role: 'harm', why: '沒有效果，還會增加感染。' },
+  ],
+  pick(S) {
+    const pool = shuffle(S, ['urine', 'cold', 'limb']).slice(0, 2 + (S.rng() < 0.5 ? 1 : 0));
+    pool.splice(Math.floor(S.rng() * (pool.length + 1)), 0, S.prep.has('airway') ? 'ett' : 'stridor');
+    return pool;
+  },
+  setup() {},
+  events: {
+    stridor: {
+      title: '吸氣有喘鳴聲',
+      text: '病人聲音越來越啞，吸氣時有喘鳴聲，口水吞不下去，很躁動。',
+      v: { rr: 30, sp: 92, hr: 132 },
+      acts: [
+        { id: 'sit', label: '半坐臥、維持 100% 氧氣', req: 1, why: '減輕呼吸道水腫、維持氧合。' },
+        { id: 'notify', label: '通報轉出醫師與接收醫院，評估就近建立呼吸道', req: 1, why: '呼吸道快要關閉，車上處理能力有限。' },
+        { id: 'kit', label: '備好甦醒球、抽吸與困難呼吸道用物', req: 1, why: '隨時可能需要緊急處理。' },
+        { id: 'sed', label: '給鎮靜劑讓他放鬆', harm: 1, crit: 1, why: '鎮靜會讓快要關閉的呼吸道失守。' },
+        { id: 'opa', label: '放口咽呼吸道', harm: 1, why: '清醒病人會嘔吐，也解決不了喉頭水腫。' },
+      ],
+      report: '途中出現吸氣喘鳴（呼吸道水腫），已通報並備困難呼吸道用物',
+    },
+    ett: {
+      title: '血氧往下掉',
+      text: '血氧掉到 88%，甦醒球越來越難擠，抽出黑色的痰。氣管內管刻度看起來還在 23 cm。',
+      v: { sp: 88, hr: 130 },
+      acts: [
+        { id: 'dope', label: '依 DOPE 評估：移位、阻塞、氣胸、設備', req: 1, why: '插管病人惡化的標準評估。' },
+        { id: 'suc', label: '抽痰，清除煤灰分泌物', req: 1, why: '吸入性傷害痰多、容易阻塞。' },
+        { id: 'listen', label: '聽診雙側呼吸音、確認刻度', req: 1, why: '排除移位或單側通氣。' },
+        { id: 'pull', label: '直接拔管重插', harm: 1, crit: 1, why: '呼吸道已經水腫，拔了可能再也插不回去。' },
+        { id: 'more', label: '把氧氣流量開大就好', harm: 1, why: '沒有找出原因。' },
+      ],
+      report: '途中氣管內管痰液阻塞、血氧 88%，已依 DOPE 評估並抽痰',
+    },
+    urine: {
+      title: '尿量很少',
+      text: '尿袋這一小時只有 10 mL，顏色像濃茶。心跳 130，血壓 100/64。',
+      v: { hr: 130, sbp: 100, dbp: 64 },
+      acts: [
+        CALL,
+        { id: 'up', label: '依線上醫囑把輸液加快', req: 1, order: 1, why: '尿量不足代表復甦不足。' },
+        { id: 'record', label: '記錄尿量、輸液總量與時間', req: 1, why: '燒傷輸液依尿量逐小時調整。' },
+        { id: 'furo', label: '給 furosemide 利尿', harm: 1, why: '尿少是容積不足，利尿會讓休克更糟。' },
+        { id: 'flood', label: '一次灌 2000 mL', harm: 1, why: '過度輸液會造成肺水腫與腔室症候群。' },
+      ],
+      report: '途中尿量每小時 10 mL，依線上醫囑調升輸液',
+    },
+    cold: {
+      title: '全身發抖',
+      text: '病人全身發抖，耳溫 35.1 度，蓋在身上的紗布濕濕的。',
+      v: { hr: 124 },
+      acts: [
+        { id: 'warm', label: '蓋保暖毯、調高車內溫度', req: 1, why: '大面積燒傷失去皮膚屏障，很快失溫。' },
+        { id: 'dry', label: '移除濕紗布，改用乾淨乾燥的布', req: 1, why: '濕敷料會帶走大量熱量。' },
+        { id: 'wet', label: '再用冷水沖濕紗布止痛', harm: 1, why: '會讓失溫更嚴重。' },
+      ],
+      report: '途中失溫（35.1 度），已移除濕敷料並保暖',
+    },
+    limb: {
+      title: '手指發紫',
+      text: '雙手腫得很厲害，手指冰冷發紫，橈動脈摸不太到。',
+      v: {},
+      acts: [
+        { id: 'free', label: '確認戒指已拔除、鬆開包紮', req: 1, why: '腫脹時任何束縛都會壓迫血流。' },
+        { id: 'up', label: '抬高雙手', req: 1, why: '減輕水腫。' },
+        { id: 'notify', label: '通報接收醫院：可能需要焦痂切開', req: 1, why: '環狀焦痂會造成肢體缺血。' },
+        { id: 'tight', label: '包紮綁緊一點止腫', harm: 1, why: '會讓缺血更嚴重。' },
+      ],
+      report: '途中雙手腫脹、末梢循環差，已鬆開束縛、抬高並通報',
+    },
+  },
+  arrival: {
+    key: ['受傷時間、密閉空間、燒傷 30% 部位與深度', '吸入性傷害徵象與呼吸道處置', 'COHb 18%（血氧機不準）', '輸液種類、速率與尿量', '最後一組生命徵象'],
+    noise: ['消防局還在調查起火原因', '太太說家裡的貓不見了', '路上下雨'],
+  },
+},
 ];
 
 // 通用事件：隨機疊加在任何教案上
@@ -1370,8 +2065,8 @@ function quote(text) {
   const m = text.match(/^(.*?)「([^」]+)」/);
   if (!m) return;
   const pre = m[1];
-  const pos = /太太|母親|媽媽|家屬|哥哥/.test(pre) ? 'fam' : /司機|醫院|電話|醫師/.test(pre) ? 'other' : 'pt';
-  const who = pos === 'fam' ? (pre.match(/太太|母親|媽媽|哥哥|家屬/) || ['家屬'])[0] : pos === 'pt' ? '病人' : (pre.match(/司機|接收醫院|醫師/) || [''])[0];
+  const pos = /太太|母親|媽媽|家屬|哥哥|先生|女兒/.test(pre) ? 'fam' : /司機|醫院|電話|醫師/.test(pre) ? 'other' : 'pt';
+  const who = pos === 'fam' ? (pre.match(/太太|母親|媽媽|哥哥|先生|女兒|家屬/) || ['家屬'])[0] : pos === 'pt' ? '病人' : (pre.match(/司機|接收醫院|醫師/) || [''])[0];
   say(who, m[2], pos);
 }
 function tray(items) {
@@ -1539,6 +2234,8 @@ function depart() {
     if (p.role === 'ess' && !on) { S.miss.push({ phase: '準備', t: `沒做：${p.label}`, why: p.why, ref: p.ref }); S.traps.push('p:' + p.id); }
     if ((p.role === 'harm' || p.role === 'over') && on) { S.miss.push({ phase: '準備', t: `不必要：${p.label}`, why: p.why, ref: p.ref, kind: 'w' }); S.traps.push('p:' + p.id); }
   }
+  // 出發前的處置會改變身上的管路（例如插管後面罩換成氣管內管）
+  for (const p of c.prep) if (p.tube && S.prep.has(p.id)) { const i = p.replaces ? S.tubes.findIndex((t) => t.startsWith(p.replaces)) : -1; i >= 0 ? S.tubes[i] = p.tube : S.tubes.push(p.tube); }
   if (S.prep.has('ask')) S.log.push({ who: '醫師', t: '目前 BiPAP 下 SpO₂ 96%、意識清楚，先不插，路上有狀況打給我。' });
   S.timeline.push({ m: S.min, t: '出發' });
   // 事件順序在出發時決定（有些事件看出發前準備）
@@ -1572,7 +2269,8 @@ function renderEvent(q, e) {
   S.min += 4 + Math.floor(S.rng() * 5);
   const v = val(e.v, S) || {};
   S.v = { ...S.v, _flat: 0, ...v };
-  if (e.tube) { const k = e.tube.split('：')[0]; const i = S.tubes.findIndex((t) => t.startsWith(k.slice(0, 2))); i >= 0 ? S.tubes[i] = e.tube : S.tubes.push(e.tube); }
+  if (e.tube && e.replaces) { const i = S.tubes.findIndex((t) => t.startsWith(e.replaces)); i >= 0 ? S.tubes[i] = e.tube : S.tubes.push(e.tube); }
+  else if (e.tube) { const k = e.tube.split('：')[0]; const i = S.tubes.findIndex((t) => t.startsWith(k.slice(0, 2))); i >= 0 ? S.tubes[i] = e.tube : S.tubes.push(e.tube); }
   let acts = val(e.acts, S).map((a) => ({ ...a, req: val(a.req, S) }));
   // 選項精簡：必做全留，陷阱最多 2 個（致命的優先），其餘可做可不做的最多 1 個
   if (!e.single) {
@@ -2130,133 +2828,150 @@ function make3D(T, MD, SU) {
 
   // ================= 病人：半坐臥在擔架上，蓋被、繫肩帶 =================
   const PSKIN = { normal: '#f1c7a5', pale: '#ece6df', cyan: '#bfcde2', flush: '#f2a08f', arrest: '#cfcfcf' };
-  const ptStyles = { cva: { hair: '#9b958f' }, stab: { hair: '#1c1714' }, psy: { hair: '#231d19' }, flu: { hair: '#3b2c22' } };
-  const pt = new T.Group(); top.add(pt);
-  const PM = prep(MD.patient.scene, 1.7); pt.add(PM);
-  // 模型原本臉朝 +Z、頭朝 +Y：轉成背靠背板、臉朝上；病人右手在鏡頭這側（+z）
-  PM.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(V(0, 0, 0).crossVectors(dBack, nBack), dBack, nBack));
-  const hipB = bone(PM, 'Hips');
-  { PM.updateMatrixWorld(true); const h = wpos(hipB); PM.position.add(V(HX + 0.05, MT + 0.11, 0).sub(h)); PM.updateMatrixWorld(true); }
-  for (const [s, zs] of [['L', -1], ['R', 1]]) {
-    legPose(PM, s, V(1, -0.09, zs * 0.03), V(1, -0.01, zs * 0.01));
-    turn(bone(PM, 'Foot.' + s), V(0, 0, 1), -0.75);   // 平躺時腳掌放鬆、腳尖微微前傾，不直立
-    aim(bone(PM, 'UpperArm.' + s), bone(PM, 'LowerArm.' + s), dBack.clone().negate().add(V(0, 0, zs * 0.3)).add(nBack.clone().multiplyScalar(0.25)));
-  }
-  const hipP = wpos(hipB);
-  // 臉部配件（面罩、鼻導管、氣管內管…）掛在頭骨上，跟著頭動
-  const headB = bone(PM, 'Head'), chestB = bone(PM, 'Chest');
-  const faceG = new T.Group(); faceG.position.copy(wpos(headB)).addScaledVector(dBack, 0.1); faceG.quaternion.copy(PM.quaternion); pt.add(faceG); headB.attach(faceG);
-  const fc = new T.Group(); fc.position.set(0, 0.055, 0.025); fc.scale.setScalar(1.15); faceG.add(fc);   // 模型頭比較大：配件放大、往上移到口鼻
-  turn(headB, dBack, -0.42);                   // 頭稍微轉向鏡頭
-  turn(bone(PM, 'Neck'), V(0, 0, 1), -0.2); turn(headB, V(0, 0, 1), -0.25);
-  const headQ0 = headB.quaternion.clone(), chestQ0 = chestB.quaternion.clone();
-  let vtx = skinVerts(PM, ARM);
-  // 被子：身體頂點投影成高度圖，再用錐形擴張做出蓋住雙腿、垂到床緣的形狀
-  const BX0 = hipP.x - 0.02, BX1 = 1.0, BZ = 0.36, NX = 72, NZ = 30;
-  const hm = new Float32Array((NX + 1) * (NZ + 1)).fill(0);
-  for (const [x, y, z, arm] of vtx) {
-    if (arm || x < BX0 || x > BX1 || Math.abs(z) > BZ) continue;
-    const i = Math.round((x - BX0) / (BX1 - BX0) * NX), j = Math.round((z + BZ) / (2 * BZ) * NZ), k = j * (NX + 1) + i;
-    hm[k] = Math.max(hm[k], Math.min(y - MT, 0.3));
-  }
-  const hb = new Float32Array(hm.length), dx = (BX1 - BX0) / NX, dz = 2 * BZ / NZ;
-  for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) {
-    let h = 0;
-    for (let jj = Math.max(0, j - 9); jj <= Math.min(NZ, j + 9); jj++) for (let ii = Math.max(0, i - 4); ii <= Math.min(NX, i + 4); ii++) {
-      const v = hm[jj * (NX + 1) + ii]; if (!v) continue;
-      h = Math.max(h, v - 0.55 * Math.abs(jj - j) * dz - 0.5 * Math.abs(ii - i) * dx);
+  const ptStyles = { cva: { hair: '#9b958f' }, stab: { hair: '#1c1714' }, psy: { hair: '#231d19' }, flu: { hair: '#3b2c22' },
+    stemi: { hair: '#5a544e' }, aod: { hair: '#2a2420' }, pelvis: { hair: '#1c1714' }, sepsis: { hair: '#b0aaa4', f: 1 }, pree: { hair: '#1f1a17', f: 1, preg: 1 }, burn: { hair: '#231d19', skin: '#eba58f', burn: 1 } };
+  // 病人建模：同一套流程可以做男性或女性病人（依教案切換）
+  function buildPatient(gl, o) {
+    const pt = new T.Group(); top.add(pt);
+    const PM = prep(gl.scene, o.h); pt.add(PM);
+    // 模型原本臉朝 +Z、頭朝 +Y：轉成背靠背板、臉朝上；病人右手在鏡頭這側（+z）
+    PM.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(V(0, 0, 0).crossVectors(dBack, nBack), dBack, nBack));
+    const hipB = bone(PM, 'Hips');
+    { PM.updateMatrixWorld(true); const h = wpos(hipB); PM.position.add(V(HX + 0.05, MT + 0.11, 0).sub(h)); PM.updateMatrixWorld(true); }
+    for (const [s, zs] of [['L', -1], ['R', 1]]) {
+      legPose(PM, s, V(1, -0.09, zs * 0.03), V(1, -0.01, zs * 0.01));
+      turn(bone(PM, 'Foot.' + s), V(0, 0, 1), -0.75);   // 平躺時腳掌放鬆、腳尖微微前傾，不直立
+      aim(bone(PM, 'UpperArm.' + s), bone(PM, 'LowerArm.' + s), dBack.clone().negate().add(V(0, 0, zs * 0.3)).add(nBack.clone().multiplyScalar(0.25)));
     }
-    hb[j * (NX + 1) + i] = h;
+    const hipP = wpos(hipB);
+    // 懷孕：腹部隆起（病人服顏色），被子只蓋到下腹
+    const belly = add(Sp(0.15, 24, 16), mat('#a7c7dd', { roughness: 0.8 }), 0, 0, 0, pt);
+    belly.position.copy(hipP).addScaledVector(dBack, 0.17).addScaledVector(nBack, 0.1); belly.quaternion.copy(PM.quaternion); belly.scale.set(0.95, 1.1, 0.85); belly.visible = false;
+    // 臉部配件（面罩、鼻導管、氣管內管…）掛在頭骨上，跟著頭動
+    const headB = bone(PM, 'Head'), chestB = bone(PM, 'Chest');
+    const faceG = new T.Group(); faceG.position.copy(wpos(headB)).addScaledVector(dBack, 0.1); faceG.quaternion.copy(PM.quaternion); pt.add(faceG); headB.attach(faceG);
+    const fc = new T.Group(); fc.position.set(0, 0.055, 0.025); fc.scale.setScalar(1.15); faceG.add(fc);   // 模型頭比較大：配件放大、往上移到口鼻
+    turn(headB, dBack, -0.42);                   // 頭稍微轉向鏡頭
+    turn(bone(PM, 'Neck'), V(0, 0, 1), -0.2); turn(headB, V(0, 0, 1), -0.25);
+    const headQ0 = headB.quaternion.clone(), chestQ0 = chestB.quaternion.clone();
+    let vtx = skinVerts(PM, ARM);
+    // 被子：身體頂點投影成高度圖，再用錐形擴張做出蓋住雙腿、垂到床緣的形狀
+    const BX0 = hipP.x - 0.02, BX1 = 1.0, BZ = 0.36, NX = 72, NZ = 30;
+    const hm = new Float32Array((NX + 1) * (NZ + 1)).fill(0);
+    for (const [x, y, z, arm] of vtx) {
+      if (arm || x < BX0 || x > BX1 || Math.abs(z) > BZ) continue;
+      const i = Math.round((x - BX0) / (BX1 - BX0) * NX), j = Math.round((z + BZ) / (2 * BZ) * NZ), k = j * (NX + 1) + i;
+      hm[k] = Math.max(hm[k], Math.min(y - MT, 0.3));
+    }
+    const hb = new Float32Array(hm.length), dx = (BX1 - BX0) / NX, dz = 2 * BZ / NZ;
+    for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) {
+      let h = 0;
+      for (let jj = Math.max(0, j - 9); jj <= Math.min(NZ, j + 9); jj++) for (let ii = Math.max(0, i - 4); ii <= Math.min(NX, i + 4); ii++) {
+        const v = hm[jj * (NX + 1) + ii]; if (!v) continue;
+        h = Math.max(h, v - 0.55 * Math.abs(jj - j) * dz - 0.5 * Math.abs(ii - i) * dx);
+      }
+      hb[j * (NX + 1) + i] = h;
+    }
+    for (let pass = 0; pass < 3; pass++) for (let j = 1; j < NZ; j++) for (let i = 1; i < NX; i++) { const k = j * (NX + 1) + i; hb[k] = (hb[k] * 2 + hb[k - 1] + hb[k + 1] + hb[k - NX - 1] + hb[k + NX + 1]) / 6; }
+    for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) {
+      let m = 0; for (let jj = Math.max(0, j - 1); jj <= Math.min(NZ, j + 1); jj++) for (let ii = Math.max(0, i - 1); ii <= Math.min(NX, i + 1); ii++) m = Math.max(m, hm[jj * (NX + 1) + ii]);
+      const k = j * (NX + 1) + i; if (m) hb[k] = Math.max(hb[k], m + 0.025);
+    }
+    const bY = (x, z) => {
+      const fi = Math.min(NX, Math.max(0, (x - BX0) / dx)), fj = Math.min(NZ, Math.max(0, (z + BZ) / dz)), i = Math.min(NX - 1, Math.floor(fi)), j = Math.min(NZ - 1, Math.floor(fj)), u = fi - i, w = fj - j;
+      const g = (a, b) => hb[b * (NX + 1) + a];
+      let y = MT + 0.014 + (g(i, j) * (1 - u) + g(i + 1, j) * u) * (1 - w) + (g(i, j + 1) * (1 - u) + g(i + 1, j + 1) * u) * w + 0.02;
+      if (Math.abs(z) > 0.28) y -= (Math.abs(z) - 0.28) * 2.6;
+      return y;
+    };
+    {
+      const geo = new T.PlaneGeometry(1, 1, NX, NZ), pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) { const x = BX0 + (pos.getX(i) + 0.5) * (BX1 - BX0), z = -BZ + (pos.getY(i) + 0.5) * 2 * BZ; pos.setXYZ(i, x, bY(x, z), z); }
+      geo.computeVertexNormals();
+      add(geo, mat('#ffffff', { map: blanketTex.t, side: T.DoubleSide, roughness: 0.9 }), 0, 0, 0, pt);
+    }
+    // 腿和鞋子整個在被子底下：隱藏，免得穿出被子
+    PM.traverse((m) => { if (m.isMesh && (o.hide.test(m.material.name) || (o.hideMesh && o.hideMesh.test(m.name)))) m.visible = false; });
+    // 雙手放在被子上（右手前臂有點滴）
+    for (const [s, zs, fx] of [['L', -1, 0.3], ['R', 1, 0.36]]) {
+      const x = hipP.x + fx, z = zs * 0.13;
+      aimAt(bone(PM, 'LowerArm.' + s), bone(PM, 'Wrist.' + s), V(x, bY(x, z) + 0.035, z));
+      aim(bone(PM, 'Wrist.' + s), bone(PM, 'Middle1.' + s), V(1, -0.25, -zs * 0.25));
+    }
+    vtx = skinVerts(PM, ARM);
+    // 固定帶：黑色織帶、金屬扣、紅色釋放鈕
+    const strapM = mat('#1f2226', { roughness: 0.7, side: T.DoubleSide }), buckM = shiny('#c9cfd6'), redM = mat('#d8232a');
+    function ribbon(pts, w, nrm) {
+      const pos = [], idx = [];
+      for (let i = 0; i < pts.length; i++) {
+        const tg = pts[Math.min(i + 1, pts.length - 1)].clone().sub(pts[Math.max(i - 1, 0)]).normalize();
+        const sd = V(0, 0, 0).crossVectors(tg, nrm(pts[i])).normalize().multiplyScalar(w / 2), p = pts[i];
+        pos.push(p.x + sd.x, p.y + sd.y, p.z + sd.z, p.x - sd.x, p.y - sd.y, p.z - sd.z);
+        if (i) { const a = (i - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+      }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+      return add(g, strapM, 0, 0, 0, pt);
+    }
+    function buckle(p, n) { const b = new T.Group(); b.position.copy(p); b.quaternion.setFromUnitVectors(V(0, 1, 0), n); pt.add(b); add(rbox(0.075, 0.018, 0.055, 0.008), buckM, 0, 0, 0, b); add(Cy(0.012, 0.012, 0.01, 12), redM, 0, 0.012, 0, b); }
+    const waistX = hipP.x + 0.04, kneeX = wpos(bone(PM, 'LowerLeg.R')).x - 0.1;
+    for (const x of [waistX, kneeX]) {   // 腰帶扣在骨盆、腿帶在膝蓋上方
+      const pts = []; for (let z = -0.34; z <= 0.341; z += 0.02) pts.push(V(x, bY(x, z) + 0.006, z));
+      ribbon(pts, 0.05, () => V(0, 1, 0)); buckle(V(x, bY(x, 0) + 0.014, 0), V(0, 1, 0));
+    }
+    // 身體表面：沿背板法線找最外側的頂點，讓肩帶貼著胸口
+    const surf = (p, r, arms) => { let m = -9; const d0 = p.dot(nBack); for (const [x, y, z, arm] of vtx) { if (arm && !arms) continue; const q = V(x, y, z); const off = q.clone().sub(p); off.addScaledVector(nBack, -off.dot(nBack)); if (off.length() < r) m = Math.max(m, q.dot(nBack)); } return m < -8 ? p : p.clone().addScaledVector(nBack, m - d0 + 0.012); };
+    {
+      const sh = { L: wpos(bone(PM, 'UpperArm.L')), R: wpos(bone(PM, 'UpperArm.R')) };
+      // 肩帶：從背板後方越過雙肩，沿胸前往下接到腰帶兩側
+      for (const s of ['L', 'R']) {
+        const S = sh[s], zs = s === 'L' ? -1 : 1, pts = [], end = V(waistX, bY(waistX, zs * 0.12) + 0.008, zs * 0.12);
+        pts.push(bkP(BK - 0.04, TH + 0.01, zs * 0.1));
+        const top0 = S.clone().addScaledVector(dBack, 0.06); top0.z = zs * 0.1;
+        for (let k = 0; k <= 8; k++) { const t = k / 8; const base = top0.clone().lerp(end, t * 0.85); base.z = zs * 0.1; pts.push(surf(base, 0.035)); }
+        pts.push(end);
+        ribbon(pts, 0.045, () => nBack);
+      }
+      // 胸前橫帶（壓過雙手）
+      const cy = wpos(chestB).addScaledVector(dBack, -0.06), pts = [];
+      for (let z = -0.3; z <= 0.301; z += 0.02) pts.push(surf(V(cy.x, cy.y, z), 0.03, true));
+      ribbon(pts, 0.05, () => nBack); buckle(surf(V(cy.x, cy.y, 0), 0.03, true).addScaledVector(nBack, 0.008), nBack);
+    }
+    // 臉部狀態：流汗、嘔吐物、嘴唇腫
+    const sweat = new T.Group(); fc.add(sweat);
+    for (const [x, y] of [[-0.05, 0.07], [0.02, 0.085], [0.06, 0.05], [-0.07, 0.02]]) add(Sp(0.008, 8, 6), glass('#dff3ff', 0.85), x, y, 0.1, sweat, false);
+    const vomit = new T.Group(); fc.add(vomit);
+    for (const [x, y, z, r] of [[0.04, -0.08, 0.09, 0.022], [0.07, -0.11, 0.06, 0.026], [0.03, -0.13, 0.09, 0.02]]) add(Sp(r, 10, 8), mat('#c9b25a', { roughness: 0.3 }), x, y, z, vomit);
+    const soot = new T.Group(); fc.add(soot); soot.visible = false;
+    for (const [x, y, r] of [[-0.015, -0.045, 0.008], [0.015, -0.047, 0.008], [0, -0.085, 0.011], [-0.05, -0.02, 0.012], [0.05, -0.06, 0.01]]) { const d = add(Sp(r, 10, 8), mat('#3a3330', { roughness: 0.9, transparent: true, opacity: 0.75 }), x, y, 0.112, soot, false); d.scale.set(1.4, 1, 0.2); }
+    const lips = add(Sp(0.03, 14, 10), mat('#e2867a', { roughness: 0.4 }), 0, -0.085, 0.095, fc); lips.scale.set(1.5, 0.7, 0.8);
+    // 手臂上的點滴留置針與膠帶（右前臂）
+    const lowR = bone(PM, 'LowerArm.R'), wrR = bone(PM, 'Wrist.R');
+    const ivSite = wpos(lowR).lerp(wpos(wrR), 0.6).addScaledVector(V(0, 1, 0), 0.035);
+    { const tp = add(Bx(0.06, 0.008, 0.045), mat('#f6f6f6'), ivSite.x, ivSite.y, ivSite.z, pt); lowR.attach(tp); }
+    // 胸管與引流瓶（瓶子掛在擔架側邊）
+    const chest = new T.Group(); top.add(chest);
+    { const cp = wpos(chestB).add(V(0.02, -0.02, 0.17)); tube([cp.toArray(), [cp.x + 0.08, MT - 0.02, 0.36], [0.05, -0.08, 0.37], [0.1, -0.16, 0.36]], 0.011, mat('#b3172a'), chest); }
+    add(rbox(0.16, 0.2, 0.08, 0.02), glass('#f0f6fa', 0.8), 0.1, -0.26, 0.36, chest);
+    add(Bx(0.14, 0.06, 0.07), mat('#c0182a', { transparent: true, opacity: 0.8 }), 0.1, -0.33, 0.36, chest, false);
+    // 氧氣面罩、鼻導管、氣管內管（臉部座標：臉朝 +z、頭頂 +y）
+    const mask = add(new T.SphereGeometry(0.065, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), glass('#e6f6ff', 0.55), 0, -0.045, 0.1, fc, false); mask.rotation.x = Math.PI / 2; mask.scale.set(1, 0.85, 1.1);
+    // 面罩鬆緊帶：從面罩兩側繞到耳後
+    const maskStrap = new T.Group(); fc.add(maskStrap);
+    for (const sd of [-1, 1]) tube([[sd * 0.055, -0.04, 0.1], [sd * 0.1, -0.02, 0.05], [sd * 0.115, -0.03, -0.01]], 0.003, mat('#d8e2ea'), maskStrap);
+    const cannula = new T.Group(); fc.add(cannula);
+    for (const s of [-1, 1]) tube([[0, -0.035, 0.125], [s * 0.06, -0.045, 0.1], [s * 0.115, -0.01, 0.02], [s * 0.1, -0.1, -0.02]], 0.004, mat('#9cd0ea'), cannula);
+    const ett = new T.Group(); fc.add(ett);
+    tube([[0, -0.065, 0.11], [0, -0.07, 0.2], [0.03, -0.05, 0.28]], 0.012, mat('#f2f2f2'), ett);
+    add(Bx(0.09, 0.012, 0.02), mat('#ffffff'), 0, -0.06, 0.12, ett);
+    PM.userData.opt = o;
+    return { pt, PM, headB, chestB, headQ0, chestQ0, sweat, vomit, lips, soot, mask, maskStrap, cannula, ett, chest, ivSite, belly, o };
   }
-  for (let pass = 0; pass < 3; pass++) for (let j = 1; j < NZ; j++) for (let i = 1; i < NX; i++) { const k = j * (NX + 1) + i; hb[k] = (hb[k] * 2 + hb[k - 1] + hb[k + 1] + hb[k - NX - 1] + hb[k + NX + 1]) / 6; }
-  for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) {
-    let m = 0; for (let jj = Math.max(0, j - 1); jj <= Math.min(NZ, j + 1); jj++) for (let ii = Math.max(0, i - 1); ii <= Math.min(NX, i + 1); ii++) m = Math.max(m, hm[jj * (NX + 1) + ii]);
-    const k = j * (NX + 1) + i; if (m) hb[k] = Math.max(hb[k], m + 0.025);
-  }
-  const bY = (x, z) => {
-    const fi = Math.min(NX, Math.max(0, (x - BX0) / dx)), fj = Math.min(NZ, Math.max(0, (z + BZ) / dz)), i = Math.min(NX - 1, Math.floor(fi)), j = Math.min(NZ - 1, Math.floor(fj)), u = fi - i, w = fj - j;
-    const g = (a, b) => hb[b * (NX + 1) + a];
-    let y = MT + 0.014 + (g(i, j) * (1 - u) + g(i + 1, j) * u) * (1 - w) + (g(i, j + 1) * (1 - u) + g(i + 1, j + 1) * u) * w + 0.02;
-    if (Math.abs(z) > 0.28) y -= (Math.abs(z) - 0.28) * 2.6;
-    return y;
+  const PTS = {
+    m: buildPatient(MD.patient, { h: 1.7, hide: /LightBlue|Red_Dark|^White$/, gown: 'LightBrown', hair: 'Hair', eye: 'Eye' }),
+    f: buildPatient({ scene: SU.clone(MD.wc.scene) }, { h: 1.6, hide: /Orange|Grey/, hideMesh: /Cube070/, gown: 'White', hair: 'Hair_Blond', eye: 'Brown' }),
   };
-  {
-    const geo = new T.PlaneGeometry(1, 1, NX, NZ), pos = geo.attributes.position;
-    for (let i = 0; i < pos.count; i++) { const x = BX0 + (pos.getX(i) + 0.5) * (BX1 - BX0), z = -BZ + (pos.getY(i) + 0.5) * 2 * BZ; pos.setXYZ(i, x, bY(x, z), z); }
-    geo.computeVertexNormals();
-    add(geo, mat('#ffffff', { map: blanketTex.t, side: T.DoubleSide, roughness: 0.9 }), 0, 0, 0, pt);
-  }
-  // 腿和鞋子整個在被子底下：隱藏，免得穿出被子
-  PM.traverse((m) => { if (m.isMesh && /LightBlue|Red_Dark|^White$/.test(m.material.name)) m.visible = false; });
-  // 雙手放在被子上（右手前臂有點滴）
-  for (const [s, zs, fx] of [['L', -1, 0.3], ['R', 1, 0.36]]) {
-    const x = hipP.x + fx, z = zs * 0.13;
-    aimAt(bone(PM, 'LowerArm.' + s), bone(PM, 'Wrist.' + s), V(x, bY(x, z) + 0.035, z));
-    aim(bone(PM, 'Wrist.' + s), bone(PM, 'Middle1.' + s), V(1, -0.25, -zs * 0.25));
-  }
-  vtx = skinVerts(PM, ARM);
-  // 固定帶：黑色織帶、金屬扣、紅色釋放鈕
-  const strapM = mat('#1f2226', { roughness: 0.7, side: T.DoubleSide }), buckM = shiny('#c9cfd6'), redM = mat('#d8232a');
-  function ribbon(pts, w, nrm) {
-    const pos = [], idx = [];
-    for (let i = 0; i < pts.length; i++) {
-      const tg = pts[Math.min(i + 1, pts.length - 1)].clone().sub(pts[Math.max(i - 1, 0)]).normalize();
-      const sd = V(0, 0, 0).crossVectors(tg, nrm(pts[i])).normalize().multiplyScalar(w / 2), p = pts[i];
-      pos.push(p.x + sd.x, p.y + sd.y, p.z + sd.z, p.x - sd.x, p.y - sd.y, p.z - sd.z);
-      if (i) { const a = (i - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-    }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-    return add(g, strapM, 0, 0, 0, pt);
-  }
-  function buckle(p, n) { const b = new T.Group(); b.position.copy(p); b.quaternion.setFromUnitVectors(V(0, 1, 0), n); pt.add(b); add(rbox(0.075, 0.018, 0.055, 0.008), buckM, 0, 0, 0, b); add(Cy(0.012, 0.012, 0.01, 12), redM, 0, 0.012, 0, b); }
-  const waistX = hipP.x + 0.04, kneeX = wpos(bone(PM, 'LowerLeg.R')).x - 0.1;
-  for (const x of [waistX, kneeX]) {   // 腰帶扣在骨盆、腿帶在膝蓋上方
-    const pts = []; for (let z = -0.34; z <= 0.341; z += 0.02) pts.push(V(x, bY(x, z) + 0.006, z));
-    ribbon(pts, 0.05, () => V(0, 1, 0)); buckle(V(x, bY(x, 0) + 0.014, 0), V(0, 1, 0));
-  }
-  // 身體表面：沿背板法線找最外側的頂點，讓肩帶貼著胸口
-  const surf = (p, r, arms) => { let m = -9; const d0 = p.dot(nBack); for (const [x, y, z, arm] of vtx) { if (arm && !arms) continue; const q = V(x, y, z); const off = q.clone().sub(p); off.addScaledVector(nBack, -off.dot(nBack)); if (off.length() < r) m = Math.max(m, q.dot(nBack)); } return m < -8 ? p : p.clone().addScaledVector(nBack, m - d0 + 0.012); };
-  {
-    const sh = { L: wpos(bone(PM, 'UpperArm.L')), R: wpos(bone(PM, 'UpperArm.R')) };
-    // 肩帶：從背板後方越過雙肩，沿胸前往下接到腰帶兩側
-    for (const s of ['L', 'R']) {
-      const S = sh[s], zs = s === 'L' ? -1 : 1, pts = [], end = V(waistX, bY(waistX, zs * 0.12) + 0.008, zs * 0.12);
-      pts.push(bkP(BK - 0.04, TH + 0.01, zs * 0.1));
-      const top0 = S.clone().addScaledVector(dBack, 0.06); top0.z = zs * 0.1;
-      for (let k = 0; k <= 8; k++) { const t = k / 8; const base = top0.clone().lerp(end, t * 0.85); base.z = zs * 0.1; pts.push(surf(base, 0.035)); }
-      pts.push(end);
-      ribbon(pts, 0.045, () => nBack);
-    }
-    // 胸前橫帶（壓過雙手）
-    const cy = wpos(chestB).addScaledVector(dBack, -0.06), pts = [];
-    for (let z = -0.3; z <= 0.301; z += 0.02) pts.push(surf(V(cy.x, cy.y, z), 0.03, true));
-    ribbon(pts, 0.05, () => nBack); buckle(surf(V(cy.x, cy.y, 0), 0.03, true).addScaledVector(nBack, 0.008), nBack);
-  }
-  // 臉部狀態：流汗、嘔吐物、嘴唇腫
-  const sweat = new T.Group(); fc.add(sweat);
-  for (const [x, y] of [[-0.05, 0.07], [0.02, 0.085], [0.06, 0.05], [-0.07, 0.02]]) add(Sp(0.008, 8, 6), glass('#dff3ff', 0.85), x, y, 0.1, sweat, false);
-  const vomit = new T.Group(); fc.add(vomit);
-  for (const [x, y, z, r] of [[0.04, -0.08, 0.09, 0.022], [0.07, -0.11, 0.06, 0.026], [0.03, -0.13, 0.09, 0.02]]) add(Sp(r, 10, 8), mat('#c9b25a', { roughness: 0.3 }), x, y, z, vomit);
-  const lips = add(Sp(0.03, 14, 10), mat('#e2867a', { roughness: 0.4 }), 0, -0.085, 0.095, fc); lips.scale.set(1.5, 0.7, 0.8);
-  // 手臂上的點滴留置針與膠帶（右前臂）
-  const lowR = bone(PM, 'LowerArm.R'), wrR = bone(PM, 'Wrist.R');
-  const ivSite = wpos(lowR).lerp(wpos(wrR), 0.6).addScaledVector(V(0, 1, 0), 0.035);
-  { const tp = add(Bx(0.06, 0.008, 0.045), mat('#f6f6f6'), ivSite.x, ivSite.y, ivSite.z, pt); lowR.attach(tp); }
-  // 胸管與引流瓶（瓶子掛在擔架側邊）
-  const chest = new T.Group(); top.add(chest);
-  { const cp = wpos(chestB).add(V(0.02, -0.02, 0.17)); tube([cp.toArray(), [cp.x + 0.08, MT - 0.02, 0.36], [0.05, -0.08, 0.37], [0.1, -0.16, 0.36]], 0.011, mat('#b3172a'), chest); }
-  add(rbox(0.16, 0.2, 0.08, 0.02), glass('#f0f6fa', 0.8), 0.1, -0.26, 0.36, chest);
-  add(Bx(0.14, 0.06, 0.07), mat('#c0182a', { transparent: true, opacity: 0.8 }), 0.1, -0.33, 0.36, chest, false);
-  // 氧氣面罩、鼻導管、氣管內管（臉部座標：臉朝 +z、頭頂 +y）
-  const mask = add(new T.SphereGeometry(0.065, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), glass('#e6f6ff', 0.55), 0, -0.045, 0.1, fc, false); mask.rotation.x = Math.PI / 2; mask.scale.set(1, 0.85, 1.1);
-  // 面罩鬆緊帶：從面罩兩側繞到耳後
-  const maskStrap = new T.Group(); fc.add(maskStrap);
-  for (const sd of [-1, 1]) tube([[sd * 0.055, -0.04, 0.1], [sd * 0.1, -0.02, 0.05], [sd * 0.115, -0.03, -0.01]], 0.003, mat('#d8e2ea'), maskStrap);
-  const cannula = new T.Group(); fc.add(cannula);
-  for (const s of [-1, 1]) tube([[0, -0.035, 0.125], [s * 0.06, -0.045, 0.1], [s * 0.115, -0.01, 0.02], [s * 0.1, -0.1, -0.02]], 0.004, mat('#9cd0ea'), cannula);
-  const ett = new T.Group(); fc.add(ett);
-  tube([[0, -0.065, 0.11], [0, -0.07, 0.2], [0.03, -0.05, 0.28]], 0.012, mat('#f2f2f2'), ett);
-  add(Bx(0.09, 0.012, 0.02), mat('#ffffff'), 0, -0.06, 0.12, ett);
+  let P = PTS.m;
+  PTS.f.pt.visible = false; PTS.f.chest.visible = false;
 
   // ================= 家屬與工作人員 =================
   function seat(o, x, z, ry, y) {
@@ -2284,6 +2999,7 @@ function make3D(T, MD, SU) {
   fams.stab.userData.col('Purple', '#4d5b73');
   fams.flu.userData.col('White', '#c98d6f'); fams.flu.userData.col('Orange', '#3b4a63'); fams.flu.userData.col('Hair_Blond', '#3b2a20');
   let fam = fams.cva;
+  const FAMOF = { stemi: 'cva', aod: 'flu', pelvis: 'stab', sepsis: 'flu', pree: 'stab', burn: 'cva' };
   // 工作人員：刷手服，站在擔架另一側，播放待機呼吸動作
   const staff = prep(MD.wc.scene, 1.62); scene.add(staff);
   staff.position.set(0.3, 0, -0.66); staff.rotation.y = -0.15;
@@ -2311,7 +3027,7 @@ function make3D(T, MD, SU) {
   let ivTube = null;
   function ivLine() {
     if (ivTube) { iv.remove(ivTube); ivTube.geometry.dispose(); }
-    const e = ivSite;
+    const e = P.ivSite;
     ivTube = tube([[ivX + 0.07, bagY - 0.2, ivZ], [ivX + 0.02, 0.95, ivZ + 0.06], [ivX, 0.8, ivZ + 0.1], [ivX + 0.05, 0.4, 0.3], [e.x - 0.35, e.y - 0.05, e.z + 0.13], [e.x - 0.12, e.y, e.z + 0.05], [e.x, e.y + 0.01, e.z]], 0.005, glass('#d7e8f5', 0.85), iv);
   }
 
@@ -2346,13 +3062,16 @@ function make3D(T, MD, SU) {
   // ================= 狀態套用 =================
   let L = {}, R = { bg: 'amb' }, pulseT = 0, pumpLast = null, famKey = null;
   function patientFace() {
-    const st = ptStyles[R.caseId] || ptStyles.cva, u = PM.userData;
-    u.col('Hair', st.hair); u.col('LightBrown', '#a7c7dd');
-    const skin = PSKIN[L.skin] || PSKIN.normal;
+    const st = ptStyles[R.caseId] || ptStyles.cva, u = P.PM.userData, o = P.o;
+    u.col(o.hair, st.hair); u.col(o.gown, '#a7c7dd'); P.belly.visible = !!st.preg;
+    const skin = (L.skin === 'normal' || !L.skin) && st.skin ? st.skin : PSKIN[L.skin] || PSKIN.normal;
     u.col('Skin', skin); u.col('Skin_Darker', new T.Color(skin).multiplyScalar(0.85));
     // 閉眼：眼睛材質換成膚色（眼睛只是臉上的色塊）
-    u.col('Eye', L.eyesClosed ? new T.Color(skin).multiplyScalar(0.7) : '#1b1b1b');
-    sweat.visible = !!L.sweat; vomit.visible = !!L.vomit; lips.visible = !!L.swell && !L.mask;
+    u.col(o.eye, L.eyesClosed ? new T.Color(skin).multiplyScalar(0.7) : '#1b1b1b');
+    // 燒傷：臉上煤灰、手臂包紗布（手臂是單獨一塊皮膚網格）
+    P.soot.visible = !!st.burn;
+    P.PM.traverse((m) => { if (m.isMesh && m.material.name === 'Skin' && /^Cube0?10$/.test(m.name)) m.material.color.set(st.burn ? '#f3f1ea' : skin); });
+    P.sweat.visible = !!L.sweat; P.vomit.visible = !!L.vomit; P.lips.visible = !!L.swell && !L.mask;
   }
   function room(st) {
     R = st;
@@ -2360,9 +3079,11 @@ function make3D(T, MD, SU) {
     const amb = st.bg === 'amb';
     tank.visible = amb;
     top.position.y = LH[st.bg] || LH.amb;
+    const wantP = (ptStyles[st.caseId] || {}).f ? PTS.f : PTS.m;
+    if (wantP !== P) { P.pt.visible = false; P.chest.visible = false; P = wantP; P.pt.visible = true; ivLine(); }
     if (!Q.get('cam')) { const c = CAMS[st.bg] || CAMS.amb; CAM0.set(...c[0]); AIM.set(...c[1]); cam.fov = c[2]; cam.updateProjectionMatrix(); } legsLow.visible = amb; legsHigh.visible = !amb;
     ivLine();
-    const want = amb && st.fam ? (fams[st.caseId] ? st.caseId : 'cva') : null;
+    const fk = FAMOF[st.caseId] || st.caseId, want = amb && st.fam ? (fams[fk] ? fk : 'cva') : null;
     for (const [k, p] of Object.entries(fams)) p.visible = k === want;
     if (want) fam = fams[want];
     staff.visible = !!st.staff;
@@ -2372,8 +3093,8 @@ function make3D(T, MD, SU) {
   function look(l) {
     const was = JSON.stringify(L); L = l;
     if (JSON.stringify(l) !== was) patientFace();
-    ett.visible = l.ett; mask.visible = l.mask; maskStrap.visible = l.mask; cannula.visible = l.cannula;
-    chest.visible = l.chest;
+    P.ett.visible = !!l.ett; P.mask.visible = !!l.mask; P.maskStrap.visible = !!l.mask; P.cannula.visible = !!l.cannula;
+    P.chest.visible = !!l.chest;
     needle.rotation.z = l.o2low ? 1.2 : -0.6;
     if (l.pump !== pumpLast) {
       pumpLast = l.pump;
@@ -2405,7 +3126,7 @@ function make3D(T, MD, SU) {
 
   const tmpV = new T.Vector3();
   function anchor(pos) {
-    const obj = pos === 'staff' ? (staff.visible && staff.userData.head) : pos === 'fam' ? (fam && fam.visible && fam.userData.head) : pos === 'pt' ? headB : null;
+    const obj = pos === 'staff' ? (staff.visible && staff.userData.head) : pos === 'fam' ? (fam && fam.visible && fam.userData.head) : pos === 'pt' ? P.headB : null;
     if (!obj) return null;
     obj.getWorldPosition(tmpV); tmpV.y += 0.28; tmpV.project(cam);
     return { x: (tmpV.x + 1) / 2, y: (1 - tmpV.y) / 2 };
@@ -2426,12 +3147,12 @@ function make3D(T, MD, SU) {
     if (moving) cam.rotation.z += Math.sin(t * 1.7) * 0.003;
     iv.rotation.set(0, 0, 0);
     const ph = (t * 0.7) % 1; drop.position.y = bagY - 0.135 - ph * 0.05; drop.visible = ph < 0.85;
-    pt.position.set(0, 0, 0); pt.rotation.set(0, 0, 0);
+    const pt = P.pt; pt.position.set(0, 0, 0); pt.rotation.set(0, 0, 0);
     if (L.seiz) pt.position.set((Math.random() - 0.5) * 0.01, (Math.random() - 0.5) * 0.008, 0);
-    headB.quaternion.copy(headQ0); if (L.agit) turn(headB, dBack, Math.sin(t * 6) * 0.3);
+    P.headB.quaternion.copy(P.headQ0); if (L.agit) turn(P.headB, dBack, Math.sin(t * 6) * 0.3);
     // 呼吸：胸口隨呼吸次數起伏
     const rr = parseFloat(m.rr) || 0; breathT += dt * rr / 60 * Math.PI * 2;
-    chestB.quaternion.copy(chestQ0); if (rr && !L.ett) { _q.setFromAxisAngle(V(1, 0, 0), Math.sin(breathT) * 0.025); chestB.quaternion.multiply(_q); }
+    P.chestB.quaternion.copy(P.chestQ0); if (rr && !L.ett) { _q.setFromAxisAngle(V(1, 0, 0), Math.sin(breathT) * 0.025); P.chestB.quaternion.multiply(_q); }
     mixer.update(dt);
     if (L.agit) pt.rotation.x = Math.sin(t * 9) * 0.02;
     alm.visible = m.alarm ? Math.floor(m.ts / 250) % 2 === 0 : false;

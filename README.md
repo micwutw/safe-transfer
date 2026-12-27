@@ -4,6 +4,7 @@
 
 - 遊戲：<https://micwutw.github.io/safe-transfer/>
 - v2：救護車後艙插畫、即時心電圖、滑卡交班、拖曳裝備與處置
+- 教案 10 個：腦梗塞溶栓、胸部穿刺傷、思覺失調合併 SAH、流感 BiPAP（工作坊）；STEMI、主動脈剝離、骨盆骨折、敗血性休克、子癲前症、燒燙傷吸入傷（新設計，醫學內容待審閱）
 - v3：Three.js 立體救護車艙；救護車電動擔架（X 型腳架、升背板、側欄、肩帶）；人物用 Quaternius CC0 模型（`models/`）
 - 課程使用：網址加 `?class=課程代碼`，成績會依代碼分組統計
 - 成績收集：`collector.gs`（Google Apps Script），匿名；院內訓練可選填姓名、員編、單位
