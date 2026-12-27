@@ -34,6 +34,8 @@ function doPost(e) {
 
 function sheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
+  // 新建的試算表預設不是台北時區，收件時間會差一天
+  if (ss.getSpreadsheetTimeZone() !== 'Asia/Taipei') ss.setSpreadsheetTimeZone('Asia/Taipei');
   let sh = ss.getSheetByName(SHEET);
   if (!sh) { sh = ss.insertSheet(SHEET); sh.appendRow(COLS); sh.setFrozenRows(1); }
   return sh;
