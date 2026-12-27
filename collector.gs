@@ -19,7 +19,8 @@ function doPost(e) {
     if (d.k !== 'end' || CASES.indexOf(d.case) < 0 || !/^v\d{4}\.\d{2}\.\d{2}[a-z]?$/.test(d.v)) return out('skip');
     const num = (x, max) => { const n = Number(x); return isFinite(n) ? Math.max(0, Math.min(max, n)) : ''; };
     const txt = (x, len) => String(x == null ? '' : x).replace(/^[=+\-@]/, "'").slice(0, len);  // 防公式注入
-    const row = [new Date(), d.v, txt(d.cls, 20), d.case, num(d.n, 100000), num(d.total, 100), txt(d.grade, 1),
+    // 直接寫台北時間文字，不受試算表時區影響
+    const row = [Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy/MM/dd HH:mm:ss'), d.v, txt(d.cls, 20), d.case, num(d.n, 100000), num(d.total, 100), txt(d.grade, 1),
       num(d.hand, 20), num(d.prep, 15), num(d.road, 40), num(d.arr, 15), num(d.eff, 10), txt(d.outcome, 20),
       num(d.used, 200), num(d.orderViol, 50), txt(d.events, 300), txt(d.traps, 1000),
       txt(d.name, 20), txt(d.emp, 20), txt(d.unit, 30), num(d.seed, 4294967296)];
@@ -34,8 +35,6 @@ function doPost(e) {
 
 function sheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  // 新建的試算表預設不是台北時區，收件時間會差一天
-  if (ss.getSpreadsheetTimeZone() !== 'Asia/Taipei') ss.setSpreadsheetTimeZone('Asia/Taipei');
   let sh = ss.getSheetByName(SHEET);
   if (!sh) { sh = ss.insertSheet(SHEET); sh.appendRow(COLS); sh.setFrozenRows(1); }
   return sh;
