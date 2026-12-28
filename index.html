@@ -2202,6 +2202,430 @@ const CASES = [
     noise: ['寶寶 3200 公克', '寶寶名字還沒取', '先生是第一次跟救護車'],
   },
 },
+// ---------- 教案十五（新設計，醫學內容待審閱） ----------
+{
+  id: 'ich', title: '自發性腦出血，意識逐漸下降', tag: '一路盯著 GCS',
+  brief: '68 歲男性，高血壓沒規則吃藥，吃晚餐時突然頭痛、右手腳無力、講話不清。地區醫院 CT：左側基底核出血約 35 mL，血壓 210/118，已開始降壓藥滴注。院內沒有神經外科，轉醫學中心。車程約 50 分鐘，太太隨車。',
+  vitals: { hr: 76, sbp: 186, dbp: 104, rr: 18, sp: 96, gcs: 'E3V4M6', rhythm: 'Sinus rhythm' },
+  tubes: ['右手 18G IV：nicardipine 幫浦滴注中', '左手 20G IV：N/S KVO', '鼻導管 2 L/min'],
+  slack: 2,
+  handoff: {
+    who: '轉出醫師',
+    open: '左側基底核出血，血壓在降，神經外科收了，你們走吧。',
+    qs: [
+      { id: 'gcs', q: '到院時 GCS 多少？有變化嗎？', a: '到院 E4V4M6，現在 E3V4M6，有慢慢變差。', key: 1 },
+      { id: 'bp', q: '降壓藥速率？血壓目標？', a: 'Nicardipine 現在 7.5 mg/hr；目標收縮壓 140 左右，不要低於 130。', key: 1 },
+      { id: 'order', q: '路上可以怎麼調藥？', a: '醫囑單給你：收縮壓>160 nicardipine 每 10 分鐘加 2.5 mg/hr，最多 15；<130 先調降。抽搐、意識變差打給我。', key: 1, flag: 'standing' },
+      { id: 'anti', q: '有吃抗血小板或抗凝血劑嗎？', key: 1, a: (S) => S.hidden.apl ? '太太說他去年裝支架，每天吃 clopidogrel，今天早上也吃了。' : '沒有。' },
+      { id: 'time', q: '幾點發作的？', a: '晚上 6 點半吃飯時，到現在一個半小時。', key: 1 },
+      { id: 'vomit', q: '有吐過嗎？', a: '到院後吐過一次。', key: 1 },
+      { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
+      { id: 'pupil', q: '瞳孔大小？', a: '兩邊 3 mm，都有反應。' },
+      { id: 'glu', q: '血糖多少？', a: '156。' },
+      { id: 'food', q: '晚餐吃了什麼？', a: '……這個要問太太。' },
+    ],
+    docs: ['轉診單', '病歷摘要', '腦部 CT 光碟', '抽血報告', '轉院同意書'],
+  },
+  prep: [
+    { id: 'monitor', label: '接上心電監視器、血壓（每 5 分鐘）、血氧', min: 1, role: 'ess', why: '要密集看血壓與意識變化。' },
+    { id: 'bp', label: '依醫囑調整 nicardipine，收縮壓接近目標再出發', min: 3, role: 'ess', why: '血壓太高，血腫容易擴大。' },
+    { id: 'neuro', label: '記錄 GCS、瞳孔、肌力基準值', min: 1, role: 'ess', why: '途中才比得出變化。' },
+    { id: 'suction', label: '備好抽吸設備並測試，床頭抬高 30 度', min: 1, role: 'ess', why: '已經吐過，意識變差時容易嗆入；抬高床頭幫助腦部靜脈回流。' },
+    { id: 'o2', label: '確認氧氣筒壓力、估算用量、帶備用鋼瓶', min: 1, role: 'good', why: '意識變差時可能需要給氧或輔助通氣。', ref: 'L05' },
+    { id: 'bvm', label: '甦醒球放在手邊', min: 1, role: 'good', why: '意識惡化可能需要協助通氣。' },
+    { id: 'low', label: '把血壓一口氣降到 110', min: 2, role: 'harm', why: '降太低會讓腦部灌流不足，目標是 140 左右、不低於 130。' },
+    { id: 'cta', label: '等腦部血管攝影（CTA）做完再走', min: 15, role: 'over', why: '接收醫院會依需要安排，等待只會延誤。' },
+    { id: 'flat', label: '讓病人平躺比較舒服', min: 1, role: 'harm', why: '平躺會增加腦壓，也容易嗆入。' },
+  ],
+  pick(S) {
+    const pool = ['drop', 'bpup'];
+    pool.push(S.rng() < 0.5 ? 'vomit' : 'seize');
+    if (S.hidden.apl) pool.push('wife');
+    return shuffle(S, pool);
+  },
+  setup(S) { S.hidden.apl = S.rng() < 0.5; },
+  events: {
+    drop: {
+      title: '叫不太醒',
+      text: '病人越來越難叫醒，痛刺激才睜眼，只發出聲音，左側瞳孔 5 mm、對光反應變慢。',
+      v: { gcs: 'E2V2M5', hr: 62, sbp: 178, dbp: 98 },
+      acts: [
+        { id: 'assess', label: '重新評估 GCS、瞳孔並記錄時間', req: 1, why: '瞳孔不等大是腦疝脫的徵象，時間點很重要。' },
+        { id: 'head', label: '床頭抬高 30 度、頭頸保持正中', req: 1, why: '幫助腦部靜脈回流、降低腦壓。' },
+        { id: 'notify', label: '通報接收醫院：疑似腦疝脫，請神經外科在急診等', req: 1, why: '可能需要緊急手術。' },
+        { id: 'airway', label: '確認呼吸道通暢，準備甦醒球', req: 1, why: '意識變差會失去呼吸道保護。' },
+        { id: 'sleep', label: '他累了在睡覺，讓他休息', harm: 1, crit: 1, why: '意識下降是腦出血擴大的警訊。' },
+      ],
+      report: '途中 GCS 降至 E2V2M5、左瞳孔放大，已通報神經外科',
+    },
+    bpup: {
+      title: '血壓又上來',
+      text: '監視器：血壓 194/108，連續兩次都超過 180。',
+      v: { sbp: 194, dbp: 108 },
+      acts: [
+        { id: 'up', label: '依醫囑把 nicardipine 加 2.5 mg/hr', req: 1, order: 1, standing: 1, why: '血壓高會讓血腫擴大。' },
+        { id: 'pain', label: '評估疼痛、尿脹等讓血壓上升的原因', req: 1, why: '找出可矯正的原因。' },
+        { id: 'recheck', label: '10 分鐘後再量血壓', req: 1, why: '追蹤效果，也避免降太低。' },
+        { id: 'nif', label: '給 nifedipine 舌下含', harm: 1, why: '降壓速度無法控制，意識差也不能含藥。' },
+      ],
+      report: '途中血壓 194/108，依醫囑調升 nicardipine',
+    },
+    vomit: {
+      title: '噴射狀嘔吐',
+      text: '病人突然噴射狀嘔吐，嘴裡都是嘔吐物，發出咕嚕聲。',
+      v: { sp: 90, rr: 22 },
+      acts: [
+        { id: 'side', label: '頭轉向一側、抽吸口腔', req: 1, why: '避免吸入。' },
+        { id: 'listen', label: '聽診、看血氧，記錄可能吸入', req: 1, why: '吸入性肺炎要交班。' },
+        { id: 'notify', label: '通報接收醫院：顱內壓上升徵象', req: 1, why: '噴射狀嘔吐代表顱內壓上升。' },
+        { id: 'water', label: '給他喝水漱口', harm: 1, why: '意識差會嗆。' },
+      ],
+      report: '途中噴射狀嘔吐，已抽吸並通報',
+    },
+    seize: {
+      title: '抽搐',
+      text: '病人右手開始抽動，接著全身抽搐。',
+      v: { hr: 112, sbp: 196, dbp: 110, sp: 89, gcs: 'E1V1M4' },
+      acts: [
+        { id: 'protect', label: '側躺、保護防撞，記錄開始時間', req: 1, why: '先顧安全與呼吸道。' },
+        { id: 'o2', label: '給氧，必要時抽吸', req: 1, why: '血氧 89%。' },
+        CALL,
+        { id: 'bzd', label: '依線上醫囑給止抽藥', req: 1, order: 1, why: '腦出血抽搐要由醫師決定用藥。' },
+        { id: 'mouth', label: '塞東西到嘴裡防咬舌', harm: 1, why: '會阻塞呼吸道。' },
+      ],
+      report: '途中抽搐，側躺給氧並依線上醫囑給止抽藥',
+    },
+    wife: {
+      title: '太太想起一件事',
+      text: '太太突然說：「他每天早上吃的那顆白色的藥要帶嗎？醫生說是防止支架塞住的。」',
+      v: {},
+      acts: [
+        { id: 'record', label: '記錄藥名與最後服藥時間', req: 1, why: '抗血小板藥會讓出血擴大，接收醫院可能需要輸血小板。' },
+        { id: 'notify', label: '通報接收醫院：服用 clopidogrel', req: 1, why: '影響手術與輸血決策。' },
+        { id: 'give', label: '照平常讓他吃', harm: 1, why: '腦出血不能再吃抗血小板藥，意識差也不能吞。' },
+      ],
+      report: '太太補充病人服用 clopidogrel，已記錄並通報',
+    },
+  },
+  arrival: {
+    key: ['發作時間、左側基底核出血 35 mL', 'GCS 與瞳孔變化及時間點', 'nicardipine 速率與血壓變化', '抗血小板藥（是否服用、最後時間）', '途中嘔吐或抽搐', '最後一組生命徵象'],
+    noise: ['晚餐吃了什麼', '太太說他很愛吃鹹', '路上有一段在修路'],
+  },
+},
+// ---------- 教案十六（新設計，醫學內容待審閱） ----------
+{
+  id: 'tbi', title: '頭部外傷合併抗凝血劑', tag: '清醒不代表沒事',
+  brief: '79 歲女性，在家浴室跌倒撞到頭，女兒發現時能講話。地區醫院 CT：右側硬腦膜下出血 8 mm。目前清醒、對答正常。院內沒有神經外科，轉醫學中心觀察、必要時手術。車程約 45 分鐘，女兒隨車。',
+  vitals: { hr: 84, sbp: 152, dbp: 86, rr: 16, sp: 97, gcs: 'E4V5M6', rhythm: 'Atrial fibrillation' },
+  tubes: ['右手 20G IV：N/S KVO', '室內空氣', '頸圈固定中'],
+  slack: 2,
+  handoff: {
+    who: '轉出護理師',
+    open: '跌倒硬腦膜下出血，人很清醒，應該沒什麼事，送過去觀察就好。',
+    qs: [
+      { id: 'ac', q: '有吃抗凝血劑嗎？最後一次幾點？', key: 1, a: (S) => S.hidden.ac === 'w' ? '心律不整吃 warfarin，INR 3.4。' : '心律不整吃 apixaban，今天早上 8 點吃的。' },
+      { id: 'rev', q: '反轉劑給了嗎？', a: '醫師有開，藥還在藥局。', key: 1 },
+      { id: 'gcs', q: '到院後意識有變化嗎？', a: '都是 15 分，剛到時有點想睡，現在很清醒。', key: 1 },
+      { id: 'time', q: '幾點跌倒的？有昏迷嗎？', a: '大概 3 小時前，女兒說叫她時有一下下沒反應。', key: 1 },
+      { id: 'cspine', q: '頸椎排除了嗎？', a: 'CT 頸椎沒有骨折，但醫師說到那邊再評估，先戴著。', key: 1 },
+      { id: 'order', q: '路上要用藥怎麼辦？', a: '醫囑單給你：收縮壓>160 可給 labetalol 10 mg IV。意識變差馬上打給我。', key: 1, flag: 'standing' },
+      { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
+      { id: 'other', q: '身上還有其他傷嗎？', a: '左手腕腫，X 光沒骨折。' },
+      { id: 'dementia', q: '平常認知功能怎樣？', a: '女兒說平常很清楚，自己買菜。' },
+      { id: 'house', q: '她一個人住嗎？', a: '……跟女兒住吧。' },
+    ],
+    docs: ['轉診單', '病歷摘要', '腦部 CT 光碟', '抽血報告（含 INR）', '轉院同意書'],
+  },
+  prep: [
+    { id: 'monitor', label: '接上心電監視器、血壓、血氧', min: 1, role: 'ess', why: '要觀察心律、血壓與意識。' },
+    { id: 'rev', label: '出發前依醫囑給抗凝血劑反轉劑', min: 4, role: 'ess', why: '抗凝血劑會讓腦出血持續擴大；反轉越早越好，不要等到接收醫院。' },
+    { id: 'neuro', label: '記錄 GCS、瞳孔、肌力基準值，途中每 15 分鐘評估', min: 1, role: 'ess', why: '硬腦膜下出血可能有清醒期，惡化常在路上發生。' },
+    { id: 'collar', label: '確認頸圈位置、搬運維持頸椎正中', min: 1, role: 'ess', why: '頸椎尚未臨床排除。' },
+    { id: 'suction', label: '備好抽吸設備並測試', min: 1, role: 'good', why: '顱內壓上升會嘔吐。' },
+    { id: 'o2', label: '確認氧氣筒壓力、估算用量、帶備用鋼瓶', min: 1, role: 'good', why: '意識變差時需要給氧。', ref: 'L05' },
+    { id: 'inr', label: '等追蹤 INR 報告再走', min: 20, role: 'over', why: '反轉劑給完即可出發，追蹤由接收醫院做。' },
+    { id: 'ffp', label: '改等新鮮冷凍血漿解凍再給', min: 30, role: 'harm', why: '解凍要時間、輸注量大且慢；凝血酶原複合物（PCC）較快。' },
+    { id: 'sedate', label: '給安眠藥讓她路上好睡', min: 1, role: 'harm', why: '會掩蓋意識變化。' },
+  ],
+  pick(S) {
+    const pool = ['drop', 'confused'];
+    pool.push(S.rng() < 0.5 ? 'cushing' : 'vomit');
+    pool.push('dau');
+    return shuffle(S, pool);
+  },
+  setup(S) { S.hidden.ac = S.rng() < 0.5 ? 'w' : 'a'; },
+  events: {
+    drop: {
+      title: '變得很想睡',
+      text: (S) => S.prep.has('rev') ? '出發 25 分鐘，病人變得很想睡，叫她會睜眼，講話有點顛倒，左手抓握比剛剛無力。' : '出發 20 分鐘，病人變得很想睡，叫她會睜眼，講話有點顛倒，左手抓握變無力。反轉劑還沒給。',
+      v: { gcs: 'E3V4M6', sbp: 168, dbp: 90 },
+      acts: [
+        { id: 'assess', label: '重新評估 GCS、瞳孔、肌力並記錄時間', req: 1, why: '和基準值比較，記錄惡化時間點。' },
+        { id: 'notify', label: '通報接收醫院：意識下降、左側無力，請神經外科準備', req: 1, why: '出血擴大可能要緊急手術。' },
+        { id: 'head', label: '床頭抬高 30 度（維持頸椎正中）', req: 1, why: '降低腦壓。' },
+        { id: 'sleep', label: '老人家累了，讓她睡', harm: 1, crit: 1, why: '意識變化是出血擴大的第一個徵象。' },
+      ],
+      report: '途中意識下降（E3V4M6）、左側無力，已記錄時間並通報神經外科',
+    },
+    confused: {
+      title: '吵著要回家',
+      text: '病人說：「我沒事啦，我要回家煮飯。」一直想解開頸圈、拔點滴。',
+      v: { gcs: 'E4V4M6' },
+      acts: [
+        { id: 'orient', label: '溫和說明現況，請女兒一起安撫', req: 1, why: '定向感變差本身就是意識變化。' },
+        { id: 'neuro', label: '重新評估 GCS 並記錄', req: 1, why: '躁動混亂可能是顱內出血擴大。' },
+        { id: 'protect', label: '保護管路、防跌落', req: 1, why: '避免二次傷害。' },
+        { id: 'tie', label: '直接把手綁起來', harm: 1, why: '未經評估約束會更躁動，也可能掩蓋問題。' },
+        { id: 'halo', label: '自行給鎮靜劑', harm: 1, why: '沒有醫囑，也會掩蓋意識變化。' },
+      ],
+      report: '途中混亂躁動（V4），安撫、保護管路並重新評估意識',
+    },
+    cushing: {
+      title: '心跳變慢、血壓升高',
+      text: '監視器：心跳從 84 降到 52，血壓 192/96，呼吸變得不規則。病人叫不太醒。',
+      v: { hr: 52, sbp: 192, dbp: 96, rr: 10, gcs: 'E2V2M5' },
+      acts: [
+        { id: 'notify', label: '緊急通報：疑似顱內壓升高（Cushing 反應）', req: 1, why: '心跳慢、血壓高、呼吸不規則是腦疝脫前兆。' },
+        { id: 'airway', label: '維持呼吸道，甦醒球輔助通氣', req: 1, why: '呼吸不規則需要協助。' },
+        { id: 'head', label: '床頭抬高 30 度、頭頸正中', req: 1, why: '降低腦壓。' },
+        { id: 'atro', label: '心跳慢，給 atropine', harm: 1, why: '這是顱內壓上升的反射，要處理的是腦壓。' },
+        { id: 'labe', label: '血壓高，照醫囑給 labetalol', harm: 1, why: '降壓會讓腦部灌流更差，也會讓心跳更慢；要先通報。' },
+      ],
+      report: '途中出現 Cushing 反應（HR 52、BP 192/96），緊急通報並輔助通氣',
+    },
+    vomit: {
+      title: '一直吐',
+      text: '病人說頭很痛，接著吐了兩次。',
+      v: { sp: 94 },
+      acts: [
+        { id: 'logroll', label: '整個身體一起側翻（維持頸椎）、抽吸', req: 1, why: '頸椎未排除，要整體翻身。' },
+        { id: 'notify', label: '通報接收醫院：頭痛加劇、嘔吐', req: 1, why: '顱內壓上升徵象。' },
+        { id: 'turn', label: '只把頭轉向一側', harm: 1, why: '頸椎還沒排除，不可以單獨轉頭。' },
+      ],
+      report: '途中頭痛嘔吐，整體側翻抽吸並通報',
+    },
+    dau: {
+      title: '女兒要停藥',
+      text: '女兒說：「是不是那個抗凝血的藥害的？以後都不要吃了好不好？」',
+      v: {},
+      acts: [
+        { id: 'explain', label: '說明抗凝血劑的用途與風險，交由接收醫院醫師評估', req: 1, why: '停藥與否要權衡中風風險，由醫師決定。', ref: 'L05' },
+        { id: 'agree', label: '跟她說以後都不要吃了', harm: 1, why: '自行停藥會增加心房顫動中風的風險。' },
+      ],
+      report: '女兒詢問停用抗凝血劑，已說明並交由醫師評估',
+    },
+  },
+  arrival: {
+    key: ['跌倒時間、短暫意識喪失、右側硬腦膜下出血 8 mm', '抗凝血劑種類、最後服藥時間或 INR', '反轉劑名稱、劑量與給藥時間', 'GCS 變化與時間點', '頸椎尚未臨床排除', '最後一組生命徵象'],
+    noise: ['她自己買菜', '跟女兒同住', '浴室地板很滑'],
+  },
+},
+// ---------- 教案十七（新設計，醫學內容待審閱） ----------
+{
+  id: 'ae', title: '血管性水腫，呼吸道在腫', tag: '腎上腺素沒效',
+  brief: '61 歲男性，吃降血壓藥（lisinopril）三年，今天早上起床嘴唇和舌頭腫起來，越來越腫，講話含糊。地區醫院給了腎上腺素、抗組織胺、類固醇都沒改善。院內沒有麻醉科夜間值班，轉醫學中心。車程約 50 分鐘，太太隨車。',
+  vitals: { hr: 98, sbp: 156, dbp: 92, rr: 22, sp: 95, gcs: 'E4V5M6', rhythm: 'Sinus rhythm' },
+  tubes: ['右手 18G IV：N/S KVO', '非再吸入面罩 10 L/min'],
+  slack: 2,
+  handoff: {
+    who: '轉出醫師',
+    open: '血管性水腫，該給的藥都給了，你們送去那邊給耳鼻喉科看。',
+    qs: [
+      { id: 'meds', q: '給了哪些藥？有效嗎？', a: 'Epinephrine 0.5 mg 肌肉注射兩次、chlorphenamine、hydrocortisone，都沒什麼效果。', key: 1 },
+      { id: 'acei', q: '他吃什麼降血壓藥？', a: 'Lisinopril 10 mg，吃三年了。', key: 1 },
+      { id: 'prog', q: '腫多久了？有在進展嗎？', a: '早上 6 點發現，4 小時了，還在變腫，現在舌頭有點頂到上顎。', key: 1 },
+      { id: 'airway', q: '呼吸道評估過嗎？有考慮先插管嗎？', a: '我插不太有把握，想說送過去讓麻醉科處理。', key: 1 },
+      { id: 'hives', q: '有蕁麻疹或癢嗎？', a: '沒有，只有腫，不癢。', key: 1 },
+      { id: 'order', q: '路上惡化怎麼辦？', a: '打給我。', key: 1, flag: 'standing' },
+      { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
+      { id: 'food', q: '早上吃了什麼？', a: '還沒吃早餐。' },
+      { id: 'prior', q: '以前腫過嗎？', a: '半年前嘴唇腫過一次，自己消了。' },
+      { id: 'job', q: '他做什麼工作？', a: '……退休了吧。' },
+    ],
+    docs: ['轉診單', '病歷摘要', '用藥紀錄', '抽血報告', '轉院同意書'],
+  },
+  prep: [
+    { id: 'monitor', label: '接上心電監視器、血壓、血氧', min: 1, role: 'ess', why: '要持續看呼吸與血氧。' },
+    { id: 'airway', label: '請轉出醫院找能處理困難呼吸道的醫師，出發前建立呼吸道', min: 15, role: 'ess', why: 'ACEI 引起的血管性水腫對腎上腺素、抗組織胺、類固醇反應差，還在進展、車程 50 分鐘；路上呼吸道關閉時救護車上無法處理。', tube: '經鼻氣管內管 7.0，26 cm', replaces: '非再吸入面罩' },
+    { id: 'sit', label: '讓病人坐直，不要平躺', min: 1, role: 'ess', why: '坐姿比較好呼吸，也讓口水流出。' },
+    { id: 'kit', label: '帶困難呼吸道用物與環甲膜切開包', min: 1, role: 'ess', why: '萬一呼吸道關閉的最後手段。' },
+    { id: 'o2', label: '確認氧氣筒壓力、估算用量、帶備用鋼瓶', min: 1, role: 'good', why: '車程長、氧氣用量大。', ref: 'L05' },
+    { id: 'suction', label: '備好抽吸設備並測試', min: 1, role: 'good', why: '吞不下口水。' },
+    { id: 'notacei', label: '記錄 lisinopril 為可能原因，交代不要再吃', min: 1, role: 'good', why: 'ACEI 引起的血管性水腫，以後都不能再用 ACEI。' },
+    { id: 'moreepi', label: '再給一輪腎上腺素和抗組織胺就出發', min: 2, role: 'over', why: 'ACEI 引起的是緩激肽造成的水腫，對這些藥反應差，不能靠它撐過車程。' },
+    { id: 'sedate', label: '給鎮靜劑讓他不要那麼緊張', min: 1, role: 'harm', why: '鎮靜會讓快要關閉的呼吸道失守。' },
+  ],
+  pick(S) {
+    const pool = shuffle(S, ['drool', 'wife', 'bp']).slice(0, 2);
+    pool.splice(Math.floor(S.rng() * (pool.length + 1)), 0, S.prep.has('airway') ? 'ett' : 'close');
+    return pool;
+  },
+  setup() {},
+  events: {
+    close: {
+      title: '吸氣喘鳴、講不出話',
+      text: '病人舌頭腫到嘴巴閉不起來，吸氣有尖銳的喘鳴聲，講不出話，血氧 86%，雙手抓著喉嚨。',
+      v: { rr: 30, sp: 86, hr: 128 },
+      acts: [
+        { id: 'sit', label: '坐直前傾，維持高流量氧氣', req: 1, why: '盡量維持呼吸道。' },
+        CALL,
+        { id: 'divert', label: '依線上醫療指導就近送有麻醉科的醫院', req: 1, order: 1, why: '呼吸道快要關閉，必須盡快到能建立外科呼吸道的地方。' },
+        { id: 'kit', label: '備好甦醒球、環甲膜切開包', req: 1, why: '萬一完全阻塞的最後手段。' },
+        { id: 'sed', label: '給鎮靜劑讓他放鬆', harm: 1, crit: 1, why: '會讓呼吸道完全失守。' },
+        { id: 'flat', label: '讓他躺平休息', harm: 1, why: '平躺時舌頭後倒會更阻塞。' },
+      ],
+      report: '途中呼吸道即將關閉（喘鳴、血氧 86%），請示後就近改送有麻醉科的醫院',
+    },
+    ett: {
+      title: '管子滑出來了？',
+      text: '病人咳嗽很用力，經鼻氣管內管的刻度從 26 變成 23 cm，甦醒球擠起來有漏氣聲，血氧 89%。',
+      v: { sp: 89, hr: 118 },
+      acts: [
+        { id: 'dope', label: '依 DOPE 評估：移位、阻塞、氣胸、設備', req: 1, why: '插管病人惡化的標準評估。' },
+        { id: 'hold', label: '固定管路，不要再往外移，通報接收醫院', req: 1, why: '舌頭與咽喉腫脹，管子掉了可能插不回去。' },
+        { id: 'sedate', label: '依醫囑追加鎮靜，避免再咳', order: 1, why: '減少咳嗽造成移位；需醫囑。' },
+        CALL,
+        { id: 'pull', label: '管子移位了，拔掉改用面罩', harm: 1, crit: 1, why: '呼吸道腫脹，拔管後很可能再也插不回去。' },
+        { id: 'push', label: '自己把管子推回 26 cm', harm: 1, why: '盲目推送可能造成食道插管或傷害；要由醫師判斷。' },
+      ],
+      report: '途中氣管內管疑似移位（26→23 cm），固定並請示',
+    },
+    drool: {
+      title: '口水流不停',
+      text: '病人口水一直流，吞不下去，一直咳。',
+      v: { sp: 93 },
+      acts: [
+        { id: 'suc', label: '輕柔抽吸口腔前方', req: 1, why: '清除分泌物；不要深入刺激咽喉。' },
+        { id: 'sit', label: '維持坐姿前傾', req: 1, why: '讓口水流出。' },
+        { id: 'deep', label: '把抽吸管深入喉嚨抽乾淨', harm: 1, why: '刺激咽喉可能引發痙攣、加重腫脹。' },
+      ],
+      report: '途中口水多，輕柔抽吸、維持坐姿',
+    },
+    wife: {
+      title: '太太拿出抗過敏藥',
+      text: '太太說：「我帶了他以前過敏吃的藥，多吃一顆會不會比較快消？」',
+      v: {},
+      acts: [
+        { id: 'no', label: '不給口服藥，說明吞嚥困難會嗆', req: 1, why: '舌頭腫脹，口服會嗆入。' },
+        { id: 'explain', label: '說明這種水腫和一般過敏不同，抗過敏藥效果差', req: 1, why: '讓家屬了解為什麼要盡快到院。', ref: 'L05' },
+        { id: 'pill', label: '讓他配水吞下去', harm: 1, why: '可能嗆入。' },
+      ],
+      report: '太太欲餵抗過敏藥，已說明並婉拒',
+    },
+    bp: {
+      title: '血壓很高',
+      text: '監視器：血壓 184/104。太太說：「他今天還沒吃降血壓藥，要不要吃？」',
+      v: { sbp: 184, dbp: 104 },
+      acts: [
+        { id: 'no', label: '不可以再吃 lisinopril，記錄並告知接收醫院', req: 1, why: 'ACEI 就是這次水腫的原因。' },
+        { id: 'calm', label: '安撫焦慮，重新量血壓', req: 1, why: '焦慮與呼吸困難會讓血壓上升。' },
+        { id: 'give', label: '讓他照平常吃降血壓藥', harm: 1, crit: 1, why: '再吃 ACEI 會讓水腫更嚴重。' },
+      ],
+      report: '途中血壓偏高，已說明不可再服 lisinopril',
+    },
+  },
+  arrival: {
+    key: ['ACEI（lisinopril）相關血管性水腫、發作時間', '已給藥物與反應（腎上腺素、抗組織胺、類固醇無效）', '呼吸道處置（插管與否、管路刻度）', '腫脹進展情形', '最後一組生命徵象'],
+    noise: ['他已經退休', '還沒吃早餐', '太太說家裡的狗很吵'],
+  },
+},
+// ---------- 教案十八（改編，醫學內容待審閱） ----------
+{
+  id: 'gi', title: '上消化道出血合併休克', tag: '管子要夠粗',
+  brief: '55 歲男性，三天解黑便，今天在家吐了一大口血後頭暈跌倒。地區醫院血紅素 6.8，正在輸血。院內夜間沒有胃鏡，轉醫學中心緊急內視鏡止血。車程約 40 分鐘，兒子隨車。',
+  vitals: { hr: 122, sbp: 92, dbp: 58, rr: 22, sp: 97, gcs: 'E4V5M6', rhythm: 'Sinus tachycardia' },
+  tubes: ['左手 22G IV：pRBC 輸注中', '鼻導管 2 L/min'],
+  slack: 2,
+  handoff: {
+    who: '轉出護理師',
+    open: '上消化道出血，血在輸了，那邊胃鏡在等。',
+    qs: [
+      { id: 'iv', q: '有幾條 IV？多大？', a: '只有左手一條 22G，血管不好打。', key: 1 },
+      { id: 'blood', q: '血輸了多少？有帶血嗎？', a: '第一袋輸一半，血庫多給一袋放冰桶。', key: 1 },
+      { id: 'ppi', q: 'PPI 給了嗎？', a: 'Pantoprazole 80 mg IV 推了。', key: 1 },
+      { id: 'hb', q: '血紅素多少？凝血功能？', a: 'Hb 6.8，INR 1.1，血小板 21 萬。', key: 1 },
+      { id: 'nsaid', q: '有吃止痛藥或抗血小板藥嗎？', key: 1, a: (S) => S.hidden.nsaid ? '兒子說他腰痛，每天吃藥房買的止痛藥，吃了兩個月。' : '沒有。' },
+      { id: 'liver', q: '有肝病或喝酒嗎？', a: '沒有肝病，偶爾喝啤酒。', key: 1 },
+      { id: 'order', q: '路上要輸血怎麼辦？', a: '醫囑單給你：收縮壓<90 掛第二袋血。其他打給我。', key: 1, flag: 'standing' },
+      { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
+      { id: 'fall', q: '跌倒有撞到頭嗎？', a: '額頭擦傷，沒有昏迷。' },
+      { id: 'work', q: '他做什麼工作？', a: '……搬貨的。' },
+    ],
+    docs: ['轉診單', '病歷摘要', '抽血報告', '輸血紀錄', '轉院同意書'],
+  },
+  prep: [
+    { id: 'monitor', label: '接上心電監視器、血壓、血氧', min: 1, role: 'ess', why: '出血性休克要持續監測。' },
+    { id: 'iv', label: '加打一條 18G 以上的 IV', min: 3, role: 'ess', why: '22G 輸血太慢；途中再出血時一條細管不夠用。', ref: 'L05', tube: '右手 18G IV：N/S KVO' },
+    { id: 'blood', label: '帶上備血冰桶，核對血品', min: 1, role: 'ess', why: '途中可能需要再輸血。' },
+    { id: 'suction', label: '備好抽吸設備與嘔吐袋', min: 1, role: 'ess', why: '再吐血時要防止吸入。' },
+    { id: 'o2', label: '確認氧氣筒壓力、估算用量、帶備用鋼瓶', min: 1, role: 'good', why: '休克要給氧。', ref: 'L05' },
+    { id: 'npo', label: '禁食，向病人說明', min: 1, role: 'good', why: '要做胃鏡，也避免嘔吐嗆入。' },
+    { id: 'warm', label: '保暖', min: 1, role: 'good', why: '失溫會讓凝血變差。', ref: 'L05' },
+    { id: 'lavage', label: '放鼻胃管用冰水洗胃止血', min: 5, role: 'harm', why: '冰水洗胃沒有止血效果，還會失溫、延誤。' },
+    { id: 'flood', label: '晶體液開全速', min: 1, role: 'harm', why: '大量晶體液會稀釋凝血因子；以輸血為主。' },
+    { id: 'hb2', label: '等第二次血紅素報告', min: 15, role: 'over', why: '不影響轉送，只會延誤內視鏡止血。' },
+  ],
+  pick(S) {
+    const pool = ['hemat', 'shock', 'son'];
+    if (!S.prep.has('iv')) pool.push('blown');
+    return shuffle(S, pool);
+  },
+  setup(S) { S.hidden.nsaid = S.rng() < 0.5; },
+  events: {
+    hemat: {
+      title: '大量吐血',
+      text: '病人突然坐起來嘔吐，吐出一大口鮮紅色的血和血塊，嗆咳不止。',
+      v: { hr: 134, sbp: 86, dbp: 52, sp: 91 },
+      acts: [
+        { id: 'side', label: '側躺、抽吸口腔', req: 1, why: '避免血液吸入。' },
+        { id: 'o2', label: '加大氧氣，聽診記錄可能吸入', req: 1, why: '血氧 91%、嗆咳。' },
+        { id: 'notify', label: '通報接收醫院：大量吐血，準備內視鏡與輸血', req: 1, why: '讓接收端提早準備。' },
+        { id: 'flat', label: '讓他平躺休息', harm: 1, crit: 1, why: '平躺時吐血會直接吸入。' },
+        { id: 'water', label: '給他喝水漱口', harm: 1, why: '要做胃鏡、也可能嗆入。' },
+      ],
+      report: '途中大量吐鮮血，側躺抽吸並通報',
+    },
+    shock: {
+      title: '頭暈、冒冷汗',
+      text: '病人說好暈，全身冒冷汗。監視器：心跳 138，血壓 78/46。',
+      v: { hr: 138, sbp: 78, dbp: 46 },
+      acts: [
+        { id: 'blood2', label: '依醫囑掛第二袋血', req: 1, order: 1, standing: 1, why: '收縮壓<90 輸血優先。' },
+        { id: 'flat', label: '平躺、抬高雙腳（沒有嘔吐時）', req: 1, why: '暫時增加回心血量。' },
+        { id: 'notify', label: '通報接收醫院', req: 1, why: '持續出血。' },
+        { id: 'flood', label: '晶體液再灌 2000 mL', harm: 1, why: '會稀釋凝血因子、加重出血。' },
+      ],
+      report: '途中血壓 78/46，依醫囑輸第二袋血並通報',
+    },
+    blown: {
+      title: '點滴打不進去',
+      text: '左手 22G 注射處腫起來，血袋滴不下來。病人臉色更白，血壓 80/48。',
+      v: { hr: 136, sbp: 80, dbp: 48 },
+      acts: [
+        { id: 'stop', label: '停止從這條管路輸血，移除並加壓', req: 1, why: '管路滲漏，繼續輸只會打到皮下。' },
+        { id: 'new', label: '立刻在另一手打 18G 以上的 IV', req: 1, crit: 1, why: '休克病人不能沒有管路。' },
+        { id: 'notify', label: '通報接收醫院：管路失效', req: 1, why: '讓接收端準備建立管路。' },
+        { id: 'squeeze', label: '用力擠血袋把血壓進去', harm: 1, why: '管路已經滲漏，擠壓只會讓腫脹擴大。' },
+      ],
+      report: '途中 22G 管路滲漏失效，已重建 18G 管路',
+    },
+    son: {
+      title: '兒子遞上藥袋',
+      text: '兒子從背包拿出一袋藥：「爸爸每天吃這個止痛，要不要帶？」藥袋上寫著 ibuprofen。',
+      v: {},
+      acts: [
+        { id: 'record', label: '記錄藥名、劑量與服用期間，藥袋帶到院', req: 1, why: '止痛藥（NSAID）是消化性潰瘍出血的重要原因。' },
+        { id: 'notify', label: '告知接收醫院', req: 1, why: '影響治療與後續用藥。' },
+        { id: 'toss', label: '跟他說不重要，收起來', harm: 1, why: '用藥史是找出出血原因的線索。' },
+      ],
+      report: '兒子提供長期服用 ibuprofen 的藥袋，已記錄並告知',
+    },
+  },
+  arrival: {
+    key: ['黑便三天、今天吐血、Hb 6.8', '輸血量與晶體液量、PPI 已給', '止痛藥或抗血小板藥使用史', '管路（數量與管徑）', '最後一組生命徵象'],
+    noise: ['他是搬貨的', '兒子說他很愛喝咖啡', '額頭擦傷已處理'],
+  },
+},
 ];
 
 // 通用事件：隨機疊加在任何教案上
@@ -2279,8 +2703,8 @@ const DIFFS = {
   hard: { name: '挑戰', sec: 40, harm: 9, hint: 0, uni: 1, slack: -1, desc: '作答 40 秒、陷阱全出、必有額外突發狀況' },
 };
 // 教案分類與星等（教案本身的難度，與上面的難易度設定分開）
-const SYS = [['心臟血管', ['stemi', 'aod', 'pe']], ['神經', ['cva', 'psy', 'se']], ['創傷', ['stab', 'pelvis', 'burn']], ['感染與呼吸', ['flu', 'sepsis']], ['中毒', ['op']], ['婦產', ['pree', 'pph']]];
-const STARS = { cva: 2, stab: 2, psy: 3, flu: 3, stemi: 2, aod: 3, pelvis: 2, sepsis: 2, pree: 3, burn: 3, pe: 3, se: 2, op: 3, pph: 2 };
+const SYS = [['心臟血管', ['stemi', 'aod', 'pe']], ['神經', ['cva', 'ich', 'psy', 'se']], ['創傷', ['stab', 'pelvis', 'burn', 'tbi']], ['感染與呼吸', ['flu', 'sepsis', 'ae']], ['消化', ['gi']], ['中毒', ['op']], ['婦產', ['pree', 'pph']]];
+const STARS = { cva: 2, stab: 2, psy: 3, flu: 3, stemi: 2, aod: 3, pelvis: 2, sepsis: 2, pree: 3, burn: 3, pe: 3, se: 2, op: 3, pph: 2, ich: 2, tbi: 3, ae: 3, gi: 1 };
 const pref = { role: 'rn', diff: 'std' };
 // 出發前的時間預算：關鍵問題、清點與索取文件、必要與建議的準備都做完所需的時間，再加教案的緩衝
 function budget(c) {
@@ -2542,8 +2966,8 @@ function quote(text) {
   const m = text.match(/^(.*?)「([^」]+)」/);
   if (!m) return;
   const pre = m[1];
-  const pos = /太太|母親|媽媽|家屬|哥哥|先生|女兒/.test(pre) ? 'fam' : /司機|醫院|電話|醫師/.test(pre) ? 'other' : 'pt';
-  const who = pos === 'fam' ? (pre.match(/太太|母親|媽媽|哥哥|先生|女兒|家屬/) || ['家屬'])[0] : pos === 'pt' ? '病人' : (pre.match(/司機|接收醫院|醫師/) || [''])[0];
+  const pos = /太太|母親|媽媽|家屬|哥哥|先生|女兒|兒子/.test(pre) ? 'fam' : /司機|醫院|電話|醫師/.test(pre) ? 'other' : 'pt';
+  const who = pos === 'fam' ? (pre.match(/太太|母親|媽媽|哥哥|先生|女兒|兒子|家屬/) || ['家屬'])[0] : pos === 'pt' ? '病人' : (pre.match(/司機|接收醫院|醫師/) || [''])[0];
   say(who, m[2], pos);
 }
 function tray(items) {
@@ -3327,7 +3751,7 @@ function make3D(T, MD, SU) {
   // ================= 病人：半坐臥在擔架上，蓋被、繫肩帶 =================
   const PSKIN = { normal: '#f1c7a5', pale: '#ece6df', cyan: '#bfcde2', flush: '#f2a08f', arrest: '#cfcfcf' };
   const ptStyles = { cva: { hair: '#9b958f' }, stab: { hair: '#1c1714' }, psy: { hair: '#231d19' }, flu: { hair: '#3b2c22' },
-    stemi: { hair: '#5a544e' }, aod: { hair: '#2a2420' }, pelvis: { hair: '#1c1714' }, sepsis: { hair: '#b0aaa4', f: 1 }, pree: { hair: '#1f1a17', f: 1, preg: 1 }, burn: { hair: '#231d19', skin: '#eba58f', burn: 1 }, pe: { hair: '#8a847e' }, se: { hair: '#1a1512' }, op: { hair: '#3a332d' }, pph: { hair: '#2a211c', f: 1 } };
+    stemi: { hair: '#5a544e' }, aod: { hair: '#2a2420' }, pelvis: { hair: '#1c1714' }, sepsis: { hair: '#b0aaa4', f: 1 }, pree: { hair: '#1f1a17', f: 1, preg: 1 }, burn: { hair: '#231d19', skin: '#eba58f', burn: 1 }, pe: { hair: '#8a847e' }, se: { hair: '#1a1512' }, op: { hair: '#3a332d' }, pph: { hair: '#2a211c', f: 1 }, ich: { hair: '#9a948e' }, tbi: { hair: '#cfc9c2', f: 1 }, ae: { hair: '#6a645e' }, gi: { hair: '#241e1a' } };
   // 病人建模：同一套流程可以做男性或女性病人（依教案切換）
   function buildPatient(gl, o) {
     const pt = new T.Group(); top.add(pt);
@@ -3497,7 +3921,7 @@ function make3D(T, MD, SU) {
   fams.stab.userData.col('Purple', '#4d5b73');
   fams.flu.userData.col('White', '#c98d6f'); fams.flu.userData.col('Orange', '#3b4a63'); fams.flu.userData.col('Hair_Blond', '#3b2a20');
   let fam = fams.cva;
-  const FAMOF = { stemi: 'cva', aod: 'flu', pelvis: 'stab', sepsis: 'flu', pree: 'stab', burn: 'cva', pe: 'flu', se: 'cva', op: 'cva', pph: 'stab' };
+  const FAMOF = { stemi: 'cva', aod: 'flu', pelvis: 'stab', sepsis: 'flu', pree: 'stab', burn: 'cva', pe: 'flu', se: 'cva', op: 'cva', pph: 'stab', ich: 'cva', tbi: 'flu', ae: 'cva', gi: 'stab' };
   // 工作人員：刷手服，站在擔架另一側，播放待機呼吸動作
   const staff = prep(MD.wc.scene, 1.62); scene.add(staff);
   staff.position.set(0.3, 0, -0.66); staff.rotation.y = -0.15;
