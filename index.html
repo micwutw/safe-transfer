@@ -1751,6 +1751,457 @@ const CASES = [
     noise: ['消防局還在調查起火原因', '太太說家裡的貓不見了', '路上下雨'],
   },
 },
+// ---------- 教案十一（新設計，醫學內容待審閱） ----------
+{
+  id: 'pe', title: '肺栓塞合併低血壓', tag: '右心經不起',
+  brief: '66 歲男性，膝關節置換術後第 5 天，起床上廁所時突然喘、暈倒。地區醫院 CT 為雙側主肺動脈栓塞、右心室擴大，血壓偏低，已開始升壓劑。轉醫學中心做導管取栓，必要時葉克膜。車程約 45 分鐘，女兒隨車。',
+  vitals: { hr: 124, sbp: 86, dbp: 54, rr: 28, sp: 89, gcs: 'E4V5M6', rhythm: 'Sinus tachycardia' },
+  tubes: ['右手 18G IV：norepinephrine 幫浦滴注中', '左手 20G IV：heparin 幫浦滴注中', '鼻導管 4 L/min'],
+  slack: 2,
+  handoff: {
+    who: '轉出醫師',
+    open: '大塊肺栓塞，血壓靠升壓劑撐，那邊心臟科要做導管，葉克膜團隊也通知了。',
+    qs: [
+      { id: 'lysis', q: '有用血栓溶解劑嗎？', key: 1, a: (S) => S.hidden.lysis ? '30 分鐘前給了 alteplase 50 mg，兩小時滴完，現在還在跑。' : '沒有，術後第 5 天出血風險高，所以直接轉導管。' },
+      { id: 'pressor', q: '升壓劑濃度、速率？目標多少？', a: 'Norepinephrine 4 mg/250 mL，每小時 12 mL；平均壓 65 以上。', key: 1 },
+      { id: 'hep', q: 'Heparin 怎麼給的？', a: '5000 單位推注，接著每小時 1000 單位。', key: 1 },
+      { id: 'fluid', q: '輸液給了多少？', a: '500 mL，給完血壓沒什麼起色，就沒再給。', key: 1 },
+      { id: 'order', q: '路上可以怎麼調？', a: '醫囑單給你：平均壓<65 norepinephrine 每 5 分鐘加 2 mL/hr，最多 30；氧氣可以加到面罩。不要大量輸液，不要在車上插管，有事打給我。', key: 1, flag: 'standing' },
+      { id: 'echo', q: '心臟超音波看起來怎樣？', a: '右心室很大，左心室被壓扁。', key: 1 },
+      { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
+      { id: 'knee', q: '膝蓋傷口狀況？', a: '乾的，沒有滲血。' },
+      { id: 'weight', q: '體重多少？', a: '72 公斤。' },
+      { id: 'pt', q: '復健師今天有來嗎？', a: '……這個我不清楚。' },
+    ],
+    docs: ['轉診單', '病歷摘要', 'CT 光碟', '抽血報告', '轉院同意書'],
+  },
+  prep: [
+    { id: 'monitor', label: '接上心電監視器、血壓、血氧', min: 1, role: 'ess', why: '休克病人要持續監測。' },
+    { id: 'o2', label: '改非再吸入面罩，確認氧氣筒壓力、帶備用鋼瓶', min: 1, role: 'ess', why: '血氧 89%；低血氧會讓肺血管收縮、右心更吃力。', ref: 'L05', tube: '非再吸入面罩 15 L/min', replaces: '鼻導管' },
+    { id: 'pump', label: '確認兩台幫浦電量、藥量與管路標示', min: 1, role: 'ess', why: '升壓劑中斷血壓就崩；heparin 與升壓劑管路要分清楚。', ref: 'L05' },
+    { id: 'pads', label: '貼好電擊貼片，備好急救藥物', min: 1, role: 'ess', why: '大塊肺栓塞隨時可能心跳停止（多為 PEA）。' },
+    { id: 'eta', label: '通知接收醫院導管室與葉克膜團隊預計抵達時間', min: 1, role: 'good', why: '心跳停止時能直接上葉克膜。' },
+    { id: 'iv', label: '確認 IV 通暢、固定', min: 1, role: 'good', why: '途中要調藥、急救。', ref: 'L05' },
+    { id: 'bolus', label: '血壓低，再灌 1000 mL 輸液', min: 2, role: 'harm', why: '右心已經擴大，大量輸液會把室中膈推向左心，心輸出量反而下降。' },
+    { id: 'intub', label: '出發前先插管保護呼吸道', min: 10, role: 'harm', why: '鎮靜誘導與正壓通氣會讓右心衰竭的病人血壓崩，甚至心跳停止。' },
+    { id: 'duplex', label: '等下肢靜脈超音波做完', min: 15, role: 'over', why: '不影響治療決策，只會延誤。' },
+  ],
+  pick(S) {
+    const pool = ['hypo', 'desat', 'dau'];
+    pool.push(S.hidden.lysis ? 'bleed' : 'arrest');
+    return shuffle(S, pool);
+  },
+  setup(S) { S.hidden.lysis = S.rng() < 0.5; },
+  events: {
+    hypo: {
+      title: '血壓往下掉',
+      text: '監視器：血壓 76/48（平均壓 57），心跳 132。病人說好喘，頸靜脈鼓起。',
+      v: { hr: 132, sbp: 76, dbp: 48 },
+      acts: [
+        { id: 'check', label: '先檢查升壓劑管路與幫浦', req: 1, why: '血壓突然掉，先排除管路問題。' },
+        { id: 'up', label: '依醫囑把 norepinephrine 加 2 mL/hr', req: 1, order: 1, standing: 1, why: '升壓劑維持右心冠狀動脈灌流。' },
+        { id: 'notify', label: '通報接收醫院與轉出醫師', req: 1, why: '持續惡化要讓葉克膜團隊準備。' },
+        { id: 'flood', label: '快速灌 1000 mL 把血壓拉上來', harm: 1, why: '右心衰竭時大量輸液會讓心輸出量更差。' },
+        { id: 'flat', label: '把床放平、腳抬高', harm: 1, why: '病人很喘，平躺會更喘；抬腳等同輸液負荷。' },
+      ],
+      report: '途中血壓 76/48，依醫囑調升 norepinephrine 並通報',
+    },
+    desat: {
+      title: '血氧掉到 84%',
+      text: '病人越來越喘，每分鐘 34 次，血氧 84%，很焦躁，一直想拉掉面罩。',
+      v: { rr: 34, sp: 84, hr: 130 },
+      acts: [
+        { id: 'mask', label: '確認面罩密合、氧氣流量開到 15 L/min', req: 1, why: '先把氧氣給足。' },
+        { id: 'calm', label: '半坐臥、安撫，說明面罩的重要', req: 1, why: '焦躁增加耗氧。' },
+        { id: 'notify', label: '通報接收醫院：氧合惡化', req: 1, why: '可能需要到院就上葉克膜。' },
+        { id: 'tube', label: '給鎮靜劑，在車上插管', harm: 1, crit: 1, why: '右心衰竭病人在車上鎮靜插管，極易心跳停止；醫囑也寫明不要在車上插管。' },
+        { id: 'sedate', label: '給 midazolam 讓他安靜', harm: 1, why: '鎮靜會讓血壓與呼吸都下降。' },
+      ],
+      report: '途中血氧 84%，給足氧氣、安撫並通報',
+    },
+    bleed: {
+      title: '牙齦流血、尿變紅',
+      text: '病人嘴角有血，牙齦一直滲血；IV 注射處也在滲，尿袋的尿變成紅色。',
+      v: { hr: 128, sbp: 82, dbp: 50 },
+      acts: [
+        { id: 'press', label: '注射處加壓止血，記錄出血部位', req: 1, why: '血栓溶解劑使用中會從穿刺處滲血。' },
+        { id: 'neuro', label: '評估意識、瞳孔，排除腦出血', req: 1, why: '溶栓最嚴重的併發症是腦出血。' },
+        CALL,
+        { id: 'hold', label: '依線上醫囑暫停 heparin', req: 1, order: 1, why: '出血時要由醫師決定抗凝的取捨。' },
+        { id: 'restick', label: '拔掉滲血的 IV，換另一手重打', harm: 1, why: '溶栓中新的穿刺會再出血；能用的管路要留著。' },
+        { id: 'im', label: '肌肉注射止血針', harm: 1, why: '溶栓中不可以肌肉注射。' },
+      ],
+      report: '途中溶栓後出血（牙齦、穿刺處、血尿），加壓止血並依線上醫囑暫停 heparin',
+    },
+    arrest: {
+      title: '摸不到脈搏',
+      text: '病人突然沒反應，監視器還有心電圖波形，但摸不到脈搏、量不到血壓。',
+      v: { hr: 48, sbp: 0, dbp: 0, rr: 0, sp: 0, gcs: 'E1V1M1', rhythm: 'PEA' },
+      acts: [
+        { id: 'cpr', label: '立刻 CPR', req: 1, crit: 1, why: '無脈性電氣活動，馬上壓胸。' },
+        { id: 'epi', label: '給 epinephrine 1 mg IV，每 3–5 分鐘', req: 1, why: 'PEA 不電擊，給藥加 CPR。' },
+        { id: 'notify', label: '通報接收醫院：葉克膜團隊到急診門口等', req: 1, why: '肺栓塞心跳停止最有效的是葉克膜或溶栓。' },
+        CALL,
+        { id: 'tpa', label: '依線上醫囑給 alteplase 推注', order: 1, why: '肺栓塞造成心跳停止，可考慮急救中溶栓。' },
+        { id: 'shock', label: '先電擊', harm: 1, why: 'PEA 不是可電擊心律。' },
+      ],
+      report: '途中無脈性電氣活動，CPR、epinephrine 並通知葉克膜團隊',
+    },
+    dau: {
+      title: '女兒很自責',
+      text: '女兒哭著說：「都是我叫他多走路的……他是不是會死？要不要先停下來讓他休息？」',
+      v: {},
+      single: 1,
+      acts: [
+        { id: 'empathy', label: '同理，說明不是她的錯，接收醫院的團隊在等', req: 1, why: '安撫家屬，也說明繼續前往的必要。', ref: 'L05' },
+        { id: 'stop', label: '停車讓病人休息一下', harm: 1, why: '停車只會延誤確定性治療。' },
+        { id: 'blame', label: '跟她說術後本來就該多躺', harm: 1, why: '不實，也會加深家屬自責。' },
+      ],
+      report: '女兒自責焦慮，已同理安撫',
+    },
+  },
+  arrival: {
+    key: ['膝關節置換術後第 5 天、雙側主肺動脈栓塞合併右心擴大', 'norepinephrine 速率變化', 'heparin 劑量；有無血栓溶解劑與時間', '輸液總量（刻意限制）', '最後一組生命徵象'],
+    noise: ['復健師今天有沒有來', '女兒說他平常很愛走路', '病人是退休公務員'],
+  },
+},
+// ---------- 教案十二（新設計，醫學內容待審閱） ----------
+{
+  id: 'se', title: '癲癇重積，止住了但還沒醒', tag: '藥效會退',
+  brief: '24 歲男性，已知癲癇，最近自行停藥。在家連續抽搐，送到地區醫院時已抽了 25 分鐘，給藥後停止，但意識還沒恢復。院內沒有神經科與腦波，轉醫學中心。車程約 50 分鐘，媽媽隨車。',
+  vitals: { hr: 108, sbp: 138, dbp: 82, rr: 14, sp: 94, gcs: 'E2V2M5', rhythm: 'Sinus tachycardia' },
+  tubes: ['右手 20G IV：N/S KVO', '鼻導管 3 L/min', '口咽呼吸道已移除'],
+  slack: 2,
+  handoff: {
+    who: '轉出護理師',
+    open: '癲癇重積，抽到停了，現在在睡，你們送過去給神經科就好。',
+    qs: [
+      { id: 'bzd', q: '給了哪些止抽藥？總量多少？', a: 'Lorazepam 4 mg 兩次，最後一次 20 分鐘前。', key: 1 },
+      { id: 'second', q: '第二線藥給了嗎？', a: 'Levetiracetam 醫師有開，藥局剛送來，還沒掛。', key: 1 },
+      { id: 'glu', q: '血糖驗了嗎？', key: 1, a: (S) => S.hidden.glu ? '……好像還沒驗。' : '驗了，132。' },
+      { id: 'time', q: '幾點開始抽？抽多久？', a: '一個小時前開始，到院前抽了 25 分鐘，到院後又抽 10 分鐘才停。', key: 1 },
+      { id: 'order', q: '路上再抽怎麼辦？', a: '醫囑單給你：抽搐超過 5 分鐘給 midazolam 5 mg IV 一次。呼吸不好就打給我。', key: 1, flag: 'standing' },
+      { id: 'meds', q: '平常吃什麼藥？為什麼停？', a: 'Valproate，媽媽說他覺得吃了會胖，停了一個禮拜。', key: 1 },
+      { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
+      { id: 'inj', q: '抽搐時有撞到頭嗎？', a: '舌頭咬破，頭部沒有明顯外傷。' },
+      { id: 'drink', q: '有喝酒嗎？', a: '媽媽說沒有。' },
+      { id: 'job', q: '他在哪裡上班？', a: '……便利商店吧。' },
+    ],
+    docs: ['轉診單', '病歷摘要', '腦部 CT 光碟', '抽血報告', '轉院同意書'],
+  },
+  prep: [
+    { id: 'monitor', label: '接上心電監視器、血壓、血氧', min: 1, role: 'ess', why: '鎮靜後要監測呼吸與血氧。' },
+    { id: 'glu', label: '驗血糖', min: 1, role: 'ess', why: '低血糖是可以立刻矯正的抽搐原因，每一位抽搐病人都要驗。' },
+    { id: 'lev', label: '出發前開始滴注 levetiracetam 負荷劑量', min: 3, role: 'ess', why: 'Benzodiazepine 藥效短，途中會再抽；第二線藥要接上。' },
+    { id: 'suction', label: '備好抽吸設備並測試', min: 1, role: 'ess', why: '意識差、舌頭咬破，口水和血容易嗆入。' },
+    { id: 'o2', label: '確認氧氣筒壓力、估算用量、帶備用鋼瓶', min: 1, role: 'good', why: '再抽或呼吸抑制時要加大氧氣。', ref: 'L05' },
+    { id: 'side', label: '側躺、床欄加軟墊', min: 1, role: 'good', why: '維持呼吸道、避免抽搐時撞傷。' },
+    { id: 'bvm', label: '甦醒球放在手邊', min: 1, role: 'good', why: '再給藥後可能呼吸抑制。' },
+    { id: 'more', label: '預防性再追加 midazolam 讓他睡久一點', min: 1, role: 'harm', why: '已經給了 8 mg lorazepam，再追加容易呼吸抑制。' },
+    { id: 'mri', label: '等腦部 MRI', min: 20, role: 'over', why: '接收醫院可以做，等待只會延誤。' },
+    { id: 'tongue', label: '準備壓舌板，抽搐時塞進嘴裡', min: 1, role: 'harm', why: '會造成牙齒斷裂、阻塞呼吸道。' },
+  ],
+  pick(S) {
+    const pool = ['reseize', 'mom'];
+    pool.push(S.rng() < 0.5 ? 'resp' : 'vomit');
+    if (S.hidden.glu && !S.prep.has('glu')) pool.push('hypog');
+    return shuffle(S, pool);
+  },
+  setup(S) { S.hidden.glu = S.rng() < 0.5; },
+  events: {
+    reseize: {
+      title: '又開始抽搐',
+      text: (S) => S.prep.has('lev') ? '病人突然雙眼上吊、四肢抽動，大約 3 分鐘後還在抽。' : '病人突然雙眼上吊、四肢抽動，已經抽了 5 分鐘還沒停。第二線藥還沒給。',
+      v: { hr: 136, sbp: 160, dbp: 96, sp: 88, gcs: 'E1V1M3' },
+      acts: [
+        { id: 'protect', label: '側躺、移開危險物、記錄開始時間', req: 1, why: '先顧安全與呼吸道，記錄時間才知道何時給藥。' },
+        { id: 'o2', label: '給氧，必要時抽吸', req: 1, why: '血氧 88%。' },
+        { id: 'mid', label: '依醫囑給 midazolam 5 mg IV', req: 1, order: 1, standing: 1, why: '超過 5 分鐘的抽搐要給藥。' },
+        { id: 'notify', label: '通報接收醫院', req: 1, why: '持續抽搐可能要到院插管、上連續藥物。' },
+        { id: 'hold', label: '壓住手腳不讓他抽', harm: 1, why: '可能造成骨折或肌肉損傷。' },
+        { id: 'mouth', label: '塞東西到嘴裡防咬舌', harm: 1, crit: 1, why: '會阻塞呼吸道、斷牙。' },
+      ],
+      report: '途中再次抽搐，側躺給氧並依醫囑給 midazolam 5 mg',
+    },
+    resp: {
+      title: '呼吸變慢',
+      text: '病人打鼾很大聲，呼吸每分鐘 7 次，血氧 85%，叫不醒。',
+      v: { rr: 7, sp: 85, gcs: 'E1V1M4' },
+      acts: [
+        { id: 'jaw', label: '抬下巴推下顎，打開呼吸道', req: 1, why: '鎮靜後舌根後倒造成阻塞。' },
+        { id: 'bvm', label: '用甦醒球輔助通氣', req: 1, why: '呼吸每分鐘 7 次，需要協助通氣。' },
+        { id: 'notify', label: '通報轉出醫師與接收醫院', req: 1, why: '可能需要到院插管。' },
+        { id: 'more', label: '他在打鼾表示睡得很好，繼續觀察', harm: 1, crit: 1, why: '打鼾是呼吸道阻塞的徵象。' },
+        { id: 'bzd', label: '再給一劑 midazolam 預防再抽', harm: 1, why: '會讓呼吸抑制更嚴重。' },
+      ],
+      report: '途中鎮靜後呼吸抑制（每分鐘 7 次），打開呼吸道並以甦醒球輔助',
+    },
+    vomit: {
+      title: '嘴裡有嘔吐物',
+      text: '病人突然嘔吐，嘴巴裡都是嘔吐物和血，發出咕嚕聲。',
+      v: { sp: 89, rr: 22 },
+      acts: [
+        { id: 'side', label: '立刻側躺', req: 1, why: '讓嘔吐物流出，避免吸入。' },
+        { id: 'suc', label: '抽吸口腔', req: 1, why: '清除呼吸道。' },
+        { id: 'listen', label: '聽診、看血氧，記錄可能吸入', req: 1, why: '吸入性肺炎要到院追蹤。' },
+        { id: 'water', label: '給他喝水漱口', harm: 1, why: '意識差，喝水會嗆。' },
+      ],
+      report: '途中嘔吐，側躺並抽吸，記錄可能吸入',
+    },
+    hypog: {
+      title: '冒冷汗、心跳變快',
+      text: '病人全身冒冷汗，心跳 128，比剛剛更叫不醒，手在發抖。',
+      v: { hr: 128, gcs: 'E1V2M4' },
+      acts: [
+        { id: 'glu', label: '馬上驗血糖', req: 1, why: '出發前沒驗血糖；這些症狀要先排除低血糖。' },
+        CALL,
+        { id: 'd50', label: '依線上醫囑給 50% 葡萄糖 IV', req: 1, order: 1, why: '血糖 48，低血糖會讓病人一直抽、一直不醒。' },
+        { id: 'tell', label: '通報接收醫院並記錄', req: 1, why: '交班時要說明。' },
+        { id: 'oral', label: '餵他喝糖水', harm: 1, crit: 1, why: '意識差，口服會嗆入。' },
+      ],
+      report: '途中發現低血糖（48），依線上醫囑給 50% 葡萄糖',
+    },
+    mom: {
+      title: '媽媽要餵藥',
+      text: '媽媽拿出他平常吃的藥：「我把他的藥帶來了，現在讓他吞一顆，是不是就不會再抽？」',
+      v: {},
+      acts: [
+        { id: 'no', label: '不給口服藥，說明意識差會嗆入', req: 1, why: '意識差吞嚥不安全。' },
+        { id: 'keep', label: '請媽媽把藥帶著，到院交給醫師', req: 1, why: '平常的藥物資訊對接收醫院很重要。' },
+        { id: 'pill', label: '磨碎配一點水灌進去', harm: 1, why: '意識差容易嗆入。' },
+      ],
+      report: '媽媽要餵口服藥，已說明並請其攜帶到院',
+    },
+  },
+  arrival: {
+    key: ['癲癇病史、自行停用 valproate 一週', '抽搐開始時間與總時間', 'Benzodiazepine 總量、第二線藥是否已給', '血糖值', '途中有無再抽、呼吸狀況', '最後一組生命徵象'],
+    noise: ['他在便利商店上班', '媽媽說他最近很少回家', '路上有下雨'],
+  },
+},
+// ---------- 教案十三（新設計，醫學內容待審閱） ----------
+{
+  id: 'op', title: '有機磷農藥中毒', tag: '先除污再上車',
+  brief: '48 歲男性，與太太吵架後在田裡喝下有機磷農藥，約 1 小時半前。地區醫院給了 atropine，仍口水多、喘、肺部濕囉音，衣服還有農藥味。院內加護病房滿床，轉醫學中心。車程約 40 分鐘，太太隨車。',
+  vitals: { hr: 58, sbp: 102, dbp: 64, rr: 28, sp: 90, gcs: 'E3V4M6', rhythm: 'Sinus bradycardia' },
+  tubes: ['右手 18G IV：N/S 100 mL/hr', '非再吸入面罩 15 L/min', '鼻胃管：已反抽'],
+  slack: 2,
+  handoff: {
+    who: '轉出醫師',
+    open: '有機磷中毒，atropine 給了，ICU 滿了，送過去。',
+    qs: [
+      { id: 'atro', q: 'Atropine 給了多少？目標是什麼？', a: '總共 12 mg；目標是肺部沒有囉音、心跳 80 以上、收縮壓 80 以上。現在肺還是濕的。', key: 1 },
+      { id: 'supply', q: 'Atropine 帶了多少？', a: '我們藥局只剩 10 支（每支 0.5 mg），都給你。', key: 1 },
+      { id: 'decon', q: '除污了嗎？衣服換了沒？', a: '還沒，太忙了，衣服還是他自己的。', key: 1 },
+      { id: 'what', q: '喝的是什麼農藥？喝多少？', a: '太太帶了瓶子來，有機磷類，大概喝了半瓶。', key: 1 },
+      { id: 'order', q: '路上要給 atropine 怎麼給？', a: '醫囑單給你：肺有囉音或心跳<80，atropine 每 5 分鐘給，劑量加倍（2、4、8 mg）。其他打給我。', key: 1, flag: 'standing' },
+      { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
+      { id: 'suicide', q: '有自殺意念嗎？', a: '他說不想活了，太太說最近欠債。', key: 1 },
+      { id: 'che', q: '膽鹼酯酶抽了嗎？', a: '抽了，報告還沒出來。' },
+      { id: 'pam', q: 'Pralidoxime 有給嗎？', a: '我們沒有這個藥。' },
+      { id: 'farm', q: '他種什麼？', a: '……好像是高麗菜。' },
+    ],
+    docs: ['轉診單', '病歷摘要', '農藥瓶照片', '抽血報告', '轉院同意書'],
+  },
+  prep: [
+    { id: 'monitor', label: '接上心電監視器、血壓、血氧', min: 1, role: 'ess', why: '心跳慢、呼吸衰竭風險高。' },
+    { id: 'decon', label: '脫掉衣物裝袋密封、清洗皮膚', min: 3, role: 'ess', why: '衣物與皮膚上的農藥會持續吸收，也會讓密閉車廂裡的隨車人員中毒。' },
+    { id: 'ppe', label: '穿戴手套、隔離衣', min: 1, role: 'ess', why: '接觸分泌物與嘔吐物也會中毒。' },
+    { id: 'atro', label: '向藥局多要 atropine，確認夠車程使用', min: 2, role: 'ess', why: '劑量加倍給法，10 支（5 mg）可能一次就用完。', ref: 'L05' },
+    { id: 'suction', label: '備好抽吸設備並測試', min: 1, role: 'ess', why: '支氣管分泌物多，抽吸是維持呼吸道的關鍵。' },
+    { id: 'o2', label: '確認氧氣筒壓力、估算用量、帶備用鋼瓶', min: 1, role: 'good', why: '高流量氧氣用量大。', ref: 'L05' },
+    { id: 'vent', label: '車窗留縫、開抽風', min: 1, role: 'good', why: '減少車廂內揮發的農藥。' },
+    { id: 'emesis', label: '先催吐', min: 1, role: 'harm', why: '意識不清會吸入；有機溶劑吸入會造成嚴重肺炎。' },
+    { id: 'lavage', label: '出發前先洗胃', min: 15, role: 'over', why: '喝下超過 1 小時，洗胃效益低，延誤轉送且有吸入風險。' },
+    { id: 'che', label: '等膽鹼酯酶報告', min: 20, role: 'over', why: '臨床已可診斷，報告不影響處置。' },
+  ],
+  pick(S) {
+    const pool = ['wet', 'wife'];
+    pool.push(S.prep.has('decon') ? 'resp' : 'crew');
+    if (!S.prep.has('atro')) pool.push('short');
+    else if (S.rng() < 0.5) pool.push('delir');
+    return shuffle(S, pool);
+  },
+  setup() {},
+  events: {
+    wet: {
+      title: '口水一直流、肺部咕嚕聲',
+      text: '病人口水一直流，聽診兩側濕囉音，心跳 54，血氧 87%。',
+      v: { hr: 54, sp: 87, rr: 30 },
+      acts: [
+        { id: 'suc', label: '抽吸口腔分泌物', req: 1, why: '先清呼吸道。' },
+        { id: 'atro', label: '依醫囑給 atropine，劑量加倍', req: 1, order: 1, standing: 1, why: '目標是肺部乾、心跳 80 以上；給到有效為止。' },
+        { id: 'record', label: '記錄劑量、時間與每次的反應', req: 1, why: 'atropine 用量是到院交班的關鍵。' },
+        { id: 'stopat', label: '心跳變快就不敢再給 atropine', harm: 1, why: '心跳快不是停藥理由；肺部濕囉音才是判斷標準。' },
+        { id: 'furo', label: '肺水腫，給 furosemide', harm: 1, why: '這是支氣管分泌物，不是心因性肺水腫。' },
+      ],
+      report: '途中分泌物多、肺部濕囉音，依醫囑加倍給 atropine 並抽吸',
+    },
+    crew: {
+      title: '你頭暈想吐',
+      text: '出發十幾分鐘，你覺得頭暈、噁心、視線有點模糊。車廂裡一股農藥味，司機也說不舒服。',
+      v: {},
+      acts: [
+        { id: 'air', label: '打開車窗、開抽風', req: 1, why: '降低車廂內的農藥濃度。' },
+        { id: 'bag', label: '把病人衣物脫下裝袋密封，戴好手套', req: 1, why: '去除污染源。' },
+        { id: 'notify', label: '通報接收醫院與單位：隨車人員有中毒症狀', req: 1, why: '人員安全；司機不適要評估能否繼續駕駛。' },
+        { id: 'endure', label: '忍一下，快到了', harm: 1, why: '隨車人員倒下，病人就沒人照顧。' },
+      ],
+      report: '途中隨車人員出現中毒症狀，已通風、除污並通報',
+    },
+    resp: {
+      title: '呼吸越來越淺',
+      text: '病人呼吸變淺、說話越來越小聲，手抬不起來，血氧 86%。',
+      v: { rr: 32, sp: 86 },
+      acts: [
+        { id: 'bvm', label: '甦醒球輔助通氣', req: 1, why: '呼吸肌無力造成呼吸衰竭。' },
+        { id: 'suc', label: '抽吸分泌物', req: 1, why: '分泌物會讓通氣更差。' },
+        { id: 'notify', label: '通報接收醫院準備插管與呼吸器', req: 1, why: '到院就要插管。' },
+        { id: 'sux', label: '請醫師用 succinylcholine 插管', harm: 1, why: '有機磷中毒會延長 succinylcholine 的作用時間。' },
+      ],
+      report: '途中呼吸肌無力、血氧 86%，甦醒球輔助並通報準備插管',
+    },
+    short: {
+      title: 'Atropine 快用完了',
+      text: '你發現帶來的 atropine 只剩 2 支，病人肺部還是濕的。',
+      v: { hr: 56, sp: 88 },
+      acts: [
+        CALL,
+        { id: 'notify', label: '通報接收醫院準備大量 atropine', req: 1, why: '讓接收醫院一到就能接著給。' },
+        { id: 'use', label: '剩下的照醫囑給，記錄總量', req: 1, why: '不要因為快沒了就省著不給。' },
+        { id: 'save', label: '先省著，等更嚴重再給', harm: 1, why: '分泌物多就要給，延遲會呼吸衰竭。' },
+      ],
+      report: '途中 atropine 不足，已請示並通報接收醫院備藥',
+    },
+    delir: {
+      title: '病人躁動、皮膚發燙',
+      text: '病人開始躁動、亂抓管路，皮膚又熱又乾，瞳孔放大，心跳 138，肺部已經乾了。',
+      v: { hr: 138, sbp: 128, dbp: 78, gcs: 'E4V3M6' },
+      acts: [
+        { id: 'hold', label: '暫停 atropine，記錄', req: 1, why: '肺部乾、皮膚乾熱、瞳孔大、躁動是 atropine 過量。' },
+        { id: 'protect', label: '保護管路，安撫並防跌落', req: 1, why: '避免拔管。' },
+        { id: 'notify', label: '通報轉出醫師', req: 1, why: '需要調整醫囑。' },
+        { id: 'more', label: '躁動是中毒症狀，再加 atropine', harm: 1, why: '這是 atropine 過量，再給會更嚴重。' },
+      ],
+      report: '途中出現 atropine 過量徵象，已暫停並通報',
+    },
+    wife: {
+      title: '太太一直道歉',
+      text: '太太哭著說：「都是我跟他吵架……他剛剛說到醫院也要再喝。」',
+      v: {},
+      acts: [
+        { id: 'empathy', label: '同理太太，不責怪', req: 1, why: '家屬也需要支持。', ref: 'L05' },
+        { id: 'safe', label: '記錄自殺意念，交班時提醒接收醫院防範', req: 1, why: '自殺風險要列入交班，到院要有人看顧。' },
+        { id: 'scold', label: '請她不要再刺激病人', harm: 1, why: '責怪家屬沒有幫助。' },
+      ],
+      report: '太太透露病人仍有自殺意念，已記錄並列入交班',
+    },
+  },
+  arrival: {
+    key: ['有機磷農藥、喝下時間與量（瓶子照片）', 'atropine 總量與最後劑量、目前肺部狀況', '除污情形（衣物已裝袋）', '自殺意念，需看顧', '最後一組生命徵象'],
+    noise: ['他種高麗菜', '太太說最近欠債', '膽鹼酯酶報告還沒出來'],
+  },
+},
+// ---------- 教案十四（改編，醫學內容待審閱） ----------
+{
+  id: 'pph', title: '產後大出血', tag: '邊止血邊走',
+  brief: '33 歲女性，第二胎，在婦產科診所自然產後 1 小時，子宮收縮不良持續出血，估計失血 1500 mL。診所已給子宮收縮劑與輸液，沒有血庫與開刀房，轉醫學中心。車程約 30 分鐘，先生隨車，寶寶留在診所。',
+  vitals: { hr: 128, sbp: 88, dbp: 52, rr: 24, sp: 96, gcs: 'E4V5M6', rhythm: 'Sinus tachycardia' },
+  tubes: ['右手 18G IV：oxytocin 滴注中', '左手 18G IV：乳酸林格氏液 全速', '尿管：1 小時 20 mL'],
+  slack: 2,
+  handoff: {
+    who: '診所醫師',
+    open: '產後大出血，子宮收不好，我們這裡沒有血，快送。',
+    qs: [
+      { id: 'loss', q: '失血估計多少？怎麼算的？', a: '秤產墊大概 1500 mL，還在流。', key: 1 },
+      { id: 'utero', q: '子宮收縮劑給了什麼？', a: 'Oxytocin 10 單位肌肉注射，接著 20 單位泡在 500 mL 滴。', key: 1 },
+      { id: 'txa', q: 'TXA 給了嗎？', a: '診所沒有。', key: 1 },
+      { id: 'blood', q: '有備血嗎？接收醫院知道嗎？', a: '血型 O 型，接收醫院已經啟動大量輸血。', key: 1 },
+      { id: 'order', q: '路上要給藥怎麼辦？', a: '醫囑單給你：持續按摩子宮，oxytocin 可以加快到每小時 125 mL。其他藥打給我。', key: 1, flag: 'standing' },
+      { id: 'hx', q: '有氣喘、高血壓嗎？', key: 1, a: (S) => S.hidden.asthma ? '有氣喘，偶爾要用吸入劑。' : '都沒有。' },
+      { id: 'placenta', q: '胎盤完整嗎？有撕裂傷嗎？', a: '胎盤看起來完整，會陰撕裂已縫合。', key: 1 },
+      { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
+      { id: 'baby', q: '寶寶多重？', a: '3200 公克，很健康。' },
+      { id: 'name', q: '寶寶取名字了嗎？', a: '……先生說還沒。' },
+    ],
+    docs: ['轉診單', '病歷摘要', '產程紀錄', '抽血報告', '轉院同意書'],
+  },
+  prep: [
+    { id: 'monitor', label: '接上心電監視器、血壓、血氧', min: 1, role: 'ess', why: '出血性休克要持續監測。' },
+    { id: 'massage', label: '持續按摩子宮底，交接由誰負責', min: 1, role: 'ess', why: '子宮收縮不良是最常見原因，按摩在路上也不能停。' },
+    { id: 'oxy', label: '確認 oxytocin 滴注速率與管路標示', min: 1, role: 'ess', why: '子宮收縮劑是第一線治療。' },
+    { id: 'iv', label: '確認兩條大號 IV 通暢、固定', min: 1, role: 'ess', why: '大量輸血需要管路。', ref: 'L05' },
+    { id: 'warm', label: '保暖、輸液加溫', min: 1, role: 'good', why: '失溫會讓凝血功能變差。', ref: 'L05' },
+    { id: 'o2', label: '確認氧氣筒壓力、估算用量、帶備用鋼瓶', min: 1, role: 'good', why: '休克要給氧。', ref: 'L05' },
+    { id: 'pad', label: '帶產墊與秤，持續估算失血量', min: 1, role: 'good', why: '失血量是到院交班的關鍵數字。' },
+    { id: 'flood', label: '晶體液再灌 2000 mL', min: 2, role: 'harm', why: '大量晶體液會稀釋凝血因子；出血性休克要輸血。' },
+    { id: 'pack', label: '自己先做陰道紗布填塞', min: 5, role: 'harm', why: '沒有找出出血原因前盲目填塞，可能掩蓋出血；應由產科處理。' },
+    { id: 'wait', label: '等診所叫血送來再走', min: 20, role: 'over', why: '接收醫院已啟動大量輸血，等血只會延誤止血。' },
+  ],
+  pick(S) {
+    const pool = ['bleed', 'shock', 'hus'];
+    if (S.rng() < 0.5) pool.push('cold');
+    return shuffle(S, pool);
+  },
+  setup(S) { S.hidden.asthma = S.rng() < 0.4; },
+  events: {
+    bleed: {
+      title: '又一陣大量出血',
+      text: (S) => S.prep.has('massage') ? '產墊又濕透了，摸子宮底軟軟的、在肚臍上方。' : '出發後沒有人按摩子宮，產墊很快濕透，摸子宮底軟軟的、在肚臍上方。',
+      v: { hr: 136, sbp: 82, dbp: 48 },
+      acts: (S) => [
+        { id: 'massage', label: '用力按摩子宮底', req: 1, why: '讓子宮收縮止血。' },
+        { id: 'oxy', label: '依醫囑把 oxytocin 加快', req: 1, order: 1, standing: 1, why: '加強子宮收縮。' },
+        CALL,
+        S.hidden.asthma
+          ? { id: 'miso', label: '依線上醫囑給 misoprostol 800 mcg 塞肛', req: 1, order: 1, why: '第二線子宮收縮劑；病人有氣喘，不能用 carboprost。' }
+          : { id: 'carbo', label: '依線上醫囑給 carboprost 250 mcg 肌肉注射', req: 1, order: 1, why: '第二線子宮收縮劑。' },
+        S.hidden.asthma
+          ? { id: 'carbo', label: '給 carboprost 250 mcg 肌肉注射', harm: 1, crit: 1, why: '病人有氣喘，carboprost 會造成嚴重支氣管痙攣。' }
+          : { id: 'pull', label: '用力拉扯臍帶殘端看有沒有東西', harm: 1, why: '可能造成子宮外翻。' },
+      ],
+      report: (S) => S.hidden.asthma ? '途中再次大量出血，按摩子宮、加快 oxytocin，並依線上醫囑給 misoprostol（有氣喘）' : '途中再次大量出血，按摩子宮、加快 oxytocin，並依線上醫囑給 carboprost',
+    },
+    shock: {
+      title: '意識變差',
+      text: '病人臉色蒼白、說話含糊，心跳 142，血壓 74/40。',
+      v: { hr: 142, sbp: 74, dbp: 40, gcs: 'E3V4M6' },
+      acts: [
+        { id: 'notify', label: '通報接收醫院：血一到就輸，請產科在門口等', req: 1, why: '確定性治療是輸血與止血。' },
+        { id: 'flat', label: '平躺、給氧', req: 1, why: '維持腦部灌流與氧合。' },
+        { id: 'vs', label: '每 3 分鐘量血壓，記錄失血量', req: 1, why: '追蹤變化。' },
+        { id: 'flood', label: '晶體液再灌 2000 mL', harm: 1, why: '大量晶體液會稀釋凝血因子、加重出血。' },
+        { id: 'pressor', label: '自行開始升壓劑', harm: 1, why: '出血性休克先止血、輸血；升壓劑要有醫囑。' },
+      ],
+      report: '途中出血性休克（74/40），通報接收醫院準備輸血與產科',
+    },
+    cold: {
+      title: '全身發抖',
+      text: '病人全身發抖，牙齒打顫，耳溫 35.3 度。',
+      v: { hr: 134 },
+      acts: [
+        { id: 'warm', label: '蓋保暖毯、換掉濕的產墊與衣物', req: 1, why: '失溫會讓凝血更差。' },
+        { id: 'fluid', label: '輸液改用加溫', req: 1, why: '減少熱量流失。' },
+        { id: 'ac', label: '把冷氣開強，以免她流汗', harm: 1, why: '會讓失溫更嚴重。' },
+      ],
+      report: '途中失溫（35.3 度），已保暖並加溫輸液',
+    },
+    hus: {
+      title: '先生要回診所',
+      text: '先生很慌：「寶寶一個人在診所，我可不可以在下一個路口下車回去？她會不會沒事？」',
+      v: {},
+      acts: [
+        { id: 'empathy', label: '同理，說明太太需要他在醫院簽同意書', req: 1, why: '接收醫院可能需要緊急手術同意。', ref: 'L05' },
+        { id: 'phone', label: '協助他打電話給家人去照顧寶寶', req: 1, why: '解決他的擔憂，讓他能留下。' },
+        { id: 'stop', label: '停車讓他下車', harm: 1, why: '停車延誤轉送，也少了能簽同意書的人。' },
+      ],
+      report: '先生擔心寶寶想下車，已協助聯絡家人照顧並陪同到院',
+    },
+  },
+  arrival: {
+    key: ['產後時間、失血量估計與方法', '子宮收縮劑種類、劑量與時間', '氣喘病史（影響第二線子宮收縮劑）', '胎盤完整、撕裂傷已縫合', '最後一組生命徵象'],
+    noise: ['寶寶 3200 公克', '寶寶名字還沒取', '先生是第一次跟救護車'],
+  },
+},
 ];
 
 // 通用事件：隨機疊加在任何教案上
@@ -1828,8 +2279,8 @@ const DIFFS = {
   hard: { name: '挑戰', sec: 40, harm: 9, hint: 0, uni: 1, slack: -1, desc: '作答 40 秒、陷阱全出、必有額外突發狀況' },
 };
 // 教案分類與星等（教案本身的難度，與上面的難易度設定分開）
-const SYS = [['心臟血管', ['stemi', 'aod']], ['神經', ['cva', 'psy']], ['創傷', ['stab', 'pelvis', 'burn']], ['感染與呼吸', ['flu', 'sepsis']], ['婦產', ['pree']]];
-const STARS = { cva: 2, stab: 2, psy: 3, flu: 3, stemi: 2, aod: 3, pelvis: 2, sepsis: 2, pree: 3, burn: 3 };
+const SYS = [['心臟血管', ['stemi', 'aod', 'pe']], ['神經', ['cva', 'psy', 'se']], ['創傷', ['stab', 'pelvis', 'burn']], ['感染與呼吸', ['flu', 'sepsis']], ['中毒', ['op']], ['婦產', ['pree', 'pph']]];
+const STARS = { cva: 2, stab: 2, psy: 3, flu: 3, stemi: 2, aod: 3, pelvis: 2, sepsis: 2, pree: 3, burn: 3, pe: 3, se: 2, op: 3, pph: 2 };
 const pref = { role: 'rn', diff: 'std' };
 // 出發前的時間預算：關鍵問題、清點與索取文件、必要與建議的準備都做完所需的時間，再加教案的緩衝
 function budget(c) {
@@ -2876,7 +3327,7 @@ function make3D(T, MD, SU) {
   // ================= 病人：半坐臥在擔架上，蓋被、繫肩帶 =================
   const PSKIN = { normal: '#f1c7a5', pale: '#ece6df', cyan: '#bfcde2', flush: '#f2a08f', arrest: '#cfcfcf' };
   const ptStyles = { cva: { hair: '#9b958f' }, stab: { hair: '#1c1714' }, psy: { hair: '#231d19' }, flu: { hair: '#3b2c22' },
-    stemi: { hair: '#5a544e' }, aod: { hair: '#2a2420' }, pelvis: { hair: '#1c1714' }, sepsis: { hair: '#b0aaa4', f: 1 }, pree: { hair: '#1f1a17', f: 1, preg: 1 }, burn: { hair: '#231d19', skin: '#eba58f', burn: 1 } };
+    stemi: { hair: '#5a544e' }, aod: { hair: '#2a2420' }, pelvis: { hair: '#1c1714' }, sepsis: { hair: '#b0aaa4', f: 1 }, pree: { hair: '#1f1a17', f: 1, preg: 1 }, burn: { hair: '#231d19', skin: '#eba58f', burn: 1 }, pe: { hair: '#8a847e' }, se: { hair: '#1a1512' }, op: { hair: '#3a332d' }, pph: { hair: '#2a211c', f: 1 } };
   // 病人建模：同一套流程可以做男性或女性病人（依教案切換）
   function buildPatient(gl, o) {
     const pt = new T.Group(); top.add(pt);
@@ -3046,7 +3497,7 @@ function make3D(T, MD, SU) {
   fams.stab.userData.col('Purple', '#4d5b73');
   fams.flu.userData.col('White', '#c98d6f'); fams.flu.userData.col('Orange', '#3b4a63'); fams.flu.userData.col('Hair_Blond', '#3b2a20');
   let fam = fams.cva;
-  const FAMOF = { stemi: 'cva', aod: 'flu', pelvis: 'stab', sepsis: 'flu', pree: 'stab', burn: 'cva' };
+  const FAMOF = { stemi: 'cva', aod: 'flu', pelvis: 'stab', sepsis: 'flu', pree: 'stab', burn: 'cva', pe: 'flu', se: 'cva', op: 'cva', pph: 'stab' };
   // 工作人員：刷手服，站在擔架另一側，播放待機呼吸動作
   const staff = prep(MD.wc.scene, 1.62); scene.add(staff);
   staff.position.set(0.3, 0, -0.66); staff.rotation.y = -0.15;
