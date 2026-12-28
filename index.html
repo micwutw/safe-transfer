@@ -3390,14 +3390,37 @@ function renderOralPanel() {
       <p class="hint">像真的交班一樣，用 SBAR 講給接收醫院護理師聽：狀況、背景、評估、建議。${can ? '按開始錄音後直接講，講完按停止；辨識有錯可以直接改字。' : '這個瀏覽器不支援語音辨識，請直接打字。'}</p>
       <textarea id="oralTxt" rows="7" style="width:100%;font-size:16px;line-height:1.6;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit" placeholder="例：這位是 52 歲男性，A 型主動脈剝離……">${esc(A.txt)}</textarea>
       <div class="row" style="margin-top:8px">${can ? '<button class="go" type="button" id="recBtn">開始錄音</button>' : ''}<span class="hint" id="recHint">${esc(String(A.txt.length))} 字</span></div>
-      <p class="note">逐字稿只用來在這台裝置上評分，不會上傳。</p></div>
+      <label class="practice" style="font-weight:500"><input type="checkbox" id="aiOk"${A.ai === false ? '' : ' checked'}> 送 AI 評分（逐字稿會傳給 Google Gemini，請勿講真實病人資料）</label></div>
     <div class="tiles">${tile('hand', '當面點交文件袋', '拖給接收醫院的人，或點一下', A.hand, 'data-h')}</div>
     <div class="row"><button class="go" type="button" id="fin" style="flex:1">交班完成</button></div>`;
   bindArrModes();
   $('oralTxt').oninput = () => { A.txt = $('oralTxt').value; $('recHint').textContent = A.txt.length + ' 字'; };
   if (can) { $('recBtn').onclick = () => { if (rec) stopRec(); else if (!startRec()) $('recHint').textContent = '無法啟動錄音，請改用打字。'; renderRecBtn(); }; renderRecBtn(); }
   bindTiles('[data-h]', () => A.hand, () => { A.hand = !A.hand; if (A.hand) say('接收醫院護理師', '文件收到，謝謝。', 'staff'); renderOralPanel(); });
-  $('fin').onclick = () => { stopRec(); A.txt = $('oralTxt').value; oralGrade(); finish(); };
+  $('aiOk').onchange = () => { A.ai = $('aiOk').checked; };
+  $('fin').onclick = () => { stopRec(); A.txt = $('oralTxt').value; A.ai = $('aiOk').checked; oralGrade(); finish(); if (A.ai && COLLECT_URL && A.txt.trim().length >= 10) aiGrade(); };
+}
+// AI 評分：逐字稿送成績收集程式，由它呼叫 Gemini；失敗就只留關鍵詞評分
+function aiGrade() {
+  const A = S.arr, c = S.c, v = S.v, box = () => $('aiBox');
+  const show = (h) => { if (box()) box().innerHTML = h; };
+  show('<p class="hint">AI 評分中……（約 3–5 秒）</p>');
+  const body = { k: 'oral', v: RULES, case: c.id, title: c.title, brief: c.brief, txt: A.txt,
+    keys: A.items.filter((x) => x.key).map((x) => x.t), events: S.timeline.filter((t) => t.sc != null).map((t) => t.t),
+    vitals: `HR ${v.hr}、BP ${v.sbp}/${v.dbp}、RR ${v.rr}、SpO2 ${v.sp}%、${v.gcs || ''}` };
+  fetch(COLLECT_URL, { method: 'POST', credentials: 'omit', body: JSON.stringify(body) })
+    .then((r) => r.json())
+    .then((r) => {
+      if (!r.ok) { show(`<p class="hint">AI 評分暫時無法使用（${esc(r.err || '')}），以上為關鍵詞評分。</p>`); return; }
+      const li = (a) => a.map((x) => `<li>${esc(x)}</li>`).join('');
+      show(`<h3>AI 評語　<b style="color:var(--redk)">${esc(r.score)}／10</b></h3>
+        <p>${esc(r.feedback)}</p>
+        <p class="note">順序：${esc(r.order)}<br>清楚程度：${esc(r.clarity)}</p>
+        ${r.errors.length ? `<p class="note" style="color:var(--bad)">可能講錯：</p><ul class="fb">${li(r.errors)}</ul>` : ''}
+        ${r.missing.length ? `<p class="note">漏掉：</p><ul class="fb">${li(r.missing)}</ul>` : ''}
+        <p class="note">AI 評語僅供參考（模型 ${esc(r.model || '')}），可能誤判語音辨識的錯字。</p>`);
+    })
+    .catch(() => show('<p class="hint">AI 評分連線失敗，以上為關鍵詞評分。</p>'));
 }
 // 口頭交班評分：講到的重點算「要講」，SBAR 少的段落列入檢討
 function oralGrade() {
@@ -3493,7 +3516,7 @@ function renderResult(r) {
     ${S.arr.mode === 'oral' ? `<div class="card" style="margin-top:12px"><h2>口頭交班</h2>
       <div class="chips" style="margin:6px 0">${(S.arr.sbar || []).map((p) => `<span class="chip ${p.ok ? 'ok' : 'miss'}">${p.k} ${p.name}${p.ok ? ' ✓' : ' ✗'}</span>`).join('')}</div>
       <div class="chips" style="margin:6px 0">${S.arr.items.filter((x) => x.key).map((x) => `<span class="chip ${S.arr.ch.has(S.arr.items.indexOf(x)) ? 'ok' : 'miss'}">${esc(x.t)}</span>`).join('')}</div>
-      <p class="note">你的逐字稿：${esc(S.arr.txt || '（沒有內容）')}</p></div>` : ''}
+      <p class="note">你的逐字稿：${esc(S.arr.txt || '（沒有內容）')}</p><div id="aiBox"></div></div>` : ''}
     <div class="card" style="margin-top:12px"><h2>這一趟的經過</h2>
       <ul class="tl">${S.timeline.map((t) => `<li><span>${Math.round(t.m)} 分</span><div>${esc(t.t)}${t.sc != null ? `　<b style="color:${t.sc >= .99 ? 'var(--ok)' : t.sc >= .5 ? 'var(--warn)' : 'var(--bad)'}">${t.sc >= .99 ? '處理得很好' : t.sc >= .5 ? '部分做到' : '處理不當'}</b>` : ''}</div></li>`).join('')}</ul>
       <p class="note">每次的事件、順序、交班漏掉的文件都不一樣，再玩一次會遇到不同狀況。</p>
