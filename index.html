@@ -137,6 +137,7 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .qcard[data-dir=y] .stamp.y,.qcard[data-dir=n] .stamp.n{opacity:1}
 .deck .under{position:absolute;inset:8px 8px -6px;background:var(--card);border-radius:16px;z-index:-1}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
+.arrmode{margin:6px 0 8px}
 .chip{font-size:14px;border-radius:999px;padding:4px 12px;background:var(--bg);border:1px solid var(--line);min-height:34px}
 .chip.ok{border-color:var(--ok);color:var(--ok)}
 .chip.miss{border-color:var(--bad);color:var(--bad);font-weight:700}
@@ -2682,6 +2683,65 @@ const UNI = {
   },
 };
 
+// ===== 口頭交班：逐字稿比對到院交班重點與 SBAR 結構 =====
+// 不靠 AI：把每個交班重點拆成詞，逐字稿講到一半以上的詞就算有交代；數字、藥名照字面比對
+const ORAL_STOP = /^(與|和|及|或|的|是否|有無|與否|情形|變化|時間|最後|一組|目前|狀況|已|沒有|有|方法|種類|次數|名稱|劑量|速率|途中|已給|給藥|部位|原因)$/;
+// 口語常見的說法；左邊是交班重點裡的寫法
+const ORAL_SYN = {
+  生命徵象: ['血壓', '心跳', '心率', '血氧', '呼吸', '脈搏', '體溫', 'GCS', '意識'],
+  心跳: ['心率', '脈搏', 'HR', 'heart rate'], 血壓: ['BP', '收縮壓', '舒張壓'], 血氧: ['SpO2', '飽和度', '含氧'],
+  意識: ['GCS', '昏迷指數', '清醒', '叫得醒', '嗜睡'], 過敏: ['過敏'], 用藥: ['吃藥', '服藥', '藥物'],
+  身分: ['歲', '先生', '女士', '男性', '女性', '阿伯', '阿嬤'], 轉診目的: ['轉來', '轉過來', '要做', '安排'],
+  抗凝血劑: ['warfarin', 'apixaban', '抗凝', '保栓通', '可邁丁'], 抗血小板: ['aspirin', 'clopidogrel', '阿斯匹靈', '保栓通'],
+  輸血: ['血袋', 'pRBC', '紅血球'], 輸液: ['點滴', '生理食鹽水', 'N/S', 'LR', '林格'],
+  氧氣: ['O2', '面罩', '鼻導管'], 插管: ['氣管內管', 'ETT', 'endo'], 尿量: ['尿', 'urine'],
+};
+function oralTerms(t) {
+  return String(t).replace(/（[^）]*）|\([^)]*\)/g, (m) => ' ' + m.slice(1, -1) + ' ')
+    .split(/[、，,；;：:\s／/。]+|與|和|及|並|後|依/)
+    // 中英混在一起的片段拆開：藥名單獨比對
+    .flatMap((x) => x.match(/[A-Za-z][A-Za-z0-9.-]*|\d+(?:\.\d+)?(?:\/\d+)?\s*(?:mg|mL|g|mcg|%)?|[^A-Za-z0-9]+/g) || [])
+    .map((x) => x.trim()).filter((x) => x && !ORAL_STOP.test(x));
+}
+const oralNorm = (s) => String(s).toLowerCase().replace(/\s+/g, '').replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 65248));
+function oralHit(txt, term) {
+  const n = oralNorm(txt), t = oralNorm(term);
+  if (!t) return false;
+  if (n.includes(t)) return true;
+  for (const [k, list] of Object.entries(ORAL_SYN)) if (t.includes(oralNorm(k)) && list.some((w) => n.includes(oralNorm(w)))) return true;
+  // 數字：抓出數字本身比對（「82/50」講成「82 50」也算）
+  const nums = t.match(/\d+(\.\d+)?/g);
+  if (nums && nums.every((d) => n.includes(d))) return true;
+  // 中文長詞：一半以上的雙字片段有出現就算（口語會換詞序、省字）
+  if (/[\u4e00-\u9fff]/.test(t) && t.length >= 4) {
+    const bg = []; for (let i = 0; i < t.length - 1; i++) bg.push(t.slice(i, i + 2));
+    return bg.filter((b) => n.includes(b)).length / bg.length >= 0.6;
+  }
+  return false;
+}
+function oralCover(txt, item) {
+  if (/生命徵象/.test(item)) {
+    // 生命徵象：至少講到兩項數值
+    const n = oralNorm(txt);
+    const k = ['血壓', '心跳', '心率', '脈搏', '血氧', '呼吸', 'gcs', '意識', '體溫'].filter((w) => n.includes(w)).length;
+    return k >= 2 && /\d/.test(n);
+  }
+  const ts = oralTerms(item);
+  if (!ts.length) return false;
+  const hit = ts.filter((x) => oralHit(txt, x)).length;
+  return hit / ts.length >= 0.5;
+}
+// SBAR 四段：只看有沒有講到，不看講得多好
+function oralSBAR(txt, c) {
+  const n = oralNorm(txt);
+  const dx = oralTerms(c.title).some((x) => oralHit(txt, x));
+  return [
+    { k: 'S', name: '狀況', ok: /\d+歲|男性|女性|先生|女士|小姐/.test(n) && dx, tip: '先講年齡性別、診斷與轉來的目的。' },
+    { k: 'B', name: '背景', ok: /病史|吃|服用|過敏|給了|已經給|用了|處置|做了|打了|開始/.test(n), tip: '交代病史、用藥過敏，以及轉出醫院和途中做過的處置。' },
+    { k: 'A', name: '評估', ok: oralCover(txt, '生命徵象'), tip: '講最後一組生命徵象與目前狀況。' },
+    { k: 'R', name: '建議', ok: /請|需要|建議|麻煩|準備|後續|注意|要做|安排|追蹤/.test(n), tip: '最後說明你建議接收端接著做什麼、要注意什麼。' },
+  ];
+}
 // ===== 工具 =====
 function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function shuffle(S, arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(S.rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -3296,15 +3356,64 @@ function renderArrival() {
   const happened = S.queue.filter((q, i) => i < S.evIdx && S.done.has(q.id)).map((q) => val(evDef(q).report, S)).filter(Boolean);
   const keys = [...a.key, ...happened];
   const items = shuffle(S, [...keys.map((t) => ({ t, key: 1 })), ...a.noise.map((t) => ({ t, key: 0 }))]);
-  S.arr = { items, ch: new Set(), seen: 0, hand: false };
+  S.arr = { items, ch: new Set(), seen: 0, hand: false, mode: 'card', txt: '' };
   renderArrPanel();
 }
+// 交班方式切換：滑卡片或口頭交班
+const arrModes = () => `<div class="chips arrmode"><button class="chip${S.arr.mode === 'card' ? ' on' : ''}" type="button" data-m="card">滑卡片</button><button class="chip${S.arr.mode === 'oral' ? ' on' : ''}" type="button" data-m="oral">口頭交班（錄音或打字）</button></div>`;
+function bindArrModes() { for (const b of $('panel').querySelectorAll('[data-m]')) b.onclick = () => { stopRec(); S.arr.mode = b.dataset.m; renderArrPanel(); }; }
+// 語音辨識：瀏覽器內建（Safari、Chrome），辨識結果可以再手動修改
+let rec = null;
+function stopRec() { if (rec) { rec._stop = true; try { rec.stop(); } catch { /* 已停止 */ } rec = null; } }
+function startRec() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return false;
+  rec = new SR(); rec.lang = 'zh-TW'; rec.continuous = true; rec.interimResults = true;
+  const base = $('oralTxt').value.trim();
+  let fixed = '';
+  rec.onresult = (ev) => {
+    let tmp = '';
+    for (let i = ev.resultIndex; i < ev.results.length; i++) { const r = ev.results[i]; if (r.isFinal) fixed += r[0].transcript + '，'; else tmp += r[0].transcript; }
+    $('oralTxt').value = (base ? base + '，' : '') + fixed + tmp; S.arr.txt = $('oralTxt').value;
+  };
+  // iPhone 靜默一陣子會自己停：還在錄就重新開始
+  rec.onend = () => { if (rec && !rec._stop) { try { rec.start(); } catch { /* 重啟失敗就停 */ } } };
+  rec.onerror = (e) => { if (e.error === 'not-allowed') { $('recHint').textContent = '沒有麥克風權限，請在瀏覽器設定允許，或改用打字。'; stopRec(); renderRecBtn(); } };
+  try { rec.start(); } catch { return false; }
+  return true;
+}
+function renderRecBtn() { const b = $('recBtn'); if (!b) return; b.textContent = rec ? '停止錄音' : '開始錄音'; b.classList.toggle('go', !rec); b.classList.toggle('ghost', !!rec); }
+function renderOralPanel() {
+  const A = S.arr, can = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  $('panel').innerHTML = `
+    <div class="card"><h2>到院交班</h2>${arrModes()}
+      <p class="hint">像真的交班一樣，用 SBAR 講給接收醫院護理師聽：狀況、背景、評估、建議。${can ? '按開始錄音後直接講，講完按停止；辨識有錯可以直接改字。' : '這個瀏覽器不支援語音辨識，請直接打字。'}</p>
+      <textarea id="oralTxt" rows="7" style="width:100%;font-size:16px;line-height:1.6;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit" placeholder="例：這位是 52 歲男性，A 型主動脈剝離……">${esc(A.txt)}</textarea>
+      <div class="row" style="margin-top:8px">${can ? '<button class="go" type="button" id="recBtn">開始錄音</button>' : ''}<span class="hint" id="recHint">${esc(String(A.txt.length))} 字</span></div>
+      <p class="note">逐字稿只用來在這台裝置上評分，不會上傳。</p></div>
+    <div class="tiles">${tile('hand', '當面點交文件袋', '拖給接收醫院的人，或點一下', A.hand, 'data-h')}</div>
+    <div class="row"><button class="go" type="button" id="fin" style="flex:1">交班完成</button></div>`;
+  bindArrModes();
+  $('oralTxt').oninput = () => { A.txt = $('oralTxt').value; $('recHint').textContent = A.txt.length + ' 字'; };
+  if (can) { $('recBtn').onclick = () => { if (rec) stopRec(); else if (!startRec()) $('recHint').textContent = '無法啟動錄音，請改用打字。'; renderRecBtn(); }; renderRecBtn(); }
+  bindTiles('[data-h]', () => A.hand, () => { A.hand = !A.hand; if (A.hand) say('接收醫院護理師', '文件收到，謝謝。', 'staff'); renderOralPanel(); });
+  $('fin').onclick = () => { stopRec(); A.txt = $('oralTxt').value; oralGrade(); finish(); };
+}
+// 口頭交班評分：講到的重點算「要講」，SBAR 少的段落列入檢討
+function oralGrade() {
+  const A = S.arr, t = A.txt || '';
+  A.ch = new Set(A.items.map((x, i) => (x.key && oralCover(t, x.t) ? i : -1)).filter((i) => i >= 0));
+  A.seen = A.items.length;
+  A.sbar = oralSBAR(t, S.c);
+  for (const p of A.sbar) if (!p.ok) S.miss.push({ phase: '到院交班', t: `SBAR 少了「${p.k} ${p.name}」`, why: p.tip, ref: 'L06', kind: 'w' });
+}
 function renderArrPanel() {
+  if (S.arr.mode === 'oral') return renderOralPanel();
   const A = S.arr, it = A.items;
   const cur = A.seen < it.length ? it[A.seen] : null;
   const chip = (x, i) => `<button class="chip${A.ch.has(i) ? ' on' : ''}" type="button" data-i="${i}">${esc(x.t)}</button>`;
   $('panel').innerHTML = `
-    <div class="card"><h2>到院交班</h2><p class="hint">每張卡片：往右滑＝要講，往左滑＝不講。該講的要講，無關的別講。</p></div>
+    <div class="card"><h2>到院交班</h2>${arrModes()}<p class="hint">每張卡片：往右滑＝要講，往左滑＝不講。該講的要講，無關的別講。</p></div>
     ${cur ? `<div class="deck"><div class="under"></div>
       <div class="qcard" id="acard"><span class="stamp y">要講</span><span class="stamp n">不講</span>
         <small>第 ${A.seen + 1}／${it.length} 張</small><p>${esc(cur.t)}</p></div></div>
@@ -3323,6 +3432,7 @@ function renderArrPanel() {
   for (const b of $('panel').querySelectorAll('[data-i]')) b.onclick = () => { const i = +b.dataset.i; A.ch.has(i) ? A.ch.delete(i) : A.ch.add(i); renderArrPanel(); };
   bindTiles('[data-h]', () => A.hand, () => { A.hand = !A.hand; if (A.hand) say('接收醫院護理師', '文件收到，謝謝。', 'staff'); renderArrPanel(); });
   $('fin').onclick = finish;
+  bindArrModes();
 }
 
 // ===== 結算 =====
@@ -3364,7 +3474,7 @@ function finish() {
   const n = (store.get('xfer_n', 0) || 0) + 1; store.set('xfer_n', n);
   const rec = { d: new Date().toLocaleString('zh-TW', { hour12: false }), c: c.id, total, grade, outcome, role: S.role, diff: S.diff };
   recs.unshift(rec); store.set('xfer_recs', recs.slice(0, 20));
-  const sent = send({ k: 'end', case: c.id, mode: S.practice ? '練習' : '限時', role: S.R.name, diff: S.D.name, n, total, grade, ...parts, outcome, used, orderViol: S.orderViol, events: [...S.done].join(','), traps: S.traps.join(','), seed: S.seed });
+  const sent = send({ k: 'end', case: c.id, mode: (S.practice ? '練習' : '限時') + (S.arr.mode === 'oral' ? '口' : ''), role: S.R.name, diff: S.D.name, n, total, grade, ...parts, outcome, used, orderViol: S.orderViol, events: [...S.done].join(','), traps: S.traps.join(','), seed: S.seed });
   renderResult({ total, grade, parts, outcome, used, sent });
 }
 
@@ -3380,6 +3490,10 @@ function renderResult(r) {
     <div class="card"><h2>要改進的地方（${worst.length} 項${S.miss.length > worst.length ? `，另有 ${S.miss.length - worst.length} 項提醒` : ''}）</h2>
       ${S.miss.length ? `<ul class="fb">${S.miss.map((m) => `<li class="${m.kind === 'w' ? 'w' : 'n'}"><b>${m.kind === 'w' ? '!' : '✗'}</b>【${esc(m.phase)}】${esc(m.t)}<small>${esc(m.why)}${m.ref ? `　出處：${REF[m.ref]}` : ''}</small></li>`).join('')}</ul>` : '<p>全部做到了。</p>'}
     </div>
+    ${S.arr.mode === 'oral' ? `<div class="card" style="margin-top:12px"><h2>口頭交班</h2>
+      <div class="chips" style="margin:6px 0">${(S.arr.sbar || []).map((p) => `<span class="chip ${p.ok ? 'ok' : 'miss'}">${p.k} ${p.name}${p.ok ? ' ✓' : ' ✗'}</span>`).join('')}</div>
+      <div class="chips" style="margin:6px 0">${S.arr.items.filter((x) => x.key).map((x) => `<span class="chip ${S.arr.ch.has(S.arr.items.indexOf(x)) ? 'ok' : 'miss'}">${esc(x.t)}</span>`).join('')}</div>
+      <p class="note">你的逐字稿：${esc(S.arr.txt || '（沒有內容）')}</p></div>` : ''}
     <div class="card" style="margin-top:12px"><h2>這一趟的經過</h2>
       <ul class="tl">${S.timeline.map((t) => `<li><span>${Math.round(t.m)} 分</span><div>${esc(t.t)}${t.sc != null ? `　<b style="color:${t.sc >= .99 ? 'var(--ok)' : t.sc >= .5 ? 'var(--warn)' : 'var(--bad)'}">${t.sc >= .99 ? '處理得很好' : t.sc >= .5 ? '部分做到' : '處理不當'}</b>` : ''}</div></li>`).join('')}</ul>
       <p class="note">每次的事件、順序、交班漏掉的文件都不一樣，再玩一次會遇到不同狀況。</p>
@@ -3407,7 +3521,7 @@ function send(data) {
 
 // ===== 首頁 =====
 function goHome() {
-  clearInterval(tick);
+  clearInterval(tick); stopRec();
   S = null;
   show('vHome');
   homeScene();
