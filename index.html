@@ -244,6 +244,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
 
   <details>
     <summary>玩法</summary>
+    <p class="note">監視器數值異常時會發出警示音。iPhone 若聽不到，請確認音量並關閉靜音模式。</p>
     <p><b>1. 交班：</b>問題卡片往右滑＝問（0.5 分鐘），往左滑＝跳過；也可以按下方按鈕。記得打開文件袋清點。</p>
     <p><b>2. 出發前準備：</b>把要做的準備拖到上方畫面（或點一下）。每項都花時間，該做的沒做路上會出事，不必要的拖太久也扣分。</p>
     <p><b>3. 轉送途中：</b>狀況發生時，把處置拖到病人身上（可以複選），按「執行」。給藥需要醫囑：預立醫囑沒涵蓋的，要同時「打電話請示」。</p>
@@ -498,8 +499,8 @@ const CASES = [
         { id: 'npo', label: '阻止進食，說明要禁食', req: 1, why: '中風病人可能吞嚥困難，進食易嗆入；口服降壓藥無法控制劑量。' },
         { id: 'explain', label: '安撫太太並解釋原因', req: 1, why: '家屬是出於好意，同理後說明才能避免再次發生。' },
         { id: 'vs', label: '重新量生命徵象並記錄', why: '每次狀況都是重新評估的時機。' },
-        { id: 'sip', label: '讓他喝一小口水潤喉', harm: 1, why: '未做吞嚥評估前一口水也可能嗆入。' },
-        { id: 'pill', label: '讓他吃早上的降壓藥', harm: 1, why: '血壓要照醫囑控制，不能自行加口服藥。' },
+        { id: 'sip', label: '嘴唇很乾，用棉棒沾水潤口、餵一小口', harm: 1, why: '未做吞嚥評估前一口水也可能嗆入。' },
+        { id: 'pill', label: '血壓偏高，協助服用早上的降壓藥', harm: 1, why: '血壓要照醫囑控制，不能自行加口服藥。' },
       ],
       report: '途中家屬欲餵食，已維持禁食',
     },
@@ -528,7 +529,7 @@ const CASES = [
           { id: 'o2', label: '給氧', req: big ? 1 : 0, why: '血氧掉到 92% 要給氧。' },
           { id: 'vs', label: '重新量血壓', req: 1, why: '嘔吐會讓血壓上升，要對照目標血壓。' },
           { id: 'antiemetic', label: '給 metoclopramide 止吐', order: 1, why: '止吐藥需要醫囑。' },
-          { id: 'flat', label: '讓病人平躺休息', harm: 1, why: '平躺時嘔吐更容易嗆入。' },
+          { id: 'flat', label: '床頭放平，讓病人躺平減少頭暈', harm: 1, why: '平躺時嘔吐更容易嗆入。' },
         ];
       },
       report: (S) => S.prep.has('emesis') ? '途中噁心小吐，已預防性給止吐' : '途中大吐合併嗆咳、血氧一度 92%，已抽吸給氧',
@@ -541,8 +542,8 @@ const CASES = [
         { id: 'recheck', label: '重新量一次確認', req: 1, why: '先確認數值，排除量測誤差。' },
         { id: 'labe', label: '依醫囑給 labetalol 12.5 mg 慢推 2 分鐘', req: 1, order: 1, standing: 1, why: '溶栓後血壓要控制在 180/105 以下。' },
         { id: 'record', label: '記錄給藥時間、劑量，10 分鐘後再量', req: 1, why: '給藥要記錄並追蹤效果。' },
-        { id: 'nicar', label: '給 nicardipine 一次壓到 120 以下', harm: 1, order: 1, why: '降太快、太低會影響腦部灌流。' },
-        { id: 'wait', label: '先觀察，到院再說', harm: 1, why: '溶栓後血壓過高會增加腦出血風險。' },
+        { id: 'nicar', label: '加快 nicardipine，把收縮壓降到 120 以下', harm: 1, order: 1, why: '降太快、太低會影響腦部灌流。' },
+        { id: 'wait', label: '再量一次確認，10 分鐘後還高再處理', harm: 1, why: '溶栓後血壓過高會增加腦出血風險。' },
       ],
       report: '途中血壓 188/100，依預立醫囑給 labetalol 12.5 mg',
     },
@@ -557,8 +558,8 @@ const CASES = [
         { id: 'antih', label: '給 diphenhydramine、famotidine、methylprednisolone', req: 1, order: 1, why: '依線上醫囑給藥。' },
         { id: 'neb', label: '霧化吸入支氣管擴張劑', order: 1, why: '有哮鳴時可考慮。' },
         { id: 'airprep', label: '備好呼吸道用物，持續觀察舌頭腫脹', why: '舌頭腫脹可能進展成呼吸道阻塞。' },
-        { id: 'cont', label: '繼續 rt-PA，到院再處理', harm: 1, crit: 1, why: '繼續給藥，水腫可能惡化到呼吸道阻塞。' },
-        { id: 'epi', label: '給 epinephrine 1 mg IV 推注', harm: 1, why: '1 mg IV 是心跳停止的劑量；過敏要用肌肉注射劑量，且需醫囑。' },
+        { id: 'cont', label: 'rt-PA 剩不多，先滴完再處理', harm: 1, crit: 1, why: '繼續給藥，水腫可能惡化到呼吸道阻塞。' },
+        { id: 'epi', label: '給 epinephrine 1 mg IV', harm: 1, why: '1 mg IV 是心跳停止的劑量；過敏要用肌肉注射劑量，且需醫囑。' },
       ],
       after(S, ch) { return ch.has('stop') ? [] : ['airway']; },
       report: '途中發生血管性水腫，已停 rt-PA 並依線上醫囑給藥',
@@ -572,7 +573,7 @@ const CASES = [
         { id: 'o2', label: '高流量氧氣（非再吸入面罩）', req: 1, why: '維持血氧。' },
         CALL,
         { id: 'near', label: '通知接收醫院準備困難呼吸道，評估就近送醫', req: 1, why: '呼吸道可能完全阻塞，車上處理能力有限。' },
-        { id: 'opa', label: '放口咽呼吸道', harm: 1, why: '清醒病人放口咽呼吸道會引發嘔吐，也無法解決舌頭腫脹。' },
+        { id: 'opa', label: '放口咽呼吸道維持呼吸道通暢', harm: 1, why: '清醒病人放口咽呼吸道會引發嘔吐，也無法解決舌頭腫脹。' },
       ],
       report: '血管性水腫進展出現喘鳴，已停藥並通知接收醫院',
     },
@@ -586,8 +587,8 @@ const CASES = [
         { id: 'o2', label: '給氧', req: 1, why: '抽搐後血氧下降。' },
         { id: 'stop', label: '停掉 rt-PA', req: 1, why: '溶栓後意識變差、抽搐，要懷疑腦出血。' },
         { id: 'call2', label: '打電話報告轉出醫師，並通知接收醫院', req: 1, why: '神經學惡化要立刻回報，讓接收端準備。' },
-        { id: 'hold', label: '用力壓住四肢讓他停下來', harm: 1, why: '強壓會造成骨折或肌肉傷害。' },
-        { id: 'bite', label: '在嘴裡塞東西防止咬舌', harm: 1, why: '塞東西會阻塞呼吸道、造成傷害。' },
+        { id: 'hold', label: '固定四肢避免拉扯管路', harm: 1, why: '強壓會造成骨折或肌肉傷害。' },
+        { id: 'bite', label: '放牙墊防止咬傷舌頭', harm: 1, why: '塞東西會阻塞呼吸道、造成傷害。' },
       ],
       report: '途中全身抽搐約 20 秒，GCS 降到 E2V4M5，已停 rt-PA、維持呼吸道並回報',
     },
@@ -647,13 +648,13 @@ const CASES = [
       v: { hr: 110, sbp: 160, dbp: 80 },
       acts: (S) => S.prep.has('foley') ? [
         { id: 'calm', label: '安撫，提醒可以直接尿在尿布', req: 1, why: '出發前做好準備，路上就省事。' },
-        { id: 'stand', label: '讓他站起來尿比較快', harm: 1, why: '行進中站立會跌倒，也可能扯掉胸管。' },
+        { id: 'stand', label: '扶他坐起或站著解，比較解得出來', harm: 1, why: '行進中站立會跌倒，也可能扯掉胸管。' },
       ] : [
         { id: 'calm', label: '安撫勸說，請他留在床上', req: 1, why: '先溝通。' },
         { id: 'urinal', label: '給尿壺或尿套', req: 1, why: '提供替代方式解決需求。' },
         { id: 'restr', label: '仍無法配合時考慮保護性約束', why: '溝通無效時才使用，並記錄原因。' },
-        { id: 'stand', label: '讓他站起來尿比較快', harm: 1, why: '行進中站立會跌倒，也可能扯掉胸管。' },
-        { id: 'sed', label: '給鎮靜劑讓他睡', harm: 1, order: 1, why: '酒醉合併胸部外傷，鎮靜會抑制呼吸。' },
+        { id: 'stand', label: '扶他坐起或站著解，比較解得出來', harm: 1, why: '行進中站立會跌倒，也可能扯掉胸管。' },
+        { id: 'sed', label: '給少量鎮靜劑，讓他配合 BiPAP', harm: 1, order: 1, why: '酒醉合併胸部外傷，鎮靜會抑制呼吸。' },
       ],
       report: '途中酒醉躁動要下床解尿，已安撫處理',
     },
@@ -665,7 +666,7 @@ const CASES = [
         { id: 'press', label: '發現後壓迫止血', req: 1, why: '先止血。' },
         { id: 'reiv', label: '重新建立靜脈管路', req: 1, why: '大量血胸病人一定要有通暢的管路。' },
         { id: 'checkall', label: '順便檢查胸管等其他管路', req: 1, why: '扯掉一條，其他管路也可能被拉動。' },
-        { id: 'later', label: '反正快到了，到院再打', harm: 1, why: '休克隨時可能發生，沒有管路就無法輸液。' },
+        { id: 'later', label: '剩 10 分鐘車程，先加壓止血，到院再建立管路', harm: 1, why: '休克隨時可能發生，沒有管路就無法輸液。' },
       ],
       report: '途中右手 IV 被扯掉，已重新建立管路',
     },
@@ -677,7 +678,7 @@ const CASES = [
         { id: 'assess', label: '評估末梢循環：脈搏、充填時間、感覺', req: 1, why: '提早警覺腔室症候群。' },
         { id: 'loosen', label: '鬆開副木繃帶重新固定', req: (S) => !S.prep.has('cast'), why: '繃帶太緊會壓迫循環，鬆開重綁通常可改善。' },
         { id: 'pain', label: '追加止痛藥', order: 1, why: '止痛需要醫囑。' },
-        { id: 'ignore', label: '骨折本來就會痛，到院再說', harm: 1, why: '腔室症候群延誤處理可能造成永久傷害。' },
+        { id: 'ignore', label: '給予止痛、抬高患肢後持續觀察', harm: 1, why: '腔室症候群延誤處理可能造成永久傷害。' },
       ],
       report: (S) => S.prep.has('cast') ? '左手疼痛，末梢循環正常' : '途中左手腫脹、末梢循環變差，鬆開副木重新固定後改善',
     },
@@ -688,8 +689,8 @@ const CASES = [
       acts: [
         { id: 'empathy', label: '同理安撫，簡短說明病況', req: 1, why: '同理家屬才能讓處置順利。', ref: 'L05' },
         { id: 'seat', label: '請她坐好、繫上安全帶、不要碰管路', req: 1, why: '行車安全也是病人安全。', ref: 'L05' },
-        { id: 'shut', label: '請她安靜，不要干擾', harm: 1, why: '對立只會讓情況更糟。' },
-        { id: 'long', label: '先停下處置，好好跟她解釋清楚', harm: 1, why: '先顧病人，說明可以簡短。' },
+        { id: 'shut', label: '請媽媽先坐到前座，避免影響處置', harm: 1, why: '對立只會讓情況更糟。' },
+        { id: 'long', label: '暫停處置，先完整跟媽媽說明病情', harm: 1, why: '先顧病人，說明可以簡短。' },
       ],
       report: '母親焦慮干擾，已安撫並請其坐好',
     },
@@ -704,7 +705,7 @@ const CASES = [
         { id: 'fluid', label: '加快輸液', req: 1, why: '出血性休克要補充容積。' },
         { id: 'line2', label: S.prep.has('line2') ? '使用出發前建好的第二條 IV' : '建立第二條大號 IV', req: 1, why: '大量輸液需要第二條管路；出發前先建好最省事。' },
         { id: 'notify', label: '通報轉出醫師與接收醫院', req: 1, why: '讓接收端提早備血、準備手術。' },
-        { id: 'clamp', label: '用 Kelly 夾住胸管止血', harm: 1, crit: 1, why: '夾住胸管血不會停，只是積在胸腔，會造成張力性血胸。' },
+        { id: 'clamp', label: '用 Kelly 夾住胸管，減少血液流失', harm: 1, crit: 1, why: '夾住胸管血不會停，只是積在胸腔，會造成張力性血胸。' },
       ],
       after(S, ch) { return ch.has('clamp') ? ['tension'] : []; },
       report: '途中胸管引流增加到 2000 mL 合併休克，已輸液、建第二條管路並通報',
@@ -717,7 +718,7 @@ const CASES = [
         { id: 'unclamp', label: '鬆開夾住的胸管', req: 1, crit: 1, why: '張力性血胸要讓胸腔的血引流出來。' },
         { id: 'bvm', label: '甦醒球輔助通氣', req: 1, why: '呼吸每分鐘 8 次，要輔助通氣。' },
         { id: 'fluid', label: '持續大量輸液', req: 1, why: '仍在出血性休克。' },
-        { id: 'atro', label: '心跳慢，給 atropine', harm: 1, order: 1, why: '心跳慢是張力性血胸造成的，要處理原因。' },
+        { id: 'atro', label: '心跳慢，給 atropine 0.5 mg IV', harm: 1, order: 1, why: '心跳慢是張力性血胸造成的，要處理原因。' },
       ],
       after(S, ch) { return ch.has('unclamp') ? [] : ['pea']; },
       report: '夾胸管後發生張力性血胸，已鬆開胸管',
@@ -743,8 +744,8 @@ const CASES = [
       single: 1,
       acts: [
         { id: 'go', label: '繼續前往醫學中心，並先通知對方', req: 1, why: '原醫院沒有胸腔外科，能處理的是醫學中心。' },
-        { id: 'back', label: '掉頭回原醫院', harm: 1, why: '回去也沒人能開刀，只是浪費時間。' },
-        { id: 'clinic', label: '改送最近的診所', harm: 1, why: '診所沒有處理大量血胸的能力。' },
+        { id: 'back', label: '回轉出醫院處理，那邊比較近', harm: 1, why: '回去也沒人能開刀，只是浪費時間。' },
+        { id: 'clinic', label: '先送最近的診所穩定再轉', harm: 1, why: '診所沒有處理大量血胸的能力。' },
       ],
       report: '決定繼續前往醫學中心並預先通知',
     },
@@ -807,7 +808,7 @@ const CASES = [
       acts: [
         { id: 'take', label: '冷靜地請他交出來，代為保管', req: 1, why: '出發前沒做危險物品檢查，車上有氧氣，打火機很危險。', ref: 'L01' },
         { id: 'o2off', label: '先關閉氧氣', req: 1, why: '有明火時要先遠離氧氣。' },
-        { id: 'grab', label: '直接撲上去搶', harm: 1, why: '會激怒病人，可能造成傷害。' },
+        { id: 'grab', label: '趁他不注意，快速把打火機拿走', harm: 1, why: '會激怒病人，可能造成傷害。' },
       ],
       report: '出發前未搜身，途中病人拿出打火機，已收起保管',
     },
@@ -819,8 +820,8 @@ const CASES = [
         { id: 'neuro', label: '評估 GCS、瞳孔、肌力', req: 1, why: '頭痛加劇要排除顱內出血惡化。' },
         { id: 'head', label: '床頭抬高或側躺', req: 1, why: '平躺會加重頭痛與嘔吐。' },
         { id: 'calm', label: '安撫病人', req: 1, why: '維持情緒平穩。' },
-        { id: 'argue', label: '跟他解釋沒有奈米蟲', harm: 1, why: '跟妄想爭辯只會讓病人更激動。' },
-        { id: 'flat', label: '讓他平躺休息', harm: 1, why: '平躺會加重頭痛與嘔吐風險。' },
+        { id: 'argue', label: '跟他說明頭裡沒有蟲，是生病造成的感覺', harm: 1, why: '跟妄想爭辯只會讓病人更激動。' },
+        { id: 'flat', label: '床頭放平讓他休息', harm: 1, why: '平躺會加重頭痛與嘔吐風險。' },
       ],
       report: '途中頭痛、想吐，神經學檢查無變化',
     },
@@ -833,8 +834,8 @@ const CASES = [
         { id: 'callpain', label: '打給轉出醫師請示止痛藥', req: 1, why: '頭痛是激動的原因之一；轉出醫師可給 morphine 5 mg。' },
         { id: 'mom', label: '試著打給媽媽', why: '熟悉的人可能幫助安撫；但這次沒人接。' },
         { id: 'vs', label: '重新評估 GCS、血壓', req: 1, why: '血壓 190/110，要注意顱內壓。' },
-        { id: 'tieall', label: '立刻全身約束', harm: 1, why: '還沒有攻擊行為，太早約束會讓他更激動。' },
-        { id: 'argue', label: '告訴他哥哥沒有要害他', harm: 1, why: '跟妄想爭辯沒有幫助。' },
+        { id: 'tieall', label: '四肢約束，避免傷害自己與他人', harm: 1, why: '還沒有攻擊行為，太早約束會讓他更激動。' },
+        { id: 'argue', label: '跟他說明哥哥是來幫忙的，不會害他', harm: 1, why: '跟妄想爭辯沒有幫助。' },
       ],
       // 降階加止痛都做到，後面有一半機會不會失控
       after(S, ch) { S.flags.calm = ch.has('deesc') && ch.has('callpain'); return []; },
@@ -848,7 +849,7 @@ const CASES = [
         { id: 'press', label: '壓迫止血', req: 1, why: '先止血。' },
         { id: 'safe', label: '注意自身安全，保持距離', req: 1, why: '人員安全優先。', ref: 'L01' },
         CALL,
-        { id: 'stick', label: '馬上重新打針', harm: 1, why: '病人揮舞中靠近扎針，有針扎與受傷風險。' },
+        { id: 'stick', label: '馬上在另一手重新打 IV', harm: 1, why: '病人揮舞中靠近扎針，有針扎與受傷風險。' },
       ],
       report: '途中躁動、留置針脫落，已壓迫止血',
     },
@@ -864,8 +865,8 @@ const CASES = [
         CALL,
         { id: 'lora', label: '給 lorazepam 2 mg', req: 1, order: 1, why: '轉出醫師可指示 lorazepam 2 mg。' },
         { id: 'police', label: '考慮請警方協助或就近送醫', why: '無法控制時的選項。' },
-        { id: 'solo', label: '一個人硬壓制他', harm: 1, why: '容易造成雙方受傷。' },
-        { id: 'back', label: '回嗆：「是你自己要來的」', harm: 1, why: '對立會讓情況失控。' },
+        { id: 'solo', label: '趁他還沒站起來，先把他壓回床上', harm: 1, why: '容易造成雙方受傷。' },
+        { id: 'back', label: '嚴肅告訴他：「再這樣我們就要約束你」', harm: 1, why: '對立會讓情況失控。' },
       ],
       after() { return ['sedated']; },
       report: '途中攻擊人員，停車約束並依線上醫囑給 lorazepam',
@@ -879,8 +880,8 @@ const CASES = [
         { id: 'o2', label: '給氧、監測血氧', req: 1, why: '鎮靜後呼吸可能受抑制。' },
         { id: 'neuro', label: '重新評估瞳孔、GCS', req: 1, why: '鎮靜後更難分辨意識變化，要建立新的基準。' },
         { id: 'press', label: '加壓止血', req: 1, why: '處理出血。' },
-        { id: 'good', label: '終於睡了，不用處理', harm: 1, why: '打鼾就是呼吸道問題。' },
-        { id: 'more', label: '再追加一劑鎮靜', harm: 1, order: 1, why: '已經睡著，追加會抑制呼吸。' },
+        { id: 'good', label: '藥效發揮了，讓他睡，減少刺激', harm: 1, why: '打鼾就是呼吸道問題。' },
+        { id: 'more', label: '藥效快退了，再追加一劑鎮靜', harm: 1, order: 1, why: '已經睡著，追加會抑制呼吸。' },
       ],
       report: '鎮靜後 GCS E2V2M5、打鼾，已放鼻咽呼吸道給氧',
     },
@@ -891,7 +892,7 @@ const CASES = [
       acts: [
         { id: 'side', label: '側躺', req: 1, why: '避免吸入。' },
         { id: 'suc', label: '抽吸口腔', req: 1, why: '清除嘔吐物。' },
-        { id: 'flat', label: '平躺讓他休息', harm: 1, why: '平躺時嘔吐容易嗆入。' },
+        { id: 'flat', label: '床頭放平讓他休息', harm: 1, why: '平躺時嘔吐容易嗆入。' },
       ],
       report: '途中嘔吐，已側躺抽吸',
     },
@@ -907,7 +908,7 @@ const CASES = [
         S.done.has('sedated')
           ? { id: 'drug', label: '應該是鎮靜藥的效果，繼續觀察', harm: 1, crit: 1, why: '鎮靜不會讓瞳孔放大、心跳變慢、血壓升高。' }
           : { id: 'drug', label: '應該只是累了想睡，繼續觀察', harm: 1, crit: 1, why: '意識變差合併心跳慢、血壓高、瞳孔放大，是顱內壓上升。' },
-        { id: 'atro', label: '心跳慢，給 atropine', harm: 1, order: 1, why: '要處理的是顱內壓，不是心跳。' },
+        { id: 'atro', label: '心跳慢，給 atropine 0.5 mg IV', harm: 1, order: 1, why: '要處理的是顱內壓，不是心跳。' },
       ],
       report: '途中出現心跳 52、血壓 196/104、瞳孔 4+/4+，疑顱內壓上升，已通知',
     },
@@ -970,8 +971,8 @@ const CASES = [
         { id: 'fit', label: '檢查面罩貼合，重新調整綁帶', req: 1, why: '漏氣最常見原因是面罩沒貼好。' },
         { id: 'empathy', label: '同理回應家屬，說明是面罩問題', req: 1, why: '說明原因可以降低焦慮。' },
         { id: 'watch', label: '觀察 SpO₂ 是否回升', why: '確認處置有效。' },
-        { id: 'nc', label: '拿掉面罩改鼻導管', harm: 1, why: '鼻導管給不到這麼高的氧氣與壓力支持。' },
-        { id: 'fio2', label: '把 FiO₂ 調到 100%，不管漏氣', harm: 1, why: '漏氣不解決，調高濃度也沒用，還更耗氧。' },
+        { id: 'nc', label: '面罩一直漏氣，暫時改高流量鼻導管', harm: 1, why: '鼻導管給不到這麼高的氧氣與壓力支持。' },
+        { id: 'fio2', label: '把 FiO₂ 調到 100% 彌補漏氣', harm: 1, why: '漏氣不解決，調高濃度也沒用，還更耗氧。' },
       ],
       report: '途中 BiPAP 面罩漏氣，調整後 SpO₂ 回升',
     },
@@ -986,8 +987,8 @@ const CASES = [
         { id: 'bolus', label: 'N/S 輸液 bolus 500–1000 mL', req: 1, order: 1, why: '轉出醫師指示 bolus 1000 mL 後再評估。' },
         { id: 'vaso', label: 'MAP 仍 <65 時開始 norepinephrine', order: 1, why: '依醫囑使用升壓劑。' },
         { id: 'tell', label: '告知家屬正在處理', req: 1, why: '家屬安撫也是處置的一部分。' },
-        { id: 'lasix', label: '給 furosemide', harm: 1, order: 1, why: '休克時給利尿劑會讓血壓更低。' },
-        { id: 'speed', label: '叫司機開快一點、闖紅燈', harm: 1, why: '路權是優先不是絕對，行車安全也是病人安全。', ref: 'L05' },
+        { id: 'lasix', label: '肺部有濕囉音，給 furosemide 20 mg IV', harm: 1, order: 1, why: '休克時給利尿劑會讓血壓更低。' },
+        { id: 'speed', label: '請司機開警示燈加速趕路', harm: 1, why: '路權是優先不是絕對，行車安全也是病人安全。', ref: 'L05' },
       ],
       report: '途中敗血性休克 BP 80/50，建第二條 IV、bolus 並依醫囑用升壓劑',
     },
@@ -1001,8 +1002,8 @@ const CASES = [
         { id: 'fam', label: '請家屬退到安全位置', req: 1, why: '有禮貌但堅定。' },
         { id: 'look', label: '評估痰量痰色', why: '記錄供交班。' },
         { id: 'neb', label: '給支氣管擴張劑', order: 1, why: '有喘鳴可考慮，需醫囑。' },
-        { id: 'noppe', label: '情況緊急，不戴防護直接抽', harm: 1, why: '暴露在流感飛沫中，自己也會成為病人。' },
-        { id: 'long', label: '一次抽 30 秒，抽乾淨', harm: 1, why: '抽太久會缺氧。' },
+        { id: 'noppe', label: '血氧在掉，先抽痰再戴防護', harm: 1, why: '暴露在流感飛沫中，自己也會成為病人。' },
+        { id: 'long', label: '痰很多，抽久一點一次抽乾淨', harm: 1, why: '抽太久會缺氧。' },
       ],
       report: '途中痰阻塞 SpO₂ 90%，已抽痰（黃稠痰）',
     },
@@ -1015,7 +1016,7 @@ const CASES = [
         { id: 'glu', label: S.prep.has('glu') ? '再驗一次血糖' : '驗血糖', why: '糖尿病病人要排除低血糖；結果 154。' },
         { id: 'consent', label: '向太太解釋必要性', req: 1, why: '取得家屬理解。' },
         { id: 'soft', label: '軟式約束保護管路', req: 1, why: '避免拔掉面罩與點滴，並記錄。' },
-        { id: 'sed', label: '給鎮靜劑讓他睡', harm: 1, order: 1, why: '戴 BiPAP 時鎮靜會抑制呼吸。' },
+        { id: 'sed', label: '給少量鎮靜劑，讓他配合 BiPAP', harm: 1, order: 1, why: '戴 BiPAP 時鎮靜會抑制呼吸。' },
       ],
       report: '途中躁動，評估後約束保護管路',
     },
@@ -1030,7 +1031,7 @@ const CASES = [
         CALL,
         { id: 'rsi', label: '依線上醫囑給插管藥物，準備插管', req: 1, order: 1, why: '需要確定性呼吸道。' },
         { id: 'tell', label: '簡短告訴太太需要插管', why: '先救命，到院後再詳細說明。' },
-        { id: 'wait', label: '快到了，到院再處理', harm: 1, crit: 1, why: '呼吸衰竭等不到到院。' },
+        { id: 'wait', label: '剩 10 分鐘，維持現有設定到院再插管', harm: 1, crit: 1, why: '呼吸衰竭等不到到院。' },
       ],
       after(S, ch) { return ch.has('rsi') || ch.has('bvm') ? ['deep'] : []; },
       report: '途中呼吸衰竭，BVM 給氧並依線上醫囑插管',
@@ -1045,8 +1046,8 @@ const CASES = [
         { id: 'recog', label: '判斷管子插太深（進右主支氣管）', req: 1, crit: 1, why: '左側呼吸音小、深度 26 cm。' },
         { id: 'pull', label: '退管到約 23 公分，再聽診', req: 1, why: '退到雙側呼吸音對稱。' },
         { id: 'fix', label: '重新固定，記錄深度', req: 1, why: '轉送中搬動容易移位。' },
-        { id: 'reintub', label: '把管子拔掉重插', harm: 1, why: '位置只是太深，退管即可。' },
-        { id: 'needle', label: '判斷是氣胸，針刺減壓', harm: 1, why: '沒有張力性氣胸的證據。' },
+        { id: 'reintub', label: '懷疑管子移位，拔管改甦醒球面罩給氧', harm: 1, why: '位置只是太深，退管即可。' },
+        { id: 'needle', label: '懷疑張力性氣胸，針刺減壓', harm: 1, why: '沒有張力性氣胸的證據。' },
       ],
       report: '插管後插太深（26 cm），已退至 23 cm、雙側呼吸音對稱',
     },
@@ -1105,8 +1106,8 @@ const CASES = [
         { id: 'mor', label: '依預立醫囑給 morphine 2 mg IV', req: 1, order: 1, standing: 1, why: '預立醫囑涵蓋，止痛可降低心肌耗氧。' },
         { id: 'vs', label: '重新量血壓並記錄', req: 1, why: '給 morphine 前後都要看血壓。' },
         { id: 'tell', label: '通知接收醫院症狀變化', why: '讓導管室掌握狀況。' },
-        { id: 'ntg', label: '讓他含太太帶的 NTG', harm: 1, crit: 1, why: S.hidden.pde5 ? '右心梗塞靠前負荷，加上昨晚吃過 PDE5 抑制劑，NTG 會造成嚴重低血壓。' : '下壁合併右心梗塞靠前負荷，NTG 會讓血壓崩；醫囑也寫明不要給。' },
-        { id: 'o2', label: '給高流量氧氣', harm: 1, why: '血氧 95% 不需要給氧。' },
+        { id: 'ntg', label: '讓他含一顆 NTG 緩解胸痛', harm: 1, crit: 1, why: S.hidden.pde5 ? '右心梗塞靠前負荷，加上昨晚吃過 PDE5 抑制劑，NTG 會造成嚴重低血壓。' : '下壁合併右心梗塞靠前負荷，NTG 會讓血壓崩；醫囑也寫明不要給。' },
+        { id: 'o2', label: '給氧氣面罩 10 L/min', harm: 1, why: '血氧 95% 不需要給氧。' },
       ],
       report: '途中胸痛復發，依預立醫囑給 morphine 2 mg',
     },
@@ -1118,8 +1119,8 @@ const CASES = [
         { id: 'fluid', label: '依預立醫囑給 N/S 250 mL 快速滴注', req: 1, order: 1, standing: 1, why: '右心梗塞靠前負荷，肺音清澈時先給輸液。' },
         { id: 'recheck', label: '5 分鐘後重新量血壓、聽肺音', req: 1, why: '輸液後要看反應，也要注意有沒有肺水腫。' },
         { id: 'notify', label: '通報轉出醫師與接收醫院', req: 1, why: '血壓掉要回報，必要時線上醫囑升壓劑。' },
-        { id: 'furo', label: '頸靜脈鼓起，給 furosemide 利尿', harm: 1, why: '這是右心衰竭，不是水太多；利尿會讓血壓更低。' },
-        { id: 'dopa', label: '自行開始 dopamine', harm: 1, why: '升壓劑要有醫囑；右心梗塞先補輸液。' },
+        { id: 'furo', label: '頸靜脈鼓起像心衰竭，給 furosemide', harm: 1, why: '這是右心衰竭，不是水太多；利尿會讓血壓更低。' },
+        { id: 'dopa', label: '開始 dopamine 5 mcg/kg/min 撐血壓', harm: 1, why: '升壓劑要有醫囑；右心梗塞先補輸液。' },
       ],
       report: '途中血壓 82/50（懷疑右心梗塞），依預立醫囑輸液 250 mL',
     },
@@ -1132,8 +1133,8 @@ const CASES = [
         { id: 'shock', label: S.prep.has('pads') ? '用已貼好的貼片立刻電擊' : '貼上電擊貼片後電擊', req: 1, crit: 1, why: S.prep.has('pads') ? 'VF 越早電擊存活率越高。' : 'VF 越早電擊越好；出發前沒貼貼片，現在多花了寶貴的時間。' },
         { id: 'cpr', label: '電擊後立刻 CPR 2 分鐘', req: 1, why: '電擊後不要等，馬上壓胸。' },
         { id: 'notify', label: '通報接收醫院與轉出醫師', req: 1, why: '讓接收端準備。' },
-        { id: 'epi', label: '先給 epinephrine 再電擊', harm: 1, why: 'VF 第一步是電擊，不要因為給藥延誤。' },
-        { id: 'lead', label: '先檢查導線是不是掉了', harm: 1, why: '病人已經沒反應，不是假警報。' },
+        { id: 'epi', label: '先給 epinephrine 1 mg，再充電電擊', harm: 1, why: 'VF 第一步是電擊，不要因為給藥延誤。' },
+        { id: 'lead', label: '先確認導線與貼片，排除假警報', harm: 1, why: '病人已經沒反應，不是假警報。' },
       ],
       after() { return ['rosc']; },
       report: '途中 VF，電擊並 CPR',
@@ -1146,7 +1147,7 @@ const CASES = [
         { id: 'abc', label: '重新評估呼吸道、呼吸、循環', req: 1, why: '恢復心跳後先確認 ABC。' },
         { id: 'keep', label: '貼片留著，隨時準備再電擊', req: 1, why: '可能再次 VF。' },
         { id: 'tell', label: '通報接收醫院：已恢復自發循環', req: 1, why: '更新病況。' },
-        { id: 'off', label: '拆掉貼片，讓病人舒服一點', harm: 1, why: '再灌流前隨時可能再 VF。' },
+        { id: 'off', label: '恢復心跳了，撕下貼片檢查皮膚', harm: 1, why: '再灌流前隨時可能再 VF。' },
       ],
       report: '電擊後恢復自發循環，持續監測',
     },
@@ -1159,7 +1160,7 @@ const CASES = [
         { id: 'atro', label: '依線上醫囑給 atropine 1 mg IV', req: 1, order: 1, why: '下壁心肌梗塞常因迷走神經張力或房室傳導阻斷造成心跳慢，atropine 是第一線。' },
         { id: 'pace', label: '準備經皮節律器，確認貼片位置', req: 1, why: 'atropine 無效時要經皮節律。' },
         { id: 'notify', label: '通知接收醫院', why: '讓導管室準備暫時性節律器。' },
-        { id: 'epi', label: '給 epinephrine 1 mg IV 推注', harm: 1, why: '有脈搏的心跳過慢不是用 1 mg 推注。' },
+        { id: 'epi', label: '給 epinephrine 1 mg IV', harm: 1, why: '有脈搏的心跳過慢不是用 1 mg 推注。' },
       ],
       report: '途中心跳 38 合併低血壓，依線上醫囑給 atropine',
     },
@@ -1170,8 +1171,8 @@ const CASES = [
       single: 1,
       acts: [
         { id: 'explain', label: '同理並說明：導管室已經在等，繼續前往', req: 1, why: '能做心導管的醫院才能打通血管，中途改送只會延誤。' },
-        { id: 'go', label: '照太太的意思改送附近醫院', harm: 1, why: '未經聯繫，對方不一定有導管室。', ref: 'L05' },
-        { id: 'ignore', label: '請太太不要干擾', harm: 1, why: '對立只會讓情況更糟。' },
+        { id: 'go', label: '太太堅持，改送附近的醫院', harm: 1, why: '未經聯繫，對方不一定有導管室。', ref: 'L05' },
+        { id: 'ignore', label: '請太太坐好，先不要跟病人講話', harm: 1, why: '對立只會讓情況更糟。' },
       ],
       report: '太太焦慮要求改送，說明後繼續前往',
     },
@@ -1233,8 +1234,8 @@ const CASES = [
         { id: 'mor', label: '依醫囑給 morphine 2 mg IV', req: 1, order: 1, standing: 1, why: '止痛能降低心跳、血壓。' },
         { id: 'esm', label: '依醫囑把 esmolol 加 50 mcg/kg/min', req: 1, order: 1, standing: 1, why: '先控心跳到 60 以下。' },
         { id: 'record', label: '記錄調藥時間，5 分鐘後再量右手血壓', req: 1, why: '調藥要追蹤效果；以右手（較高側）為準。' },
-        { id: 'nicar', label: '心跳還沒控制，先開 nicardipine 把血壓壓下來', harm: 1, why: '只用血管擴張劑會反射性心跳加快，剪力反而增加；要先控心跳。' },
-        { id: 'left', label: '改量左手血壓，數字比較好看', harm: 1, why: '要以較高的一側為準，量低的一側會低估血壓。' },
+        { id: 'nicar', label: '血壓太高，先開 nicardipine 降壓', harm: 1, why: '只用血管擴張劑會反射性心跳加快，剪力反而增加；要先控心跳。' },
+        { id: 'left', label: '右手量不準，改量左手血壓', harm: 1, why: '要以較高的一側為準，量低的一側會低估血壓。' },
       ],
       report: '途中疼痛、血壓上升，依醫囑止痛並調升 esmolol',
     },
@@ -1246,7 +1247,7 @@ const CASES = [
         { id: 'stop', label: '請他不要用力，說明原因', req: 1, why: '憋氣用力會讓血壓瞬間上升，增加破裂風險。' },
         { id: 'pan', label: '躺著使用便盆，不要坐起用力', req: 1, why: '減少用力與搬動。' },
         { id: 'tell', label: '安撫並告知快到醫院了', why: '緊張也會讓血壓上升。' },
-        { id: 'sit', label: '扶他坐起來比較好用力', harm: 1, why: '用力加上姿勢改變，血壓會更高。' },
+        { id: 'sit', label: '扶他坐起來解，比較解得出來', harm: 1, why: '用力加上姿勢改變，血壓會更高。' },
       ],
       report: '途中想用力解便，已說明並避免用力',
     },
@@ -1260,7 +1261,7 @@ const CASES = [
         { id: 'small', label: '依線上醫囑給 N/S 250 mL', req: 1, order: 1, why: '可能是心包填塞或破裂，少量輸液暫時撐血壓。' },
         { id: 'notify', label: '通報接收醫院：懷疑心包填塞，請開刀房準備', req: 1, why: 'A 型剝離破進心包膜要立刻開刀。' },
         { id: 'o2', label: '給氧', req: 1, why: '血氧 92%。' },
-        { id: 'flood', label: '快速灌 2000 mL 把血壓拉上來', harm: 1, why: '大量輸液會讓破口出血更多，以少量、目標導向為原則。' },
+        { id: 'flood', label: '輸液開全速，先把血壓拉上來', harm: 1, why: '大量輸液會讓破口出血更多，以少量、目標導向為原則。' },
       ],
       report: '途中血壓掉到 78/50、懷疑心包填塞，已停 esmolol、輸液並通報開刀房',
     },
@@ -1272,8 +1273,8 @@ const CASES = [
         { id: 'assess', label: '評估意識、瞳孔、肌力並記錄時間', req: 1, why: '剝離延伸到頸動脈會造成中風，要記錄發生時間。' },
         { id: 'notify', label: '通報接收醫院與轉出醫師', req: 1, why: '神經學變化會影響手術計畫。' },
         { id: 'keep', label: '維持血壓目標，不再往下壓', req: 1, why: '已經有腦灌流不足，壓過頭會更糟。' },
-        { id: 'stroke', label: '當成中風，把血壓壓到 100 以下', harm: 1, why: '腦灌流不足時降壓會讓中風擴大。' },
-        { id: 'asa', label: '當成中風給 aspirin', harm: 1, why: '主動脈剝離不能給抗血小板。' },
+        { id: 'stroke', label: '懷疑中風，加強降壓減少出血', harm: 1, why: '腦灌流不足時降壓會讓中風擴大。' },
+        { id: 'asa', label: '懷疑中風，給 aspirin', harm: 1, why: '主動脈剝離不能給抗血小板。' },
       ],
       report: '途中出現左側無力、構音不清，已記錄時間並通報',
     },
@@ -1284,7 +1285,7 @@ const CASES = [
       acts: [
         { id: 'empathy', label: '同理安撫，說明手術的必要與接收醫院團隊在等', req: 1, why: '同理家屬，讓她了解時間的重要。', ref: 'L05' },
         { id: 'doc', label: '請接收醫院醫師到院後詳細說明', req: 1, why: '手術風險由手術醫師說明。' },
-        { id: 'promise', label: '跟她保證一定會沒事', harm: 1, why: '不能給不實的保證。' },
+        { id: 'promise', label: '告訴她醫學中心很有經驗，一定會沒事', harm: 1, why: '不能給不實的保證。' },
       ],
       report: '太太焦慮，已安撫並請接收醫師說明',
     },
@@ -1345,8 +1346,8 @@ const CASES = [
         { id: 'check', label: '檢查骨盆帶位置與鬆緊', req: 1, why: '骨盆帶要在大轉子高度、夠緊才有效。' },
         { id: 'blood2', label: '依醫囑掛第二袋血', req: 1, order: 1, standing: 1, why: '收縮壓<80 或持續休克，輸血優先。' },
         { id: 'notify', label: '通報接收醫院：持續出血，請血管攝影室準備', req: 1, why: '讓接收端提早準備止血。' },
-        { id: 'flood', label: '晶體液再灌 2000 mL', harm: 1, why: '大量晶體液會稀釋凝血因子、加重出血。' },
-        { id: 'roll', label: '翻身檢查背部有沒有傷', harm: 1, why: '翻動骨盆會讓血塊鬆脫、再出血。' },
+        { id: 'flood', label: '晶體液開全速，先撐住血壓', harm: 1, why: '大量晶體液會稀釋凝血因子、加重出血。' },
+        { id: 'roll', label: '側翻檢查背部有沒有其他傷口', harm: 1, why: '翻動骨盆會讓血塊鬆脫、再出血。' },
       ],
       report: '途中顛簸後血壓下降，檢查骨盆帶並依醫囑輸第二袋血',
     },
@@ -1358,7 +1359,7 @@ const CASES = [
         { id: 'warm', label: '蓋保暖毯、調高車內溫度', req: 1, why: '失溫、酸中毒、凝血異常是外傷的死亡三角。' },
         { id: 'dry', label: '換掉濕衣物，輸液改用加溫', req: 1, why: '減少熱量流失。' },
         { id: 'temp', label: '15 分鐘後再量體溫', why: '追蹤效果。' },
-        { id: 'ac', label: '冷氣開強一點，免得他流汗', harm: 1, why: '失溫會加重出血。' },
+        { id: 'ac', label: '車內悶熱，冷氣開強一點', harm: 1, why: '失溫會加重出血。' },
       ],
       report: '途中失溫（35.2 度），已保暖、加溫輸液',
     },
@@ -1369,8 +1370,8 @@ const CASES = [
       acts: [
         { id: 'no', label: '不放尿管，說明原因並通報接收醫院', req: 1, why: '尿道口有血，懷疑尿道損傷，要由泌尿科評估。' },
         { id: 'urinal', label: '給尿壺讓他試著解', why: '可以試，但不要用力壓肚子。' },
-        { id: 'cath', label: '自己幫他放尿管', harm: 1, crit: 1, why: '尿道損傷時放尿管可能讓部分斷裂變完全斷裂。' },
-        { id: 'press', label: '幫他壓下腹幫忙解', harm: 1, why: '骨盆骨折加膀胱可能受傷，不可以壓。' },
+        { id: 'cath', label: '幫他放尿管解除尿滯留', harm: 1, crit: 1, why: '尿道損傷時放尿管可能讓部分斷裂變完全斷裂。' },
+        { id: 'press', label: '按壓下腹幫助排尿', harm: 1, why: '骨盆骨折加膀胱可能受傷，不可以壓。' },
       ],
       report: '途中尿意但解不出，未放尿管並通報接收醫院',
     },
@@ -1383,7 +1384,7 @@ const CASES = [
         { id: 'ns', label: '換新管路，用生理食鹽水維持 IV', req: 1, why: '不要再把管路裡的血推進去。' },
         { id: 'id', label: '再次核對病人與血袋資料', req: 1, why: '急性溶血反應最常見原因是輸錯血。' },
         CALL,
-        { id: 'slow', label: '放慢速度繼續輸', harm: 1, why: '輸血反應不能用調慢來處理。' },
+        { id: 'slow', label: '把輸血速度調慢，觀察看看', harm: 1, why: '輸血反應不能用調慢來處理。' },
       ],
       report: '途中疑似輸血反應，已停止輸血、保留血袋並請示',
     },
@@ -1395,7 +1396,7 @@ const CASES = [
         { id: 'empathy', label: '同理並說明以病人安全為先', req: 1, why: '先讓家屬冷靜。', ref: 'L05' },
         { id: 'privacy', label: '婉拒拍攝傷口，保護病人隱私與保暖', req: 1, why: '掀開毯子會失溫，也侵犯隱私。' },
         { id: 'seat', label: '請他坐好、繫安全帶', req: 1, why: '行車安全也是病人安全。', ref: 'L05' },
-        { id: 'show', label: '掀開毯子讓他拍', harm: 1, why: '失溫、隱私都有問題。' },
+        { id: 'show', label: '讓他拍一張，安撫情緒', harm: 1, why: '失溫、隱私都有問題。' },
       ],
       report: '哥哥情緒激動要求拍傷口，已婉拒並安撫',
     },
@@ -1456,8 +1457,8 @@ const CASES = [
         { id: 'check', label: '先檢查升壓劑管路與注射部位', req: 1, why: '血壓突然掉，先排除管路阻塞、脫落或外滲。' },
         { id: 'up', label: '依醫囑把 norepinephrine 加 2 mL/hr', req: 1, order: 1, standing: 1, why: '平均壓<65 照醫囑調整。' },
         { id: 'recheck', label: '5 分鐘後重新量血壓', req: 1, why: '調藥後要追蹤。' },
-        { id: 'push', label: '把升壓劑直接推一小管', harm: 1, crit: 1, why: '升壓劑推注會讓血壓暴衝、引發心律不整。' },
-        { id: 'flush', label: '用生理食鹽水快速沖升壓劑管路', harm: 1, why: '沖管會把管路裡的升壓劑一次推進去。' },
+        { id: 'push', label: '升壓劑單次推注 1 mL 先拉血壓', harm: 1, crit: 1, why: '升壓劑推注會讓血壓暴衝、引發心律不整。' },
+        { id: 'flush', label: '用生理食鹽水沖一下升壓劑管路，確認通暢', harm: 1, why: '沖管會把管路裡的升壓劑一次推進去。' },
       ],
       report: '途中平均壓降到 55，檢查管路並依醫囑調升 norepinephrine',
     },
@@ -1468,7 +1469,7 @@ const CASES = [
       acts: (S) => S.prep.has('pump') ? [
         { id: 'swap', label: '換上備好的下一袋，接續滴注', req: 1, why: '升壓劑不能中斷。' },
         { id: 'label', label: '核對藥名、濃度並標示更換時間', req: 1, why: '給藥五對。' },
-        { id: 'pause', label: '先關掉幫浦，到院再換', harm: 1, crit: 1, why: '升壓劑中斷幾分鐘血壓就會崩。' },
+        { id: 'pause', label: '暫停幫浦，到院再換新藥', harm: 1, crit: 1, why: '升壓劑中斷幾分鐘血壓就會崩。' },
       ] : [
         CALL,
         { id: 'tell', label: '通報接收醫院預備升壓劑，縮短交接', req: 1, why: '讓對方一到就能接手。' },
@@ -1487,7 +1488,7 @@ const CASES = [
         { id: 'mark', label: '標記範圍、抬高患肢並記錄', req: 1, why: '追蹤範圍，到院交班。' },
         CALL,
         { id: 'phen', label: '依線上醫囑局部注射 phentolamine', order: 1, why: '外滲的解藥，需要醫囑。' },
-        { id: 'keep', label: '繼續從原管路滴，到院再處理', harm: 1, crit: 1, why: '持續外滲會讓壞死範圍擴大。' },
+        { id: 'keep', label: '冰敷注射處，繼續從原管路滴', harm: 1, crit: 1, why: '持續外滲會讓壞死範圍擴大。' },
       ],
       report: '途中升壓劑外滲，已停止該管路、改接另一條 IV 並請示',
     },
@@ -1504,8 +1505,8 @@ const CASES = [
           ? { id: 'respect', label: '依 DNR 意願不插管，告知女兒並持續支持', req: 1, why: '尊重病人與家屬已簽署的意願。' }
           : { id: 'bvm', label: '準備甦醒球，必要時輔助通氣', req: 1, why: '可能需要插管，先備好。' },
         S.hidden.dnr
-          ? { id: 'intub', label: '準備插管', harm: 1, why: '病人已簽 DNR（不插管）。' }
-          : { id: 'wait', label: '先觀察，到院再說', harm: 1, why: '血氧 86% 要立刻處理。' },
+          ? { id: 'intub', label: '準備插管與呼吸器', harm: 1, why: '病人已簽 DNR（不插管）。' }
+          : { id: 'wait', label: '再量一次確認，10 分鐘後還高再處理', harm: 1, why: '血氧 86% 要立刻處理。' },
       ],
       report: (S) => S.hidden.dnr ? '途中呼吸衰竭，依 DNR 意願給高流量氧氣、未插管' : '途中呼吸衰竭，已給高流量氧氣、備甦醒球並通報',
     },
@@ -1516,7 +1517,7 @@ const CASES = [
       acts: [
         { id: 'no', label: '不給口服藥，說明意識差會嗆到', req: 1, why: '意識差吞嚥不安全，給藥也要有醫囑。' },
         { id: 'empathy', label: '同理並說明會依醫囑處理發燒', req: 1, why: '家屬是出於好意。', ref: 'L05' },
-        { id: 'pill', label: '讓她配一小口水吞下去', harm: 1, why: '意識差容易嗆入。' },
+        { id: 'pill', label: '讓她配一小口水吞下退燒藥', harm: 1, why: '意識差容易嗆入。' },
       ],
       report: '女兒欲餵口服退燒藥，已說明並婉拒',
     },
@@ -1577,8 +1578,8 @@ const CASES = [
         { id: 'labe', label: '依預立醫囑給 labetalol 20 mg IV', req: 1, order: 1, standing: 1, why: '持續 15 分鐘以上的嚴重高血壓要在 30–60 分鐘內處理，避免腦出血。' },
         { id: 'recheck', label: '10 分鐘後重新量血壓', req: 1, why: '追蹤效果，也避免降太低。' },
         { id: 'fhr', label: '聽胎心音', req: 1, why: '降壓後要確認寶寶狀況。' },
-        { id: 'nif', label: '給 nifedipine 舌下含', harm: 1, why: '舌下給藥降壓太快、無法控制，已不建議。' },
-        { id: 'flat', label: '讓她平躺休息', harm: 1, why: '仰躺會壓迫下腔靜脈。' },
+        { id: 'nif', label: '給 nifedipine 10 mg 舌下含', harm: 1, why: '舌下給藥降壓太快、無法控制，已不建議。' },
+        { id: 'flat', label: '讓她平躺休息，減少頭痛', harm: 1, why: '仰躺會壓迫下腔靜脈。' },
       ],
       report: '途中血壓 172/114，依預立醫囑給 labetalol 20 mg',
     },
@@ -1591,8 +1592,8 @@ const CASES = [
         { id: 'o2', label: '給氧，必要時抽吸', req: 1, why: '血氧 88%。' },
         { id: 'mg', label: '依預立醫囑給硫酸鎂 2 g IV 慢推', req: 1, order: 1, standing: 1, why: '子癲症抽搐首選硫酸鎂。' },
         { id: 'notify', label: '通報接收醫院產科與新生兒科', req: 1, why: '子癲症發作可能需要緊急生產。' },
-        { id: 'dzp', label: '給 diazepam 止抽', harm: 1, why: '子癲症首選硫酸鎂；benzodiazepine 只在硫酸鎂無效時考慮。' },
-        { id: 'bite', label: '在嘴裡塞東西防咬舌', harm: 1, why: '會阻塞呼吸道、造成傷害。' },
+        { id: 'dzp', label: '給 diazepam 10 mg IV 止抽', harm: 1, why: '子癲症首選硫酸鎂；benzodiazepine 只在硫酸鎂無效時考慮。' },
+        { id: 'bite', label: '放牙墊防止咬傷舌頭', harm: 1, why: '會阻塞呼吸道、造成傷害。' },
       ],
       report: '途中子癲症抽搐，側躺給氧、依預立醫囑追加硫酸鎂 2 g 並通報',
     },
@@ -1605,7 +1606,7 @@ const CASES = [
         CALL,
         { id: 'ca', label: '依線上醫囑給 calcium gluconate 1 g IV 慢推', req: 1, order: 1, why: '硫酸鎂中毒的解毒劑。' },
         { id: 'o2', label: '給氧，必要時甦醒球輔助', req: 1, why: '呼吸每分鐘 9 次。' },
-        { id: 'more', label: '當成抽搐前兆，加快硫酸鎂', harm: 1, crit: 1, why: '會讓中毒更嚴重，甚至呼吸停止。' },
+        { id: 'more', label: '可能要抽搐了，加快硫酸鎂', harm: 1, crit: 1, why: '會讓中毒更嚴重，甚至呼吸停止。' },
       ],
       tube: '左手 IV：硫酸鎂幫浦 已停',
       report: '途中硫酸鎂中毒（反射消失、呼吸 9 次），已停藥並依線上醫囑給 calcium gluconate',
@@ -1619,7 +1620,7 @@ const CASES = [
         { id: 'notify', label: '通報接收醫院產房', req: 1, why: '讓產房與新生兒團隊準備。' },
         { id: 'left', label: '維持左側躺', req: 1, why: '避免仰躺低血壓。' },
         { id: 'kit', label: '準備車上的接生包', why: '萬一來不及。' },
-        { id: 'push', label: '叫她跟著宮縮用力', harm: 1, why: '還沒評估子宮頸，不可以叫她用力。' },
+        { id: 'push', label: '指導她跟著宮縮用力', harm: 1, why: '還沒評估子宮頸，不可以叫她用力。' },
       ],
       report: '途中出現規則宮縮（5 分鐘一次），已記錄並通報產房',
     },
@@ -1630,7 +1631,7 @@ const CASES = [
       acts: [
         { id: 'explain', label: '說明強光、噪音可能誘發抽搐，請他停止', req: 1, why: '減少刺激是子癲前症照護的一部分。' },
         { id: 'seat', label: '請他關窗、坐好、繫安全帶', req: 1, why: '行車安全也是病人安全。', ref: 'L05' },
-        { id: 'grab', label: '直接沒收他的手機', harm: 1, why: '對立只會讓情況更糟。' },
+        { id: 'grab', label: '先幫他保管手機，到院再還', harm: 1, why: '對立只會讓情況更糟。' },
       ],
       report: '先生拍照講電話，已說明並請其配合',
     },
@@ -1691,8 +1692,8 @@ const CASES = [
         { id: 'sit', label: '半坐臥、維持 100% 氧氣', req: 1, why: '減輕呼吸道水腫、維持氧合。' },
         { id: 'notify', label: '通報轉出醫師與接收醫院，評估就近建立呼吸道', req: 1, why: '呼吸道快要關閉，車上處理能力有限。' },
         { id: 'kit', label: '備好甦醒球、抽吸與困難呼吸道用物', req: 1, why: '隨時可能需要緊急處理。' },
-        { id: 'sed', label: '給鎮靜劑讓他放鬆', harm: 1, crit: 1, why: '鎮靜會讓快要關閉的呼吸道失守。' },
-        { id: 'opa', label: '放口咽呼吸道', harm: 1, why: '清醒病人會嘔吐，也解決不了喉頭水腫。' },
+        { id: 'sed', label: '給少量鎮靜劑，減輕焦躁', harm: 1, crit: 1, why: '鎮靜會讓快要關閉的呼吸道失守。' },
+        { id: 'opa', label: '放口咽呼吸道維持呼吸道通暢', harm: 1, why: '清醒病人會嘔吐，也解決不了喉頭水腫。' },
       ],
       report: '途中出現吸氣喘鳴（呼吸道水腫），已通報並備困難呼吸道用物',
     },
@@ -1704,8 +1705,8 @@ const CASES = [
         { id: 'dope', label: '依 DOPE 評估：移位、阻塞、氣胸、設備', req: 1, why: '插管病人惡化的標準評估。' },
         { id: 'suc', label: '抽痰，清除煤灰分泌物', req: 1, why: '吸入性傷害痰多、容易阻塞。' },
         { id: 'listen', label: '聽診雙側呼吸音、確認刻度', req: 1, why: '排除移位或單側通氣。' },
-        { id: 'pull', label: '直接拔管重插', harm: 1, crit: 1, why: '呼吸道已經水腫，拔了可能再也插不回去。' },
-        { id: 'more', label: '把氧氣流量開大就好', harm: 1, why: '沒有找出原因。' },
+        { id: 'pull', label: '懷疑阻塞，拔管後重新插管', harm: 1, crit: 1, why: '呼吸道已經水腫，拔了可能再也插不回去。' },
+        { id: 'more', label: '把氧氣流量開到最大', harm: 1, why: '沒有找出原因。' },
       ],
       report: '途中氣管內管痰液阻塞、血氧 88%，已依 DOPE 評估並抽痰',
     },
@@ -1717,8 +1718,8 @@ const CASES = [
         CALL,
         { id: 'up', label: '依線上醫囑把輸液加快', req: 1, order: 1, why: '尿量不足代表復甦不足。' },
         { id: 'record', label: '記錄尿量、輸液總量與時間', req: 1, why: '燒傷輸液依尿量逐小時調整。' },
-        { id: 'furo', label: '給 furosemide 利尿', harm: 1, why: '尿少是容積不足，利尿會讓休克更糟。' },
-        { id: 'flood', label: '一次灌 2000 mL', harm: 1, why: '過度輸液會造成肺水腫與腔室症候群。' },
+        { id: 'furo', label: '尿少，給 furosemide 增加尿量', harm: 1, why: '尿少是容積不足，利尿會讓休克更糟。' },
+        { id: 'flood', label: '輸液加快，一小時內給 2000 mL', harm: 1, why: '過度輸液會造成肺水腫與腔室症候群。' },
       ],
       report: '途中尿量每小時 10 mL，依線上醫囑調升輸液',
     },
@@ -1729,7 +1730,7 @@ const CASES = [
       acts: [
         { id: 'warm', label: '蓋保暖毯、調高車內溫度', req: 1, why: '大面積燒傷失去皮膚屏障，很快失溫。' },
         { id: 'dry', label: '移除濕紗布，改用乾淨乾燥的布', req: 1, why: '濕敷料會帶走大量熱量。' },
-        { id: 'wet', label: '再用冷水沖濕紗布止痛', harm: 1, why: '會讓失溫更嚴重。' },
+        { id: 'wet', label: '用生理食鹽水濕敷燒傷處止痛', harm: 1, why: '會讓失溫更嚴重。' },
       ],
       report: '途中失溫（35.1 度），已移除濕敷料並保暖',
     },
@@ -1741,7 +1742,7 @@ const CASES = [
         { id: 'free', label: '確認戒指已拔除、鬆開包紮', req: 1, why: '腫脹時任何束縛都會壓迫血流。' },
         { id: 'up', label: '抬高雙手', req: 1, why: '減輕水腫。' },
         { id: 'notify', label: '通報接收醫院：可能需要焦痂切開', req: 1, why: '環狀焦痂會造成肢體缺血。' },
-        { id: 'tight', label: '包紮綁緊一點止腫', harm: 1, why: '會讓缺血更嚴重。' },
+        { id: 'tight', label: '用彈性繃帶加壓包紮減輕腫脹', harm: 1, why: '會讓缺血更嚴重。' },
       ],
       report: '途中雙手腫脹、末梢循環差，已鬆開束縛、抬高並通報',
     },
@@ -1801,8 +1802,8 @@ const CASES = [
         { id: 'check', label: '先檢查升壓劑管路與幫浦', req: 1, why: '血壓突然掉，先排除管路問題。' },
         { id: 'up', label: '依醫囑把 norepinephrine 加 2 mL/hr', req: 1, order: 1, standing: 1, why: '升壓劑維持右心冠狀動脈灌流。' },
         { id: 'notify', label: '通報接收醫院與轉出醫師', req: 1, why: '持續惡化要讓葉克膜團隊準備。' },
-        { id: 'flood', label: '快速灌 1000 mL 把血壓拉上來', harm: 1, why: '右心衰竭時大量輸液會讓心輸出量更差。' },
-        { id: 'flat', label: '把床放平、腳抬高', harm: 1, why: '病人很喘，平躺會更喘；抬腳等同輸液負荷。' },
+        { id: 'flood', label: '輸液快速滴注 1000 mL', harm: 1, why: '右心衰竭時大量輸液會讓心輸出量更差。' },
+        { id: 'flat', label: '床放平、抬高雙腳增加回心血量', harm: 1, why: '病人很喘，平躺會更喘；抬腳等同輸液負荷。' },
       ],
       report: '途中血壓 76/48，依醫囑調升 norepinephrine 並通報',
     },
@@ -1814,8 +1815,8 @@ const CASES = [
         { id: 'mask', label: '確認面罩密合、氧氣流量開到 15 L/min', req: 1, why: '先把氧氣給足。' },
         { id: 'calm', label: '半坐臥、安撫，說明面罩的重要', req: 1, why: '焦躁增加耗氧。' },
         { id: 'notify', label: '通報接收醫院：氧合惡化', req: 1, why: '可能需要到院就上葉克膜。' },
-        { id: 'tube', label: '給鎮靜劑，在車上插管', harm: 1, crit: 1, why: '右心衰竭病人在車上鎮靜插管，極易心跳停止；醫囑也寫明不要在車上插管。' },
-        { id: 'sedate', label: '給 midazolam 讓他安靜', harm: 1, why: '鎮靜會讓血壓與呼吸都下降。' },
+        { id: 'tube', label: '血氧太低，在車上鎮靜插管', harm: 1, crit: 1, why: '右心衰竭病人在車上鎮靜插管，極易心跳停止；醫囑也寫明不要在車上插管。' },
+        { id: 'sedate', label: '給 midazolam 2 mg，讓他配合面罩', harm: 1, why: '鎮靜會讓血壓與呼吸都下降。' },
       ],
       report: '途中血氧 84%，給足氧氣、安撫並通報',
     },
@@ -1828,8 +1829,8 @@ const CASES = [
         { id: 'neuro', label: '評估意識、瞳孔，排除腦出血', req: 1, why: '溶栓最嚴重的併發症是腦出血。' },
         CALL,
         { id: 'hold', label: '依線上醫囑暫停 heparin', req: 1, order: 1, why: '出血時要由醫師決定抗凝的取捨。' },
-        { id: 'restick', label: '拔掉滲血的 IV，換另一手重打', harm: 1, why: '溶栓中新的穿刺會再出血；能用的管路要留著。' },
-        { id: 'im', label: '肌肉注射止血針', harm: 1, why: '溶栓中不可以肌肉注射。' },
+        { id: 'restick', label: '滲血的 IV 拔掉，換另一手重打', harm: 1, why: '溶栓中新的穿刺會再出血；能用的管路要留著。' },
+        { id: 'im', label: '肌肉注射止血藥', harm: 1, why: '溶栓中不可以肌肉注射。' },
       ],
       report: '途中溶栓後出血（牙齦、穿刺處、血尿），加壓止血並依線上醫囑暫停 heparin',
     },
@@ -1843,7 +1844,7 @@ const CASES = [
         { id: 'notify', label: '通報接收醫院：葉克膜團隊到急診門口等', req: 1, why: '肺栓塞心跳停止最有效的是葉克膜或溶栓。' },
         CALL,
         { id: 'tpa', label: '依線上醫囑給 alteplase 推注', order: 1, why: '肺栓塞造成心跳停止，可考慮急救中溶栓。' },
-        { id: 'shock', label: '先電擊', harm: 1, why: 'PEA 不是可電擊心律。' },
+        { id: 'shock', label: '先電擊一次', harm: 1, why: 'PEA 不是可電擊心律。' },
       ],
       report: '途中無脈性電氣活動，CPR、epinephrine 並通知葉克膜團隊',
     },
@@ -1854,8 +1855,8 @@ const CASES = [
       single: 1,
       acts: [
         { id: 'empathy', label: '同理，說明不是她的錯，接收醫院的團隊在等', req: 1, why: '安撫家屬，也說明繼續前往的必要。', ref: 'L05' },
-        { id: 'stop', label: '停車讓病人休息一下', harm: 1, why: '停車只會延誤確定性治療。' },
-        { id: 'blame', label: '跟她說術後本來就該多躺', harm: 1, why: '不實，也會加深家屬自責。' },
+        { id: 'stop', label: '路邊暫停，讓病人喘口氣', harm: 1, why: '停車只會延誤確定性治療。' },
+        { id: 'blame', label: '告訴她術後應該多臥床，不要太早下床', harm: 1, why: '不實，也會加深家屬自責。' },
       ],
       report: '女兒自責焦慮，已同理安撫',
     },
@@ -1918,8 +1919,8 @@ const CASES = [
         { id: 'o2', label: '給氧，必要時抽吸', req: 1, why: '血氧 88%。' },
         { id: 'mid', label: '依醫囑給 midazolam 5 mg IV', req: 1, order: 1, standing: 1, why: '超過 5 分鐘的抽搐要給藥。' },
         { id: 'notify', label: '通報接收醫院', req: 1, why: '持續抽搐可能要到院插管、上連續藥物。' },
-        { id: 'hold', label: '壓住手腳不讓他抽', harm: 1, why: '可能造成骨折或肌肉損傷。' },
-        { id: 'mouth', label: '塞東西到嘴裡防咬舌', harm: 1, crit: 1, why: '會阻塞呼吸道、斷牙。' },
+        { id: 'hold', label: '固定手腳避免撞傷', harm: 1, why: '可能造成骨折或肌肉損傷。' },
+        { id: 'mouth', label: '放牙墊防止咬傷舌頭', harm: 1, crit: 1, why: '會阻塞呼吸道、斷牙。' },
       ],
       report: '途中再次抽搐，側躺給氧並依醫囑給 midazolam 5 mg',
     },
@@ -1931,8 +1932,8 @@ const CASES = [
         { id: 'jaw', label: '抬下巴推下顎，打開呼吸道', req: 1, why: '鎮靜後舌根後倒造成阻塞。' },
         { id: 'bvm', label: '用甦醒球輔助通氣', req: 1, why: '呼吸每分鐘 7 次，需要協助通氣。' },
         { id: 'notify', label: '通報轉出醫師與接收醫院', req: 1, why: '可能需要到院插管。' },
-        { id: 'more', label: '他在打鼾表示睡得很好，繼續觀察', harm: 1, crit: 1, why: '打鼾是呼吸道阻塞的徵象。' },
-        { id: 'bzd', label: '再給一劑 midazolam 預防再抽', harm: 1, why: '會讓呼吸抑制更嚴重。' },
+        { id: 'more', label: '藥效發揮了，讓他睡，持續觀察', harm: 1, crit: 1, why: '打鼾是呼吸道阻塞的徵象。' },
+        { id: 'bzd', label: '再給一劑 midazolam 預防再抽搐', harm: 1, why: '會讓呼吸抑制更嚴重。' },
       ],
       report: '途中鎮靜後呼吸抑制（每分鐘 7 次），打開呼吸道並以甦醒球輔助',
     },
@@ -1944,7 +1945,7 @@ const CASES = [
         { id: 'side', label: '立刻側躺', req: 1, why: '讓嘔吐物流出，避免吸入。' },
         { id: 'suc', label: '抽吸口腔', req: 1, why: '清除呼吸道。' },
         { id: 'listen', label: '聽診、看血氧，記錄可能吸入', req: 1, why: '吸入性肺炎要到院追蹤。' },
-        { id: 'water', label: '給他喝水漱口', harm: 1, why: '意識差，喝水會嗆。' },
+        { id: 'water', label: '給一小口水漱口清除異味', harm: 1, why: '意識差，喝水會嗆。' },
       ],
       report: '途中嘔吐，側躺並抽吸，記錄可能吸入',
     },
@@ -1957,7 +1958,7 @@ const CASES = [
         CALL,
         { id: 'd50', label: '依線上醫囑給 50% 葡萄糖 IV', req: 1, order: 1, why: '血糖 48，低血糖會讓病人一直抽、一直不醒。' },
         { id: 'tell', label: '通報接收醫院並記錄', req: 1, why: '交班時要說明。' },
-        { id: 'oral', label: '餵他喝糖水', harm: 1, crit: 1, why: '意識差，口服會嗆入。' },
+        { id: 'oral', label: '餵他喝一點糖水', harm: 1, crit: 1, why: '意識差，口服會嗆入。' },
       ],
       report: '途中發現低血糖（48），依線上醫囑給 50% 葡萄糖',
     },
@@ -1968,7 +1969,7 @@ const CASES = [
       acts: [
         { id: 'no', label: '不給口服藥，說明意識差會嗆入', req: 1, why: '意識差吞嚥不安全。' },
         { id: 'keep', label: '請媽媽把藥帶著，到院交給醫師', req: 1, why: '平常的藥物資訊對接收醫院很重要。' },
-        { id: 'pill', label: '磨碎配一點水灌進去', harm: 1, why: '意識差容易嗆入。' },
+        { id: 'pill', label: '把藥磨碎，用一點水慢慢餵', harm: 1, why: '意識差容易嗆入。' },
       ],
       report: '媽媽要餵口服藥，已說明並請其攜帶到院',
     },
@@ -2031,8 +2032,8 @@ const CASES = [
         { id: 'suc', label: '抽吸口腔分泌物', req: 1, why: '先清呼吸道。' },
         { id: 'atro', label: '依醫囑給 atropine，劑量加倍', req: 1, order: 1, standing: 1, why: '目標是肺部乾、心跳 80 以上；給到有效為止。' },
         { id: 'record', label: '記錄劑量、時間與每次的反應', req: 1, why: 'atropine 用量是到院交班的關鍵。' },
-        { id: 'stopat', label: '心跳變快就不敢再給 atropine', harm: 1, why: '心跳快不是停藥理由；肺部濕囉音才是判斷標準。' },
-        { id: 'furo', label: '肺水腫，給 furosemide', harm: 1, why: '這是支氣管分泌物，不是心因性肺水腫。' },
+        { id: 'stopat', label: '心跳已經 110，先暫停 atropine', harm: 1, why: '心跳快不是停藥理由；肺部濕囉音才是判斷標準。' },
+        { id: 'furo', label: '肺部濕囉音，給 furosemide', harm: 1, why: '這是支氣管分泌物，不是心因性肺水腫。' },
       ],
       report: '途中分泌物多、肺部濕囉音，依醫囑加倍給 atropine 並抽吸',
     },
@@ -2044,7 +2045,7 @@ const CASES = [
         { id: 'air', label: '打開車窗、開抽風', req: 1, why: '降低車廂內的農藥濃度。' },
         { id: 'bag', label: '把病人衣物脫下裝袋密封，戴好手套', req: 1, why: '去除污染源。' },
         { id: 'notify', label: '通報接收醫院與單位：隨車人員有中毒症狀', req: 1, why: '人員安全；司機不適要評估能否繼續駕駛。' },
-        { id: 'endure', label: '忍一下，快到了', harm: 1, why: '隨車人員倒下，病人就沒人照顧。' },
+        { id: 'endure', label: '先戴口罩，撐到醫院再說', harm: 1, why: '隨車人員倒下，病人就沒人照顧。' },
       ],
       report: '途中隨車人員出現中毒症狀，已通風、除污並通報',
     },
@@ -2056,7 +2057,7 @@ const CASES = [
         { id: 'bvm', label: '甦醒球輔助通氣', req: 1, why: '呼吸肌無力造成呼吸衰竭。' },
         { id: 'suc', label: '抽吸分泌物', req: 1, why: '分泌物會讓通氣更差。' },
         { id: 'notify', label: '通報接收醫院準備插管與呼吸器', req: 1, why: '到院就要插管。' },
-        { id: 'sux', label: '請醫師用 succinylcholine 插管', harm: 1, why: '有機磷中毒會延長 succinylcholine 的作用時間。' },
+        { id: 'sux', label: '準備 succinylcholine 快速插管', harm: 1, why: '有機磷中毒會延長 succinylcholine 的作用時間。' },
       ],
       report: '途中呼吸肌無力、血氧 86%，甦醒球輔助並通報準備插管',
     },
@@ -2068,7 +2069,7 @@ const CASES = [
         CALL,
         { id: 'notify', label: '通報接收醫院準備大量 atropine', req: 1, why: '讓接收醫院一到就能接著給。' },
         { id: 'use', label: '剩下的照醫囑給，記錄總量', req: 1, why: '不要因為快沒了就省著不給。' },
-        { id: 'save', label: '先省著，等更嚴重再給', harm: 1, why: '分泌物多就要給，延遲會呼吸衰竭。' },
+        { id: 'save', label: '剩不多，延長給藥間隔，撐到醫院', harm: 1, why: '分泌物多就要給，延遲會呼吸衰竭。' },
       ],
       report: '途中 atropine 不足，已請示並通報接收醫院備藥',
     },
@@ -2080,7 +2081,7 @@ const CASES = [
         { id: 'hold', label: '暫停 atropine，記錄', req: 1, why: '肺部乾、皮膚乾熱、瞳孔大、躁動是 atropine 過量。' },
         { id: 'protect', label: '保護管路，安撫並防跌落', req: 1, why: '避免拔管。' },
         { id: 'notify', label: '通報轉出醫師', req: 1, why: '需要調整醫囑。' },
-        { id: 'more', label: '躁動是中毒症狀，再加 atropine', harm: 1, why: '這是 atropine 過量，再給會更嚴重。' },
+        { id: 'more', label: '躁動是中毒症狀加重，再給 atropine', harm: 1, why: '這是 atropine 過量，再給會更嚴重。' },
       ],
       report: '途中出現 atropine 過量徵象，已暫停並通報',
     },
@@ -2091,7 +2092,7 @@ const CASES = [
       acts: [
         { id: 'empathy', label: '同理太太，不責怪', req: 1, why: '家屬也需要支持。', ref: 'L05' },
         { id: 'safe', label: '記錄自殺意念，交班時提醒接收醫院防範', req: 1, why: '自殺風險要列入交班，到院要有人看顧。' },
-        { id: 'scold', label: '請她不要再刺激病人', harm: 1, why: '責怪家屬沒有幫助。' },
+        { id: 'scold', label: '請太太先坐到前座，避免刺激病人', harm: 1, why: '責怪家屬沒有幫助。' },
       ],
       report: '太太透露病人仍有自殺意念，已記錄並列入交班',
     },
@@ -2133,7 +2134,7 @@ const CASES = [
     { id: 'warm', label: '保暖、輸液加溫', min: 1, role: 'good', why: '失溫會讓凝血功能變差。', ref: 'L05' },
     { id: 'o2', label: '確認氧氣筒壓力、估算用量、帶備用鋼瓶', min: 1, role: 'good', why: '休克要給氧。', ref: 'L05' },
     { id: 'pad', label: '帶產墊與秤，持續估算失血量', min: 1, role: 'good', why: '失血量是到院交班的關鍵數字。' },
-    { id: 'flood', label: '晶體液再灌 2000 mL', min: 2, role: 'harm', why: '大量晶體液會稀釋凝血因子；出血性休克要輸血。' },
+    { id: 'flood', label: '晶體液開全速，先撐住血壓', min: 2, role: 'harm', why: '大量晶體液會稀釋凝血因子；出血性休克要輸血。' },
     { id: 'pack', label: '自己先做陰道紗布填塞', min: 5, role: 'harm', why: '沒有找出出血原因前盲目填塞，可能掩蓋出血；應由產科處理。' },
     { id: 'wait', label: '等診所叫血送來再走', min: 20, role: 'over', why: '接收醫院已啟動大量輸血，等血只會延誤止血。' },
   ],
@@ -2169,8 +2170,8 @@ const CASES = [
         { id: 'notify', label: '通報接收醫院：血一到就輸，請產科在門口等', req: 1, why: '確定性治療是輸血與止血。' },
         { id: 'flat', label: '平躺、給氧', req: 1, why: '維持腦部灌流與氧合。' },
         { id: 'vs', label: '每 3 分鐘量血壓，記錄失血量', req: 1, why: '追蹤變化。' },
-        { id: 'flood', label: '晶體液再灌 2000 mL', harm: 1, why: '大量晶體液會稀釋凝血因子、加重出血。' },
-        { id: 'pressor', label: '自行開始升壓劑', harm: 1, why: '出血性休克先止血、輸血；升壓劑要有醫囑。' },
+        { id: 'flood', label: '晶體液開全速，先撐住血壓', harm: 1, why: '大量晶體液會稀釋凝血因子、加重出血。' },
+        { id: 'pressor', label: '開始升壓劑撐住血壓', harm: 1, why: '出血性休克先止血、輸血；升壓劑要有醫囑。' },
       ],
       report: '途中出血性休克（74/40），通報接收醫院準備輸血與產科',
     },
@@ -2181,7 +2182,7 @@ const CASES = [
       acts: [
         { id: 'warm', label: '蓋保暖毯、換掉濕的產墊與衣物', req: 1, why: '失溫會讓凝血更差。' },
         { id: 'fluid', label: '輸液改用加溫', req: 1, why: '減少熱量流失。' },
-        { id: 'ac', label: '把冷氣開強，以免她流汗', harm: 1, why: '會讓失溫更嚴重。' },
+        { id: 'ac', label: '車內悶熱，冷氣開強一點', harm: 1, why: '會讓失溫更嚴重。' },
       ],
       report: '途中失溫（35.3 度），已保暖並加溫輸液',
     },
@@ -2192,7 +2193,7 @@ const CASES = [
       acts: [
         { id: 'empathy', label: '同理，說明太太需要他在醫院簽同意書', req: 1, why: '接收醫院可能需要緊急手術同意。', ref: 'L05' },
         { id: 'phone', label: '協助他打電話給家人去照顧寶寶', req: 1, why: '解決他的擔憂，讓他能留下。' },
-        { id: 'stop', label: '停車讓他下車', harm: 1, why: '停車延誤轉送，也少了能簽同意書的人。' },
+        { id: 'stop', label: '在路口讓他下車回診所', harm: 1, why: '停車延誤轉送，也少了能簽同意書的人。' },
       ],
       report: '先生擔心寶寶想下車，已協助聯絡家人照顧並陪同到院',
     },
@@ -2254,7 +2255,7 @@ const CASES = [
         { id: 'head', label: '床頭抬高 30 度、頭頸保持正中', req: 1, why: '幫助腦部靜脈回流、降低腦壓。' },
         { id: 'notify', label: '通報接收醫院：疑似腦疝脫，請神經外科在急診等', req: 1, why: '可能需要緊急手術。' },
         { id: 'airway', label: '確認呼吸道通暢，準備甦醒球', req: 1, why: '意識變差會失去呼吸道保護。' },
-        { id: 'sleep', label: '他累了在睡覺，讓他休息', harm: 1, crit: 1, why: '意識下降是腦出血擴大的警訊。' },
+        { id: 'sleep', label: '晚上了比較想睡，減少刺激讓他休息', harm: 1, crit: 1, why: '意識下降是腦出血擴大的警訊。' },
       ],
       report: '途中 GCS 降至 E2V2M5、左瞳孔放大，已通報神經外科',
     },
@@ -2266,7 +2267,7 @@ const CASES = [
         { id: 'up', label: '依醫囑把 nicardipine 加 2.5 mg/hr', req: 1, order: 1, standing: 1, why: '血壓高會讓血腫擴大。' },
         { id: 'pain', label: '評估疼痛、尿脹等讓血壓上升的原因', req: 1, why: '找出可矯正的原因。' },
         { id: 'recheck', label: '10 分鐘後再量血壓', req: 1, why: '追蹤效果，也避免降太低。' },
-        { id: 'nif', label: '給 nifedipine 舌下含', harm: 1, why: '降壓速度無法控制，意識差也不能含藥。' },
+        { id: 'nif', label: '給 nifedipine 10 mg 舌下含', harm: 1, why: '降壓速度無法控制，意識差也不能含藥。' },
       ],
       report: '途中血壓 194/108，依醫囑調升 nicardipine',
     },
@@ -2278,7 +2279,7 @@ const CASES = [
         { id: 'side', label: '頭轉向一側、抽吸口腔', req: 1, why: '避免吸入。' },
         { id: 'listen', label: '聽診、看血氧，記錄可能吸入', req: 1, why: '吸入性肺炎要交班。' },
         { id: 'notify', label: '通報接收醫院：顱內壓上升徵象', req: 1, why: '噴射狀嘔吐代表顱內壓上升。' },
-        { id: 'water', label: '給他喝水漱口', harm: 1, why: '意識差會嗆。' },
+        { id: 'water', label: '給一小口水漱口清除異味', harm: 1, why: '意識差會嗆。' },
       ],
       report: '途中噴射狀嘔吐，已抽吸並通報',
     },
@@ -2291,7 +2292,7 @@ const CASES = [
         { id: 'o2', label: '給氧，必要時抽吸', req: 1, why: '血氧 89%。' },
         CALL,
         { id: 'bzd', label: '依線上醫囑給止抽藥', req: 1, order: 1, why: '腦出血抽搐要由醫師決定用藥。' },
-        { id: 'mouth', label: '塞東西到嘴裡防咬舌', harm: 1, why: '會阻塞呼吸道。' },
+        { id: 'mouth', label: '放牙墊防止咬傷舌頭', harm: 1, why: '會阻塞呼吸道。' },
       ],
       report: '途中抽搐，側躺給氧並依線上醫囑給止抽藥',
     },
@@ -2302,7 +2303,7 @@ const CASES = [
       acts: [
         { id: 'record', label: '記錄藥名與最後服藥時間', req: 1, why: '抗血小板藥會讓出血擴大，接收醫院可能需要輸血小板。' },
         { id: 'notify', label: '通報接收醫院：服用 clopidogrel', req: 1, why: '影響手術與輸血決策。' },
-        { id: 'give', label: '照平常讓他吃', harm: 1, why: '腦出血不能再吃抗血小板藥，意識差也不能吞。' },
+        { id: 'give', label: '照平常的時間讓他吃', harm: 1, why: '腦出血不能再吃抗血小板藥，意識差也不能吞。' },
       ],
       report: '太太補充病人服用 clopidogrel，已記錄並通報',
     },
@@ -2363,7 +2364,7 @@ const CASES = [
         { id: 'assess', label: '重新評估 GCS、瞳孔、肌力並記錄時間', req: 1, why: '和基準值比較，記錄惡化時間點。' },
         { id: 'notify', label: '通報接收醫院：意識下降、左側無力，請神經外科準備', req: 1, why: '出血擴大可能要緊急手術。' },
         { id: 'head', label: '床頭抬高 30 度（維持頸椎正中）', req: 1, why: '降低腦壓。' },
-        { id: 'sleep', label: '老人家累了，讓她睡', harm: 1, crit: 1, why: '意識變化是出血擴大的第一個徵象。' },
+        { id: 'sleep', label: '老人家折騰一天累了，減少刺激讓她休息', harm: 1, crit: 1, why: '意識變化是出血擴大的第一個徵象。' },
       ],
       report: '途中意識下降（E3V4M6）、左側無力，已記錄時間並通報神經外科',
     },
@@ -2375,8 +2376,8 @@ const CASES = [
         { id: 'orient', label: '溫和說明現況，請女兒一起安撫', req: 1, why: '定向感變差本身就是意識變化。' },
         { id: 'neuro', label: '重新評估 GCS 並記錄', req: 1, why: '躁動混亂可能是顱內出血擴大。' },
         { id: 'protect', label: '保護管路、防跌落', req: 1, why: '避免二次傷害。' },
-        { id: 'tie', label: '直接把手綁起來', harm: 1, why: '未經評估約束會更躁動，也可能掩蓋問題。' },
-        { id: 'halo', label: '自行給鎮靜劑', harm: 1, why: '沒有醫囑，也會掩蓋意識變化。' },
+        { id: 'tie', label: '約束雙手，保護管路與頸圈', harm: 1, why: '未經評估約束會更躁動，也可能掩蓋問題。' },
+        { id: 'halo', label: '給少量鎮靜劑讓她安靜', harm: 1, why: '沒有醫囑，也會掩蓋意識變化。' },
       ],
       report: '途中混亂躁動（V4），安撫、保護管路並重新評估意識',
     },
@@ -2388,8 +2389,8 @@ const CASES = [
         { id: 'notify', label: '緊急通報：疑似顱內壓升高（Cushing 反應）', req: 1, why: '心跳慢、血壓高、呼吸不規則是腦疝脫前兆。' },
         { id: 'airway', label: '維持呼吸道，甦醒球輔助通氣', req: 1, why: '呼吸不規則需要協助。' },
         { id: 'head', label: '床頭抬高 30 度、頭頸正中', req: 1, why: '降低腦壓。' },
-        { id: 'atro', label: '心跳慢，給 atropine', harm: 1, why: '這是顱內壓上升的反射，要處理的是腦壓。' },
-        { id: 'labe', label: '血壓高，照醫囑給 labetalol', harm: 1, why: '降壓會讓腦部灌流更差，也會讓心跳更慢；要先通報。' },
+        { id: 'atro', label: '心跳慢，給 atropine 0.5 mg IV', harm: 1, why: '這是顱內壓上升的反射，要處理的是腦壓。' },
+        { id: 'labe', label: '血壓 192，照預立醫囑給 labetalol', harm: 1, why: '降壓會讓腦部灌流更差，也會讓心跳更慢；要先通報。' },
       ],
       report: '途中出現 Cushing 反應（HR 52、BP 192/96），緊急通報並輔助通氣',
     },
@@ -2400,7 +2401,7 @@ const CASES = [
       acts: [
         { id: 'logroll', label: '整個身體一起側翻（維持頸椎）、抽吸', req: 1, why: '頸椎未排除，要整體翻身。' },
         { id: 'notify', label: '通報接收醫院：頭痛加劇、嘔吐', req: 1, why: '顱內壓上升徵象。' },
-        { id: 'turn', label: '只把頭轉向一側', harm: 1, why: '頸椎還沒排除，不可以單獨轉頭。' },
+        { id: 'turn', label: '頭轉向一側，讓嘔吐物流出', harm: 1, why: '頸椎還沒排除，不可以單獨轉頭。' },
       ],
       report: '途中頭痛嘔吐，整體側翻抽吸並通報',
     },
@@ -2410,7 +2411,7 @@ const CASES = [
       v: {},
       acts: [
         { id: 'explain', label: '說明抗凝血劑的用途與風險，交由接收醫院醫師評估', req: 1, why: '停藥與否要權衡中風風險，由醫師決定。', ref: 'L05' },
-        { id: 'agree', label: '跟她說以後都不要吃了', harm: 1, why: '自行停藥會增加心房顫動中風的風險。' },
+        { id: 'agree', label: '告訴她出血了，抗凝血劑以後先停', harm: 1, why: '自行停藥會增加心房顫動中風的風險。' },
       ],
       report: '女兒詢問停用抗凝血劑，已說明並交由醫師評估',
     },
@@ -2471,8 +2472,8 @@ const CASES = [
         CALL,
         { id: 'divert', label: '依線上醫療指導就近送有麻醉科的醫院', req: 1, order: 1, why: '呼吸道快要關閉，必須盡快到能建立外科呼吸道的地方。' },
         { id: 'kit', label: '備好甦醒球、環甲膜切開包', req: 1, why: '萬一完全阻塞的最後手段。' },
-        { id: 'sed', label: '給鎮靜劑讓他放鬆', harm: 1, crit: 1, why: '會讓呼吸道完全失守。' },
-        { id: 'flat', label: '讓他躺平休息', harm: 1, why: '平躺時舌頭後倒會更阻塞。' },
+        { id: 'sed', label: '給少量鎮靜劑，減輕焦躁', harm: 1, crit: 1, why: '會讓呼吸道完全失守。' },
+        { id: 'flat', label: '讓他躺平，減少耗氧', harm: 1, why: '平躺時舌頭後倒會更阻塞。' },
       ],
       report: '途中呼吸道即將關閉（喘鳴、血氧 86%），請示後就近改送有麻醉科的醫院',
     },
@@ -2485,8 +2486,8 @@ const CASES = [
         { id: 'hold', label: '固定管路，不要再往外移，通報接收醫院', req: 1, why: '舌頭與咽喉腫脹，管子掉了可能插不回去。' },
         { id: 'sedate', label: '依醫囑追加鎮靜，避免再咳', order: 1, why: '減少咳嗽造成移位；需醫囑。' },
         CALL,
-        { id: 'pull', label: '管子移位了，拔掉改用面罩', harm: 1, crit: 1, why: '呼吸道腫脹，拔管後很可能再也插不回去。' },
-        { id: 'push', label: '自己把管子推回 26 cm', harm: 1, why: '盲目推送可能造成食道插管或傷害；要由醫師判斷。' },
+        { id: 'pull', label: '管子移位了，拔管改用面罩給氧', harm: 1, crit: 1, why: '呼吸道腫脹，拔管後很可能再也插不回去。' },
+        { id: 'push', label: '把管子推回原本的 26 cm', harm: 1, why: '盲目推送可能造成食道插管或傷害；要由醫師判斷。' },
       ],
       report: '途中氣管內管疑似移位（26→23 cm），固定並請示',
     },
@@ -2497,7 +2498,7 @@ const CASES = [
       acts: [
         { id: 'suc', label: '輕柔抽吸口腔前方', req: 1, why: '清除分泌物；不要深入刺激咽喉。' },
         { id: 'sit', label: '維持坐姿前傾', req: 1, why: '讓口水流出。' },
-        { id: 'deep', label: '把抽吸管深入喉嚨抽乾淨', harm: 1, why: '刺激咽喉可能引發痙攣、加重腫脹。' },
+        { id: 'deep', label: '抽吸管深入咽喉，把分泌物抽乾淨', harm: 1, why: '刺激咽喉可能引發痙攣、加重腫脹。' },
       ],
       report: '途中口水多，輕柔抽吸、維持坐姿',
     },
@@ -2508,7 +2509,7 @@ const CASES = [
       acts: [
         { id: 'no', label: '不給口服藥，說明吞嚥困難會嗆', req: 1, why: '舌頭腫脹，口服會嗆入。' },
         { id: 'explain', label: '說明這種水腫和一般過敏不同，抗過敏藥效果差', req: 1, why: '讓家屬了解為什麼要盡快到院。', ref: 'L05' },
-        { id: 'pill', label: '讓他配水吞下去', harm: 1, why: '可能嗆入。' },
+        { id: 'pill', label: '讓他配一口水吞下去', harm: 1, why: '可能嗆入。' },
       ],
       report: '太太欲餵抗過敏藥，已說明並婉拒',
     },
@@ -2519,7 +2520,7 @@ const CASES = [
       acts: [
         { id: 'no', label: '不可以再吃 lisinopril，記錄並告知接收醫院', req: 1, why: 'ACEI 就是這次水腫的原因。' },
         { id: 'calm', label: '安撫焦慮，重新量血壓', req: 1, why: '焦慮與呼吸困難會讓血壓上升。' },
-        { id: 'give', label: '讓他照平常吃降血壓藥', harm: 1, crit: 1, why: '再吃 ACEI 會讓水腫更嚴重。' },
+        { id: 'give', label: '血壓高，讓他吃早上的降血壓藥', harm: 1, crit: 1, why: '再吃 ACEI 會讓水腫更嚴重。' },
       ],
       report: '途中血壓偏高，已說明不可再服 lisinopril',
     },
@@ -2580,8 +2581,8 @@ const CASES = [
         { id: 'side', label: '側躺、抽吸口腔', req: 1, why: '避免血液吸入。' },
         { id: 'o2', label: '加大氧氣，聽診記錄可能吸入', req: 1, why: '血氧 91%、嗆咳。' },
         { id: 'notify', label: '通報接收醫院：大量吐血，準備內視鏡與輸血', req: 1, why: '讓接收端提早準備。' },
-        { id: 'flat', label: '讓他平躺休息', harm: 1, crit: 1, why: '平躺時吐血會直接吸入。' },
-        { id: 'water', label: '給他喝水漱口', harm: 1, why: '要做胃鏡、也可能嗆入。' },
+        { id: 'flat', label: '床頭放平讓他休息', harm: 1, crit: 1, why: '平躺時吐血會直接吸入。' },
+        { id: 'water', label: '給一小口水漱口清除異味', harm: 1, why: '要做胃鏡、也可能嗆入。' },
       ],
       report: '途中大量吐鮮血，側躺抽吸並通報',
     },
@@ -2593,7 +2594,7 @@ const CASES = [
         { id: 'blood2', label: '依醫囑掛第二袋血', req: 1, order: 1, standing: 1, why: '收縮壓<90 輸血優先。' },
         { id: 'flat', label: '平躺、抬高雙腳（沒有嘔吐時）', req: 1, why: '暫時增加回心血量。' },
         { id: 'notify', label: '通報接收醫院', req: 1, why: '持續出血。' },
-        { id: 'flood', label: '晶體液再灌 2000 mL', harm: 1, why: '會稀釋凝血因子、加重出血。' },
+        { id: 'flood', label: '晶體液開全速，先撐住血壓', harm: 1, why: '會稀釋凝血因子、加重出血。' },
       ],
       report: '途中血壓 78/46，依醫囑輸第二袋血並通報',
     },
@@ -2605,7 +2606,7 @@ const CASES = [
         { id: 'stop', label: '停止從這條管路輸血，移除並加壓', req: 1, why: '管路滲漏，繼續輸只會打到皮下。' },
         { id: 'new', label: '立刻在另一手打 18G 以上的 IV', req: 1, crit: 1, why: '休克病人不能沒有管路。' },
         { id: 'notify', label: '通報接收醫院：管路失效', req: 1, why: '讓接收端準備建立管路。' },
-        { id: 'squeeze', label: '用力擠血袋把血壓進去', harm: 1, why: '管路已經滲漏，擠壓只會讓腫脹擴大。' },
+        { id: 'squeeze', label: '加壓輸血，把血壓進去', harm: 1, why: '管路已經滲漏，擠壓只會讓腫脹擴大。' },
       ],
       report: '途中 22G 管路滲漏失效，已重建 18G 管路',
     },
@@ -2616,7 +2617,7 @@ const CASES = [
       acts: [
         { id: 'record', label: '記錄藥名、劑量與服用期間，藥袋帶到院', req: 1, why: '止痛藥（NSAID）是消化性潰瘍出血的重要原因。' },
         { id: 'notify', label: '告知接收醫院', req: 1, why: '影響治療與後續用藥。' },
-        { id: 'toss', label: '跟他說不重要，收起來', harm: 1, why: '用藥史是找出出血原因的線索。' },
+        { id: 'toss', label: '請兒子先收好，到院再說', harm: 1, why: '用藥史是找出出血原因的線索。' },
       ],
       report: '兒子提供長期服用 ibuprofen 的藥袋，已記錄並告知',
     },
@@ -2664,7 +2665,7 @@ const UNI = {
     acts: [
       { id: 'call', label: '聯絡轉出醫師協調', req: 1, why: '轉出前確認對方能收是轉出醫院的責任，途中變化也由轉出端協調。', ref: 'L01' },
       { id: 'keep', label: '維持病人照護，等候指示', req: 1, why: '病人照護不能中斷。' },
-      { id: 'self', label: '自己決定改送別家', harm: 1, why: '未經聯繫就送去，對方也不一定能收。', ref: 'L05' },
+      { id: 'self', label: '就近改送另一家醫學中心', harm: 1, why: '未經聯繫就送去，對方也不一定能收。', ref: 'L05' },
     ],
     report: '途中接收醫院告知滿床，已由轉出醫師協調',
   },
@@ -2675,7 +2676,7 @@ const UNI = {
     acts: [
       { id: 'calc', label: '重新估算氧氣、藥物、幫浦電量', req: 1, why: '車程變長，所有資源都要重算。', ref: 'L05' },
       { id: 'eta', label: '通知接收醫院更新抵達時間', req: 1, why: '讓接收端掌握狀況。' },
-      { id: 'red', label: '要司機逆向、闖紅燈趕路', harm: 1, why: '路權是優先不是絕對，救護車車禍時人員與病人都是傷者。', ref: 'L05' },
+      { id: 'red', label: '請司機開警示燈、走對向車道趕路', harm: 1, why: '路權是優先不是絕對，救護車車禍時人員與病人都是傷者。', ref: 'L05' },
     ],
     report: '途中塞車延誤約 20 分鐘，已重新估算資源並通知接收醫院',
   },
@@ -2698,8 +2699,8 @@ const ROLES = {
 };
 // 難易度：作答秒數、陷阱選項數、交班卡標重點、通用事件機率、時間預算加減
 const DIFFS = {
-  easy: { name: '入門', sec: 90, harm: 1, hint: 1, uni: 0.3, slack: 3, desc: '作答 90 秒、陷阱較少、交班卡標出重點題' },
-  std: { name: '標準', sec: 60, harm: 2, hint: 0, uni: 0.5, slack: 0, desc: '作答 60 秒' },
+  easy: { name: '入門', sec: 90, harm: 2, hint: 1, uni: 0.3, slack: 3, desc: '作答 90 秒、陷阱選項較少、交班卡標出重點題' },
+  std: { name: '標準', sec: 60, harm: 3, hint: 0, uni: 0.5, slack: 0, desc: '作答 60 秒' },
   hard: { name: '挑戰', sec: 40, harm: 9, hint: 0, uni: 1, slack: -1, desc: '作答 40 秒、陷阱全出、必有額外突發狀況' },
 };
 // 教案分類與星等（教案本身的難度，與上面的難易度設定分開）
@@ -2744,6 +2745,8 @@ const ico = (id) => `<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true
 const snd = { on: store.get('xfer_snd', true), ctx: null };
 function audio() {
   if (!snd.on) return null;
+  // iPhone 靜音鍵預設會讓網頁音效無聲；宣告為播放型音訊就不受影響（Safari 17 起支援）
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* 不支援就算了 */ }
   if (!snd.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; try { snd.ctx = new AC(); } catch { return null; } }
   if (snd.ctx.state === 'suspended') snd.ctx.resume();
   return snd.ctx;
@@ -2760,6 +2763,7 @@ const sfx = {
   bad() { tone(180, 0.35, 0.06, 'square'); },
   tap() { tone(520, 0.05, 0.03, 'triangle'); },
   alarm() { for (let i = 0; i < 3; i++) tone(960, 0.12, 0.035, 'square', i * 0.18); },
+  crit() { for (const w of [0, 0.16, 0.32, 0.72, 0.88]) tone(1046, 0.11, 0.05, 'square', w); },
 };
 function vibrate(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch { /* 不支援就算了 */ } }
 
@@ -2900,6 +2904,11 @@ function isAlarm(v) {
   if (v._flat) return true;
   return v.hr > 130 || (v.hr != null && v.hr < 50) || (v.sp != null && v.sp < 92) || (v.sbp != null && (v.sbp > 180 || v.sbp < 90)) || (v.rr != null && (v.rr < 10 || v.rr > 28));
 }
+// 危急：心跳停止、極端心跳、血氧<85、收縮壓<80
+function isCrit(v) {
+  if (v._flat) return false;
+  return /PEA|^VF/.test(v.rhythm || '') || v.sbp === 0 || v.hr > 150 || (v.hr != null && v.hr < 40) || (v.sp != null && v.sp < 85) || (v.sbp != null && v.sbp < 80);
+}
 function monLoop(ts) {
   requestAnimationFrame(monLoop);
   const dt = Math.min(0.1, (ts - (M.last || ts)) / 1000); M.last = ts;
@@ -2932,7 +2941,11 @@ function monLoop(ts) {
       gcs: v.gcs || '', rhy: svgq('tRhy').textContent, aHR: svgq('tHR').classList.contains('alarm'), aSP: svgq('tSP').classList.contains('alarm'), aBP: svgq('tBP').classList.contains('alarm') });
     placeBubble();
   }
-  if (al && S && S.phase === 2 && ts - M.alarmAt > 4000 && !document.hidden) { M.alarmAt = ts; sfx.alarm(); }
+  // 交班、準備、途中、到院都會叫；危急數值用高優先音、間隔較短
+  if (al && S && S.phase <= 3 && !document.hidden) {
+    const hi = isCrit(v), gap = hi ? 2500 : 5000;
+    if (ts - M.alarmAt > gap) { M.alarmAt = ts; hi ? sfx.crit() : sfx.alarm(); if (hi) vibrate([80, 60, 80]); }
+  }
 }
 requestAnimationFrame(monLoop);
 
@@ -3187,6 +3200,7 @@ function renderEvent(q, e) {
   }
   acts = shuffle(S, acts);
   S.cur = { q, e, acts, ch: new Set() };
+  if (isAlarm(S.v)) { M.alarmAt = performance.now(); isCrit(S.v) ? sfx.crit() : sfx.alarm(); }
   drawStatic();
   const text = val(e.text, S);
   banner(e.title, true); quote(text); vibrate([80, 60, 80]);
@@ -3239,7 +3253,7 @@ function submitEvent() {
     }
   }
   if (timeout) fb.unshift({ k: 'w', t: '時間到', why: '狀況不會等人，以目前選的處置執行。' });
-  const sc = Math.max(0, (req ? hit / req : 1) - harm * 0.34);
+  const sc = Math.max(0, (req ? hit / req : 1) - harm * 0.5);
   S.evScores.push(sc);
   if (crit) S.crit = (S.crit || 0) + 1;
   S.done.add(q.id);
@@ -3474,7 +3488,7 @@ function make3D(T, MD, SU) {
   const cam = new T.PerspectiveCamera(58, 400 / 240, 0.05, 30);
   // 鏡頭在車艙另一側、隨車人員的視線高度，看向擔架與後方牆面
   // 車上鏡頭在車艙裡（空間窄），院內場景空間大用遠景
-  const CAMS = { amb: [[-0.1, 1.55, 1.4], [-0.2, 0.85, -0.45], 58], er: [[-0.12, 1.85, 2.3], [-0.15, 1.05, -0.3], 46], rx: [[-0.12, 1.85, 2.3], [-0.15, 1.05, -0.3], 46] };
+  const CAMS = { amb: [[-0.1, 1.55, 1.4], [-0.2, 0.85, -0.45], 58], er: [[-0.12, 1.95, 2.45], [-0.15, 1.2, -0.3], 48], rx: [[-0.12, 1.95, 2.45], [-0.15, 1.2, -0.3], 48] };
   const CAM0 = new T.Vector3(...CAMS.amb[0]), AIM = new T.Vector3(...CAMS.amb[1]);
   cam.position.copy(CAM0); cam.lookAt(AIM);
   // 測試用：?cam=x,y,z,ax,ay,az 指定鏡頭
@@ -3607,28 +3621,60 @@ function make3D(T, MD, SU) {
       add(Bx(0.02, 0.06, 0.12), shiny('#aeb7c0'), 1.615, 0.95, z + (z < 0 ? 0.32 : -0.32), g);
     }
   }
-  // ---- 轉出醫院急診 ----
+  // 急救室道具：無影燈、急救車（紅色抽屜＋電擊器）、天花板吊臂；轉出、接收兩邊共用
+  function resusKit(g, accent) {
+    // 天花板
+    add(Bx(6, 0.04, 4), mat('#f7f8f6'), 0, 2.6, 0.6, g, false);
+    for (const x of [-1.6, 1.6]) add(Bx(0.9, 0.02, 0.5), new T.MeshBasicMaterial({ color: '#ffffff' }), x, 2.575, 0.4, g, false);
+    // 無影燈：吊臂＋燈頭，懸在床上方
+    limb([0.1, 2.58, -0.2], [0.1, 2.25, -0.2], 0.03, mat('#e4e7ea'), g);
+    limb([0.1, 2.25, -0.2], [0.35, 2.15, 0.05], 0.025, mat('#e4e7ea'), g);
+    const lh = add(Cy(0.26, 0.2, 0.08, 32), mat('#eef0f2'), 0.35, 2.08, 0.05, g); lh.rotation.x = 0.25;
+    const lf = add(new T.CircleGeometry(0.19, 32), new T.MeshBasicMaterial({ color: '#fffbe8' }), 0.35, 2.035, 0.06, g, false); lf.rotation.x = Math.PI / 2 + 0.25;
+    // 監視器吊臂（床頭左上方）
+    add(Bx(0.18, 0.04, 0.18), mat('#d4d9de'), -0.45, 2.57, -0.78, g);
+    limb([-0.45, 2.56, -0.78], [-0.45, 2.22, -0.84], 0.035, mat('#d4d9de'), g);
+    // 急救車：紅色五層抽屜，上面放電擊器
+    const cx = 1.55, cz = -0.55;
+    add(rbox(0.6, 0.9, 0.48, 0.02), mat('#c62828'), cx, 0.5, cz, g);
+    for (let i = 0; i < 5; i++) { add(Bx(0.56, 0.005, 0.01), mat('#7f1414'), cx, 0.22 + i * 0.16, cz + 0.245, g, false); add(Bx(0.18, 0.02, 0.02), shiny('#c7ced5'), cx, 0.28 + i * 0.16, cz + 0.255, g); }
+    for (const x of [-0.25, 0.25]) for (const z of [-0.2, 0.2]) add(Cy(0.035, 0.035, 0.03, 12), mat('#2b2f33'), cx + x, 0.035, cz + z, g).rotation.x = Math.PI / 2;
+    add(rbox(0.36, 0.22, 0.28, 0.02), mat('#f2c230'), cx, 1.06, cz, g);
+    add(new T.PlaneGeometry(0.2, 0.12), new T.MeshBasicMaterial({ color: '#0b0d0f' }), cx - 0.04, 1.08, cz + 0.142, g, false);
+    add(Cy(0.04, 0.04, 0.03, 16), mat('#d8232a'), cx + 0.12, 1.1, cz + 0.145, g).rotation.x = Math.PI / 2;
+    // 牆上：氧氣、空氣、抽吸出口面板與抽吸瓶、手套盒、針頭收集筒
+    add(rbox(1.2, 0.26, 0.05, 0.01), mat('#dfe5ea'), -0.2, 1.45, -0.96, g);
+    for (const [x, c] of [[-0.6, '#2e8b57'], [-0.4, '#f2f2f2'], [-0.2, '#f2c230'], [0.0, '#3a6fb0']]) add(Cy(0.025, 0.025, 0.04, 12), mat(c), x, 1.45, -0.93, g).rotation.x = Math.PI / 2;
+    add(Cy(0.07, 0.07, 0.22, 20), glass('#e8f6ff', 0.55), 0.25, 1.32, -0.9, g, false);
+    add(Cy(0.072, 0.072, 0.03, 20), mat('#3a6fb0'), 0.25, 1.44, -0.9, g);
+    for (let i = 0; i < 3; i++) add(rbox(0.13, 0.07, 0.24, 0.008), mat(['#5b7fd6', '#8e6bd1', '#5b7fd6'][i]), 0.6, 1.3 + i * 0.075, -0.86, g);
+    add(rbox(0.16, 0.22, 0.12, 0.02), mat('#f2c230'), 0.9, 1.4, -0.9, g);
+    // 隔簾軌與拉開的隔簾
+    add(Cy(0.012, 0.012, 4, 8), shiny('#c7ced5'), 0, 2.5, -0.85, g).rotation.z = Math.PI / 2;
+    const curtain = ctex(256, 256, (c) => { for (let x = 0; x < 256; x += 32) { c.fillStyle = accent; c.fillRect(x, 0, 18, 256); c.fillStyle = '#c3d5db'; c.fillRect(x + 18, 0, 14, 256); } });
+    curtain.t.wrapS = T.RepeatWrapping; curtain.t.repeat.set(3, 1);
+    add(new T.PlaneGeometry(1.4, 2.1), mat('#ffffff', { map: curtain.t, side: T.DoubleSide }), -2.1, 1.4, -0.3, g).rotation.y = Math.PI / 2.4;
+  }
+  // ---- 轉出醫院急診：急救室 ----
   {
     const g = rooms.er;
     add(Bx(6, 0.04, 4), mat('#d9ddd2'), 0, -0.02, 0.6, g, false);
-    add(Bx(6, 3, 0.04), mat('#f4f6ef'), 0, 1.5, -1.0, g, false);
-    add(new T.PlaneGeometry(0.9, 0.24), new T.MeshBasicMaterial({ map: label('急診', '#d8232a') }), -0.55, 2.2, -0.97, g, false);
-    const curtain = ctex(256, 256, (c) => { for (let x = 0; x < 256; x += 32) { c.fillStyle = '#d9e6ea'; c.fillRect(x, 0, 18, 256); c.fillStyle = '#c3d5db'; c.fillRect(x + 18, 0, 14, 256); } });
-    curtain.t.wrapS = T.RepeatWrapping; curtain.t.repeat.set(3, 1);
-    add(new T.PlaneGeometry(1.6, 1.6), mat('#ffffff', { map: curtain.t, side: T.DoubleSide }), -1.6, 1.2, -0.3, g).rotation.y = Math.PI / 2.4;
-    add(Cy(0.012, 0.012, 3.5, 8), shiny('#c7ced5'), 0, 2.05, -0.85, g).rotation.z = Math.PI / 2;
-    add(rbox(0.9, 0.22, 0.05, 0.01), mat('#dfe5ea'), 0.9, 1.35, -0.96, g);
-    for (const [x, c] of [[0.62, '#2e8b57'], [0.8, '#f2f2f2'], [0.98, '#f2c230'], [1.16, '#3a6fb0']]) add(Cy(0.025, 0.025, 0.04, 12), mat(c), x, 1.35, -0.93, g).rotation.x = Math.PI / 2;
+    add(Bx(6, 2.6, 0.04), mat('#f4f6ef'), 0, 1.3, -1.0, g, false);
+    add(new T.PlaneGeometry(1.0, 0.24), new T.MeshBasicMaterial({ map: label('急救室', '#d8232a') }), 0.75, 2.1, -0.97, g, false);
+    resusKit(g, '#d9e6ea');
   }
-  // ---- 接收醫院 ----
+  // ---- 接收醫院：急診急救室（入口旁有檢傷櫃台） ----
   {
     const g = rooms.rx;
     add(Bx(6, 0.04, 4), mat('#cfd6e2'), 0, -0.02, 0.6, g, false);
-    add(Bx(6, 3, 0.04), mat('#eef2f9'), 0, 1.5, -1.0, g, false);
-    add(new T.PlaneGeometry(1.5, 0.24), new T.MeshBasicMaterial({ map: label('接收醫院 急診', '#2f5fb3', '#fff', 1024) }), -0.55, 2.2, -0.97, g, false);
-    add(rbox(1.4, 0.9, 0.04, 0.02), mat('#dfe6f0'), 1.1, 1.35, -0.96, g);
-    add(new T.PlaneGeometry(1.2, 0.08), new T.MeshBasicMaterial({ color: '#2f5fb3' }), 1.1, 1.72, -0.935, g, false);
-    add(Cy(0.012, 0.012, 3.5, 8), shiny('#c7ced5'), 0, 2.05, -0.85, g).rotation.z = Math.PI / 2;
+    add(Bx(6, 2.6, 0.04), mat('#eef2f9'), 0, 1.3, -1.0, g, false);
+    add(new T.PlaneGeometry(1.6, 0.24), new T.MeshBasicMaterial({ map: label('接收醫院 急救室', '#2f5fb3', '#fff', 1024) }), 0.95, 2.1, -0.97, g, false);
+    resusKit(g, '#d6e0f0');
+    // 遠處的檢傷櫃台與指示牌
+    add(rbox(1.1, 0.95, 0.4, 0.02), mat('#9fb3cf'), 2.4, 0.48, 0.4, g);
+    add(Bx(1.15, 0.04, 0.45), mat('#e9eef5'), 2.4, 0.97, 0.4, g);
+    add(rbox(0.3, 0.22, 0.03, 0.01), mat('#2b2f33'), 2.3, 1.12, 0.35, g);
+    const tg = add(new T.PlaneGeometry(0.7, 0.18), new T.MeshBasicMaterial({ map: label('檢傷', '#2f5fb3') }), 2.4, 1.7, 0.45, g, false); tg.rotation.y = -0.5;
   }
 
   // ================= 擔架：照救護車電動擔架（鋁框、X 型折疊腳架、可升背板、側欄、肩帶式固定帶） =================
@@ -3666,10 +3712,11 @@ function make3D(T, MD, SU) {
   for (const z of [-0.04, 0.04]) add(Cy(0.012, 0.012, 0.012, 12), mat('#f2a51a'), 1.05, 0.028, z, top);
   // 側欄（運送中拉起）：兩橫桿、兩斜撐
   for (const z of [-0.3, 0.3]) {
-    for (const x of [-0.18, 0.42]) limb([x, -0.01, z], [x + 0.06, MT + 0.17, z], 0.011, metal, top);
-    limb([-0.2, MT + 0.17, z], [0.52, MT + 0.17, z], 0.012, metal, top);
-    limb([-0.16, MT + 0.08, z], [0.48, MT + 0.08, z], 0.009, metal, top);
-    for (const x of [-0.2, 0.52]) add(Sp(0.017, 10, 8), blackP, x, MT + 0.17, z, top);
+    // 支柱垂直、欄杆與床框平行（實物是 U 形管，從床框兩點立起）
+    for (const x of [-0.12, 0.5]) limb([x, -0.01, z], [x, MT + 0.19, z], 0.011, metal, top);
+    limb([-0.12, MT + 0.19, z], [0.5, MT + 0.19, z], 0.012, metal, top);
+    limb([-0.12, MT + 0.1, z], [0.5, MT + 0.1, z], 0.009, metal, top);
+    for (const x of [-0.12, 0.5]) add(Sp(0.016, 10, 8), blackP, x, MT + 0.19, z, top);
   }
   // 床頭進車用的小輪
   for (const z of [-0.16, 0.16]) { add(Bx(0.03, 0.08, 0.03), metal, -0.9, -0.07, z, top); add(Cy(0.04, 0.04, 0.03, 16), dark, -0.9, -0.11, z, top).rotation.x = Math.PI / 2; }
@@ -3762,7 +3809,7 @@ function make3D(T, MD, SU) {
     { PM.updateMatrixWorld(true); const h = wpos(hipB); PM.position.add(V(HX + 0.05, MT + 0.11, 0).sub(h)); PM.updateMatrixWorld(true); }
     for (const [s, zs] of [['L', -1], ['R', 1]]) {
       legPose(PM, s, V(1, -0.09, zs * 0.03), V(1, -0.01, zs * 0.01));
-      turn(bone(PM, 'Foot.' + s), V(0, 0, 1), -0.75);   // 平躺時腳掌放鬆、腳尖微微前傾，不直立
+      turn(bone(PM, 'Foot.' + s), V(0, 0, 1), -1.15);   // 平躺時腳掌放鬆、腳尖微微前傾，不直立
       aim(bone(PM, 'UpperArm.' + s), bone(PM, 'LowerArm.' + s), dBack.clone().negate().add(V(0, 0, zs * 0.3)).add(nBack.clone().multiplyScalar(0.25)));
     }
     const hipP = wpos(hipB);
@@ -3778,7 +3825,7 @@ function make3D(T, MD, SU) {
     const headQ0 = headB.quaternion.clone(), chestQ0 = chestB.quaternion.clone();
     let vtx = skinVerts(PM, ARM);
     // 被子：身體頂點投影成高度圖，再用錐形擴張做出蓋住雙腿、垂到床緣的形狀
-    const BX0 = hipP.x - 0.02, BX1 = 1.0, BZ = 0.36, NX = 72, NZ = 30;
+    const BX0 = hipP.x - 0.02, BX1 = 0.98, BZ = 0.3, NX = 72, NZ = 26;
     const hm = new Float32Array((NX + 1) * (NZ + 1)).fill(0);
     for (const [x, y, z, arm] of vtx) {
       if (arm || x < BX0 || x > BX1 || Math.abs(z) > BZ) continue;
@@ -3803,7 +3850,7 @@ function make3D(T, MD, SU) {
       const fi = Math.min(NX, Math.max(0, (x - BX0) / dx)), fj = Math.min(NZ, Math.max(0, (z + BZ) / dz)), i = Math.min(NX - 1, Math.floor(fi)), j = Math.min(NZ - 1, Math.floor(fj)), u = fi - i, w = fj - j;
       const g = (a, b) => hb[b * (NX + 1) + a];
       let y = MT + 0.014 + (g(i, j) * (1 - u) + g(i + 1, j) * u) * (1 - w) + (g(i, j + 1) * (1 - u) + g(i + 1, j + 1) * u) * w + 0.02;
-      if (Math.abs(z) > 0.28) y -= (Math.abs(z) - 0.28) * 2.6;
+      if (Math.abs(z) > 0.25) y -= (Math.abs(z) - 0.25) * 2.2;
       return y;
     };
     {
@@ -3811,6 +3858,44 @@ function make3D(T, MD, SU) {
       for (let i = 0; i < pos.count; i++) { const x = BX0 + (pos.getX(i) + 0.5) * (BX1 - BX0), z = -BZ + (pos.getY(i) + 0.5) * 2 * BZ; pos.setXYZ(i, x, bY(x, z), z); }
       geo.computeVertexNormals();
       add(geo, mat('#ffffff', { map: blanketTex.t, side: T.DoubleSide, roughness: 0.9 }), 0, 0, 0, pt);
+    }
+    // 被子上半段：沿著背板蓋過肚子到胸口（背板座標：s 沿背板、h 離背板面高度）
+    let blanketUp;
+    {
+      const S0 = -0.03, S1 = 0.36, NS = 30, NW = 26, W = 0.3, hinge = V(HX, 0.012 + TH, 0);
+      const hu = new Float32Array((NS + 1) * (NW + 1)).fill(0);
+      for (const [x, y, z, arm] of vtx) {
+        if (arm || Math.abs(z) > W) continue;
+        const d = V(x, y, 0).sub(hinge), sv = d.dot(dBack), hv = d.dot(nBack);
+        if (sv < S0 || sv > S1) continue;
+        const i = Math.round((sv - S0) / (S1 - S0) * NS), j = Math.round((z + W) / (2 * W) * NW), k = j * (NS + 1) + i;
+        hu[k] = Math.max(hu[k], Math.min(hv, 0.3));
+      }
+      const hs = new Float32Array(hu.length), ds = (S1 - S0) / NS, dw = 2 * W / NW;
+      for (let j = 0; j <= NW; j++) for (let i = 0; i <= NS; i++) {
+        let h = 0;
+        for (let jj = Math.max(0, j - 9); jj <= Math.min(NW, j + 9); jj++) for (let ii = Math.max(0, i - 3); ii <= Math.min(NS, i + 3); ii++) {
+          const v = hu[jj * (NS + 1) + ii]; if (!v) continue;
+          h = Math.max(h, v - 0.5 * Math.abs(jj - j) * dw - 0.4 * Math.abs(ii - i) * ds);
+        }
+        hs[j * (NS + 1) + i] = h;
+      }
+      for (let pass = 0; pass < 3; pass++) for (let j = 1; j < NW; j++) for (let i = 1; i < NS; i++) { const k = j * (NS + 1) + i; hs[k] = (hs[k] * 2 + hs[k - 1] + hs[k + 1] + hs[k - NS - 1] + hs[k + NS + 1]) / 6; }
+      const geo = new T.PlaneGeometry(1, 1, NS, NW), pos = geo.attributes.position;
+      for (let n = 0; n < pos.count; n++) {
+        const fi = (pos.getX(n) + 0.5) * NS, fj = (pos.getY(n) + 0.5) * NW, i = Math.round(fi), j = Math.round(fj);
+        const sv = S0 + fi * ds, z = -W + fj * dw;
+        let h = hs[j * (NS + 1) + i] + 0.04;
+        if (Math.abs(z) > 0.25) h -= (Math.abs(z) - 0.25) * 2.2;
+        // 上緣反折一小段，看起來像被子拉到胸口
+        const p = bkP(sv, TH + 0.012 + h, z);
+        pos.setXYZ(n, p.x, p.y, p.z);
+      }
+      geo.computeVertexNormals();
+      blanketUp = add(geo, mat('#ffffff', { map: blanketTex.t, side: T.DoubleSide, roughness: 0.9 }), 0, 0, 0, pt);
+      const hem = add(Cy(0.018, 0.018, 0.5, 10), mat('#f3f5f7', { roughness: 0.9 }), 0, 0, 0, pt); hem.rotation.x = Math.PI / 2;
+      const hmid = hs[Math.round(NW / 2) * (NS + 1) + NS]; hem.position.copy(bkP(S1, TH + 0.03 + hmid, 0)); hem.scale.y = 1;
+      blanketUp.userData.hem = hem;
     }
     // 腿和鞋子整個在被子底下：隱藏，免得穿出被子
     PM.traverse((m) => { if (m.isMesh && (o.hide.test(m.material.name) || (o.hideMesh && o.hideMesh.test(m.name)))) m.visible = false; });
@@ -3886,7 +3971,7 @@ function make3D(T, MD, SU) {
     tube([[0, -0.065, 0.11], [0, -0.07, 0.2], [0.03, -0.05, 0.28]], 0.012, mat('#f2f2f2'), ett);
     add(Bx(0.09, 0.012, 0.02), mat('#ffffff'), 0, -0.06, 0.12, ett);
     PM.userData.opt = o;
-    return { pt, PM, headB, chestB, headQ0, chestQ0, sweat, vomit, lips, soot, mask, maskStrap, cannula, ett, chest, ivSite, belly, o };
+    return { pt, PM, headB, chestB, headQ0, chestQ0, sweat, vomit, lips, soot, blanketUp, mask, maskStrap, cannula, ett, chest, ivSite, belly, o };
   }
   const PTS = {
     m: buildPatient(MD.patient, { h: 1.7, hide: /LightBlue|Red_Dark|^White$/, gown: 'LightBrown', hair: 'Hair', eye: 'Eye' }),
@@ -3967,8 +4052,8 @@ function make3D(T, MD, SU) {
 
   // ================= 監視器：固定在擔架床尾支桿的托架上，隨床升降（畫面每格重畫） =================
   // 監視器用夾具固定在床頭 IV 架上，螢幕轉向隨車人員
-  limb([-0.99, 0.6, -0.22], [-1.1, 0.6, -0.17], 0.014, dark, top);
-  const monG = new T.Group(); monG.position.set(-1.28, 0.62, -0.12); monG.rotation.set(-0.15, 0.45, 0, 'YXZ'); monG.scale.setScalar(0.8); top.add(monG);
+  const monClamp = limb([-0.99, 0.6, -0.22], [-1.1, 0.6, -0.17], 0.014, dark, top);
+  const monG = new T.Group(); top.add(monG);
   add(rbox(0.66, 0.46, 0.14, 0.03), mat('#3a3f45'), 0, 0, 0, monG);
   add(rbox(0.3, 0.05, 0.05, 0.02), mat('#2a2e33'), 0, 0.26, 0, monG);
   const scr = ctex(512, 352, () => {});
@@ -3976,6 +4061,16 @@ function make3D(T, MD, SU) {
   for (let i = 0; i < 4; i++) add(Cy(0.016, 0.016, 0.02, 12), mat(i === 0 ? '#d8232a' : '#cfd5db'), 0.27, 0.13 - i * 0.08, 0.075, monG).rotation.x = Math.PI / 2;
   const almM = new T.MeshBasicMaterial({ color: '#ff3b3b' });
   const alm = add(Sp(0.018, 10, 8), almM, 0.27, 0.2, 0.06, monG, false);
+  // 警報時整個邊框閃紅，遠看也知道監視器在叫
+  const almFrame = add(new T.PlaneGeometry(0.7, 0.5), new T.MeshBasicMaterial({ color: '#ff2b2b', transparent: true, opacity: 0.9 }), 0, 0, -0.072, monG, false); almFrame.visible = false;
+  const almEdge = new T.Group(); monG.add(almEdge);
+  for (const [w, h, x, y] of [[0.68, 0.02, 0, 0.235], [0.68, 0.02, 0, -0.235], [0.02, 0.47, -0.335, 0], [0.02, 0.47, 0.335, 0]]) add(new T.PlaneGeometry(w, h), almFrame.material, x, y, 0.072, almEdge, false);
+  almEdge.visible = false;
+  function placeMon(amb) {
+    if (amb) { top.add(monG); monG.position.set(-1.28, 0.62, -0.12); monG.rotation.set(-0.15, 0.45, 0, 'YXZ'); monG.scale.setScalar(0.95); }
+    else { scene.add(monG); monG.position.set(-0.45, 1.95, -0.84); monG.rotation.set(-0.12, 0.05, 0, 'YXZ'); monG.scale.setScalar(1.4); }
+    monClamp.visible = amb;
+  }
 
   // ---- 處置回饋光圈 ----
   const ringM = new T.MeshBasicMaterial({ color: '#2ecc71', transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false });
@@ -3985,7 +4080,7 @@ function make3D(T, MD, SU) {
   let L = {}, R = { bg: 'amb' }, pulseT = 0, pumpLast = null, famKey = null;
   function patientFace() {
     const st = ptStyles[R.caseId] || ptStyles.cva, u = P.PM.userData, o = P.o;
-    u.col(o.hair, st.hair); u.col(o.gown, '#a7c7dd'); P.belly.visible = !!st.preg;
+    u.col(o.hair, st.hair); u.col(o.gown, '#a7c7dd'); P.belly.visible = !!st.preg; P.blanketUp.visible = P.blanketUp.userData.hem.visible = !st.preg;
     const skin = (L.skin === 'normal' || !L.skin) && st.skin ? st.skin : PSKIN[L.skin] || PSKIN.normal;
     u.col('Skin', skin); u.col('Skin_Darker', new T.Color(skin).multiplyScalar(0.85));
     // 閉眼：眼睛材質換成膚色（眼睛只是臉上的色塊）
@@ -3999,7 +4094,7 @@ function make3D(T, MD, SU) {
     R = st;
     for (const [k, g] of Object.entries(rooms)) g.visible = k === st.bg;
     const amb = st.bg === 'amb';
-    tank.visible = amb;
+    tank.visible = amb; placeMon(amb);
     top.position.y = LH[st.bg] || LH.amb;
     const wantP = (ptStyles[st.caseId] || {}).f ? PTS.f : PTS.m;
     if (wantP !== P) { P.pt.visible = false; P.chest.visible = false; P = wantP; P.pt.visible = true; ivLine(); }
@@ -4078,6 +4173,7 @@ function make3D(T, MD, SU) {
     mixer.update(dt);
     if (L.agit) pt.rotation.x = Math.sin(t * 9) * 0.02;
     alm.visible = m.alarm ? Math.floor(m.ts / 250) % 2 === 0 : false;
+    almEdge.visible = m.alarm ? Math.floor(m.ts / 400) % 2 === 0 : false;
     if (pulseT > 0) { pulseT = Math.max(0, pulseT - dt * 0.8); ringM.opacity = Math.sin(pulseT * Math.PI) * 0.75; const s = 1 + (1 - pulseT) * 0.2; ring.scale.set(1.05 * s, 0.42 * s, 1); }
     r.render(scene, cam);
   }
