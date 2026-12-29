@@ -3881,6 +3881,13 @@ function placeBubble() {
   b.style.right = ''; b.style.maxWidth = '50%';
   b.style.left = Math.max(4, Math.min(W - bw - 4, a.x * W - bw / 2)) + 'px';
   b.style.top = Math.max(4, Math.min(H - bh - 30, a.y * H - bh)) + 'px';
+  // 跟著頭放常會蓋到後面的監視器：重疊時改放監視器右邊、左邊，都放不下就放到監視器下方
+  const m = G3.anchor('mon'); if (!m) return;
+  const L = parseFloat(b.style.left), T0 = parseFloat(b.style.top), mx0 = m.x0 * W, mx1 = m.x1 * W, my0 = m.y0 * H, my1 = m.y1 * H;
+  if (L > mx1 || L + bw < mx0 || T0 > my1 || T0 + bh < my0) return;
+  if (mx1 + 6 + bw <= W - 4) b.style.left = (mx1 + 6) + 'px';
+  else if (mx0 - 6 - bw >= 4) b.style.left = (mx0 - 6 - bw) + 'px';
+  else b.style.top = Math.min(H - bh - 30, my1 + 6) + 'px';
 }
 function say(who, text, pos = 'other') {
   const b = $('bub');
@@ -4934,8 +4941,8 @@ function make3D(T, MD, SU) {
     const lh = add(Cy(0.26, 0.2, 0.08, 32), mat('#eef0f2'), 0.35, 2.08, 0.05, g); lh.rotation.x = 0.25;
     const lf = add(new T.CircleGeometry(0.19, 32), new T.MeshBasicMaterial({ color: '#fffbe8' }), 0.35, 2.035, 0.06, g, false); lf.rotation.x = Math.PI / 2 + 0.25;
     // 監視器吊臂（床頭左上方）
-    add(Bx(0.18, 0.04, 0.18), mat('#d4d9de'), -0.45, 2.57, -0.78, g);
-    limb([-0.45, 2.56, -0.78], [-0.45, 2.22, -0.84], 0.035, mat('#d4d9de'), g);
+    add(Bx(0.18, 0.04, 0.18), mat('#d4d9de'), -1.66, 2.57, -0.8, g);
+    limb([-1.66, 2.56, -0.8], [-1.66, 2.33, -0.84], 0.035, mat('#d4d9de'), g);
     // 急救車（照實物）：米白車身、粉紅包邊與桌面、五層抽屜（凹把手＋標籤槽）、
     // 左側高垃圾桶、右側黃色針頭收集盒與兩個灰色桶、後方立架（四格小置物盒）與粉紅點滴桿
     const cx = 1.55, cz = -0.55, ivory = mat('#efe9df'), pink = mat('#efb3b5'), pinkS = mat('#e79a9e', { roughness: 0.5 });
@@ -4975,7 +4982,7 @@ function make3D(T, MD, SU) {
     // 天花板吊塔：白色立柱＋水平臂，監視器掛在臂下
     const wh = mat('#f4f5f3', { roughness: 0.5 });
     add(Cy(0.1, 0.1, 0.12, 20), wh, 0.45, 2.54, -0.85, g);
-    add(rbox(1.2, 0.1, 0.18, 0.03), wh, -0.1, 2.5, -0.92, g);
+    add(rbox(2.15, 0.1, 0.18, 0.03), wh, -0.6, 2.5, -0.92, g);
     add(rbox(0.5, 0.05, 0.32, 0.02), wh, 0.45, 1.5, -0.66, g);                                   // 吊塔下的設備層板
     add(Cy(0.035, 0.035, 0.8, 10), wh, 0.45, 1.9, -0.7, g);
     add(rbox(0.26, 0.18, 0.2, 0.02), mat('#e2e5e7'), 0.4, 1.63, -0.66, g);                       // 層板上的機器
@@ -4995,15 +5002,15 @@ function make3D(T, MD, SU) {
     }
     add(Bx(1.3, 0.04, 0.6), mat('#9aa0a4'), 2.67, 0.86, -0.72, g);
     // 左側：公告白板（彩色紙）、掛鐘、點滴架上兩台輸液幫浦
-    add(rbox(0.7, 0.5, 0.03, 0.01), mat('#c9ccd0'), -1.35, 1.6, -0.97, g);
-    add(Bx(0.64, 0.44, 0.01), mat('#fbfbf8'), -1.35, 1.6, -0.95, g, false);
-    for (const [x, y, w, h, c] of [[-1.56, 1.68, 0.13, 0.18, '#f7b8d2'], [-1.4, 1.7, 0.13, 0.12, '#ffffff'], [-1.56, 1.47, 0.12, 0.1, '#fff07a'], [-1.22, 1.62, 0.14, 0.2, '#ffffff'], [-1.4, 1.48, 0.1, 0.09, '#bfe3ff']]) add(new T.PlaneGeometry(w, h), mat(c), x, y, -0.944, g, false);
+    add(rbox(0.7, 0.5, 0.03, 0.01), mat('#c9ccd0'), -0.2, 1.95, -0.97, g);
+    add(Bx(0.64, 0.44, 0.01), mat('#fbfbf8'), -0.2, 1.95, -0.95, g, false);
+    for (const [x, y, w, h, c] of [[-0.41, 2.03, 0.13, 0.18, '#f7b8d2'], [-0.25, 2.05, 0.13, 0.12, '#ffffff'], [-0.41, 1.82, 0.12, 0.1, '#fff07a'], [-0.07, 1.97, 0.14, 0.2, '#ffffff'], [-0.25, 1.83, 0.1, 0.09, '#bfe3ff']]) add(new T.PlaneGeometry(w, h), mat(c), x, y, -0.944, g, false);
     const clk = ctex(64, 64, (c) => { c.fillStyle = '#fff'; c.beginPath(); c.arc(32, 32, 30, 0, 7); c.fill(); c.strokeStyle = '#333'; c.lineWidth = 3; c.stroke(); c.beginPath(); c.moveTo(32, 32); c.lineTo(32, 12); c.moveTo(32, 32); c.lineTo(46, 36); c.stroke(); });
-    add(new T.CircleGeometry(0.11, 24), new T.MeshBasicMaterial({ map: clk.t }), -1.3, 2.15, -0.97, g, false);
-    add(Cy(0.012, 0.012, 1.7, 10), shiny('#c7ced5'), -1.25, 0.95, -0.55, g);
-    for (const sd of [-1, 1]) limb([-1.25, 1.8, -0.55], [-1.25 + sd * 0.08, 1.84, -0.55], 0.006, shiny('#c7ced5'), g);
-    for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; limb([-1.25, 0.08, -0.55], [-1.25 + Math.cos(a) * 0.25, 0.04, -0.55 + Math.sin(a) * 0.25], 0.012, mat('#5a5f66'), g); }
-    for (const y of [1.05, 1.3]) { add(rbox(0.13, 0.19, 0.11, 0.02), mat('#d9d6e6'), -1.17, y, -0.55, g); add(new T.PlaneGeometry(0.07, 0.05), mat('#e8ece8'), -1.16, y + 0.04, -0.492, g, false); }
+    add(new T.CircleGeometry(0.11, 24), new T.MeshBasicMaterial({ map: clk.t }), -0.72, 2.35, -0.97, g, false);
+    add(Cy(0.012, 0.012, 1.4, 10), shiny('#c7ced5'), -1.75, 0.8, -0.55, g);
+    for (const sd of [-1, 1]) limb([-1.75, 1.5, -0.55], [-1.75 + sd * 0.08, 1.54, -0.55], 0.006, shiny('#c7ced5'), g);
+    for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; limb([-1.75, 0.08, -0.55], [-1.75 + Math.cos(a) * 0.25, 0.04, -0.55 + Math.sin(a) * 0.25], 0.012, mat('#5a5f66'), g); }
+    for (const y of [1.05, 1.3]) { add(rbox(0.13, 0.19, 0.11, 0.02), mat('#d9d6e6'), -1.67, y, -0.55, g); add(new T.PlaneGeometry(0.07, 0.05), mat('#e8ece8'), -1.66, y + 0.04, -0.492, g, false); }
     // 隔簾軌與拉開的隔簾
     add(Cy(0.012, 0.012, 4, 8), shiny('#c7ced5'), 0, 2.5, -0.85, g).rotation.z = Math.PI / 2;
     const curtain = ctex(256, 256, (c) => { for (let x = 0; x < 256; x += 32) { c.fillStyle = accent; c.fillRect(x, 0, 18, 256); c.fillStyle = '#c3d5db'; c.fillRect(x + 18, 0, 14, 256); } });
@@ -5480,12 +5487,13 @@ function make3D(T, MD, SU) {
   const drop = add(Sp(0.007, 8, 6), mat('#5aa8ff'), 0, bagY - 0.135 - HY, 0, bagSw);
   // 輸液幫浦（照院內機型、不放品牌）：淡紫灰直立機身、左側深紫卡匣模組、右側白底 LCD＋軟鍵＋數字鍵盤；
   // 放在監視器正上方、桿子左側（監視器右邊會被病人的頭擋住），不擋監視器
+  const pumpG = new T.Group(); iv.add(pumpG);
   const PX = ivX - 0.1, PY = 0.98, PZ = ivZ + 0.04;
-  add(rbox(0.13, 0.19, 0.11, 0.02), mat('#d9d6e6', { roughness: 0.6 }), PX + 0.02, PY, PZ, iv);
-  add(rbox(0.05, 0.17, 0.1, 0.012), mat('#cfcbe0'), PX - 0.065, PY - 0.005, PZ, iv);
-  add(rbox(0.052, 0.04, 0.09, 0.01), mat('#6b3f8f'), PX - 0.065, PY + 0.075, PZ, iv);
-  add(Bx(0.03, 0.1, 0.01), glass('#f2f6ff', 0.6), PX - 0.065, PY - 0.02, PZ + 0.052, iv, false);
-  add(rbox(0.05, 0.03, 0.03, 0.008), shiny('#c9cfd6'), ivX - 0.02, PY, ivZ, iv);   // 夾在桿上的固定座
+  add(rbox(0.13, 0.19, 0.11, 0.02), mat('#d9d6e6', { roughness: 0.6 }), PX + 0.02, PY, PZ, pumpG);
+  add(rbox(0.05, 0.17, 0.1, 0.012), mat('#cfcbe0'), PX - 0.065, PY - 0.005, PZ, pumpG);
+  add(rbox(0.052, 0.04, 0.09, 0.01), mat('#6b3f8f'), PX - 0.065, PY + 0.075, PZ, pumpG);
+  add(Bx(0.03, 0.1, 0.01), glass('#f2f6ff', 0.6), PX - 0.065, PY - 0.02, PZ + 0.052, pumpG, false);
+  add(rbox(0.05, 0.03, 0.03, 0.008), shiny('#c9cfd6'), ivX - 0.02, PY, ivZ, pumpG);   // 夾在桿上的固定座
   const pumpFace = ctex(96, 160, (c, w, h) => {
     c.fillStyle = '#8c86b0'; c.fillRect(0, 0, w, h);
     c.fillStyle = '#b9b5d3'; for (let i = 0; i < 4; i++) c.fillRect(6 + i * 22, 74, 18, 8);
@@ -5493,14 +5501,14 @@ function make3D(T, MD, SU) {
     for (const [y, col] of [[94, '#2e9a57'], [110, '#d8343a'], [142, '#2b6fd0']]) { c.fillStyle = col; c.beginPath(); c.arc(14, y, 6, 0, 7); c.fill(); }
     c.fillStyle = '#f2d40f'; c.fillRect(8, 122, 12, 12);
   });
-  add(new T.PlaneGeometry(0.085, 0.165), new T.MeshBasicMaterial({ map: pumpFace.t }), PX + 0.025, PY - 0.005, PZ + 0.057, iv, false);
+  add(new T.PlaneGeometry(0.085, 0.165), new T.MeshBasicMaterial({ map: pumpFace.t }), PX + 0.025, PY - 0.005, PZ + 0.057, pumpG, false);
   const pumpTx = ctex(128, 96, () => {});
-  add(new T.PlaneGeometry(0.072, 0.052), new T.MeshBasicMaterial({ map: pumpTx.t }), PX + 0.025, PY + 0.045, PZ + 0.058, iv, false);
+  add(new T.PlaneGeometry(0.072, 0.052), new T.MeshBasicMaterial({ map: pumpTx.t }), PX + 0.025, PY + 0.045, PZ + 0.058, pumpG, false);
   let ivTube = null;
   function ivLine() {
     if (ivTube) { iv.remove(ivTube); ivTube.geometry.dispose(); }
     const e = P.ivSite;
-    ivTube = tube([[ivX + 0.07, bagY - 0.2, ivZ], [ivX + 0.02, 0.95, ivZ + 0.06], [ivX, 0.8, ivZ + 0.1], [ivX + 0.05, 0.4, 0.3], [e.x - 0.35, e.y - 0.05, e.z + 0.13], [e.x - 0.12, e.y, e.z + 0.05], [e.x, e.y + 0.01, e.z]], 0.005, glass('#d7e8f5', 0.85), iv);
+    ivTube = tube([[ivX + 0.07, bagY - 0.2, ivZ], [ivX + 0.13, 0.88, ivZ - 0.02], [ivX + 0.22, 0.55, ivZ + 0.04], [ivX + 0.3, 0.3, 0.25], [e.x - 0.3, e.y - 0.05, e.z + 0.13], [e.x - 0.12, e.y, e.z + 0.05], [e.x, e.y + 0.01, e.z]], 0.0035, glass('#e3eef6', 0.4), iv);
   }
 
   // ================= 氧氣筒（床頭牆架） =================
@@ -5542,8 +5550,8 @@ function make3D(T, MD, SU) {
   almEdge.visible = false;
   function placeMon(amb) {
     if (amb) { top.add(monG); monG.position.set(-1.28, 0.62, -0.12); monG.rotation.set(-0.15, 0.45, 0, 'YXZ'); monG.scale.setScalar(0.95); }
-    else { scene.add(monG); monG.position.set(-0.45, 1.95, -0.84); monG.rotation.set(-0.12, 0.05, 0, 'YXZ'); monG.scale.setScalar(1.4); }
-    monClamp.visible = amb; monBase.visible = !amb;   // 車上夾在點滴桿，院內才放底座
+    else { scene.add(monG); monG.position.set(-1.66, 2.02, -0.82); monG.rotation.set(-0.12, 0.4, 0, 'YXZ'); monG.scale.setScalar(1.3); }
+    monClamp.visible = amb; monBase.visible = !amb; pumpG.position.y = amb ? 0 : -0.4;   // 車上夾在點滴桿，院內才放底座
   }
 
   // ---- 處置回饋光圈 ----
@@ -5718,7 +5726,15 @@ function make3D(T, MD, SU) {
   }
 
   const tmpV = new T.Vector3();
+  // 監視器在畫面上的範圍（0～1），讓對話泡泡避開，不擋生命徵象
+  const monBox = new T.Box3();
+  function monRect() {
+    monBox.setFromObject(monG); let x0 = 1, y0 = 1, x1 = 0, y1 = 0;
+    for (let i = 0; i < 8; i++) { tmpV.set(i & 1 ? monBox.max.x : monBox.min.x, i & 2 ? monBox.max.y : monBox.min.y, i & 4 ? monBox.max.z : monBox.min.z).project(cam); const x = (tmpV.x + 1) / 2, y = (1 - tmpV.y) / 2; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    return { x0, y0, x1, y1 };
+  }
   function anchor(pos) {
+    if (pos === 'mon') return monRect();
     const obj = pos === 'staff' ? (staff.visible && staff.userData.head) : pos === 'fam' ? (fam && fam.visible && fam.userData.head) : pos === 'pt' ? P.headB : null;
     if (!obj || R.view === 'out') return null;
     obj.getWorldPosition(tmpV); tmpV.y += 0.28; tmpV.project(cam);
