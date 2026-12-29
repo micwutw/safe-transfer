@@ -3703,7 +3703,7 @@ function setBg(k) {
   showEl('bgAmb', k === 'amb'); showEl('bgEr', k === 'er'); showEl('bgRx', k === 'rx');
   sceneBox.querySelector('svg').classList.toggle('moving', k === 'amb');
   showEl('tank', k === 'amb'); showEl('fam', k === 'amb' && S && S.family);
-  ROOM.bg = k; ROOM.fam = k === 'amb' && !!(S && S.family); ROOM.caseId = S ? S.c.id : 'cva'; G3 && G3.room(ROOM);
+  ROOM.bg = k; ROOM.fam = k === 'amb' && !!(S && S.family); ROOM.caseId = S ? S.c.id : 'cva'; ROOM.night = !!(S && S.night); G3 && G3.room(ROOM);
   roadSnd(inTransit());
   if (G3 && G3.view) G3.view('in');   // 出發的追車鏡頭在 setBg 之後才打開，這裡一律先回車內
 }
@@ -3726,6 +3726,8 @@ function start(c) {
     traps: [],      // 中了哪些陷阱（送統計）
     evScores: [], orderViol: 0, timeline: [], practice: $('fPractice').checked,
     family: !/沒有家人/.test(c.brief),
+    // 夜間轉送：教案寫明半夜／凌晨就一定是夜間，其他約四成機率（不用 S.rng，以免影響事件順序）
+    night: Q.has('night') || /半夜|凌晨|深夜|晚上|今晚/.test(c.brief) || Math.random() < 0.4,
     role: pref.role, diff: pref.diff, R: ROLES[pref.role], D: DIFFS[pref.diff],
     hmode: pref.hmode === 'card' ? 'card' : 'free', hlog: [], detect: [],
   };
@@ -4167,7 +4169,8 @@ function nextEvent() {
 
 // 事件發生前，生命徵象先慢慢往壞的方向走（真實世界的趨勢常比症狀早出現）；早一點察覺的人多 15 秒處理
 let drift = null;
-const TRAVEL = ['車子轉上快速道路，車身有點晃。', '救護車鳴笛穿過路口。', '外面開始下雨，雨刷來回刷著。', '司機說：「前面有點塞，我走路肩。」', '車子壓過一段坑洞路，點滴架晃了一下。', '窗外的路燈一盞一盞往後退。'];
+const TRAVEL_N = ['窗外一片黑，只有路燈一盞一盞往後退。', '對向車道的大燈照進車廂，閃了一下。', '深夜的路口沒什麼車，救護車鳴笛直接通過。', '車廂裡只剩監視器的光和嗶嗶聲。'];
+const TRAVEL = ['車子轉上快速道路，車身有點晃。', '救護車鳴笛穿過路口。', '外面開始下雨，雨刷來回刷著。', '司機說：「前面有點塞，我走路肩。」', '車子壓過一段坑洞路，點滴架晃了一下。', '窗外的店家招牌一間間往後退。'];
 function renderDrift(q, e) {
   clearInterval(drift);
   const target = val(e.v, S) || {};
@@ -4177,7 +4180,7 @@ function renderDrift(q, e) {
   const from = { ...S.v }, dur = S.D.drift * 1000, t0 = performance.now(), d = { p: 0 };
   S.drift = d;
   banner(''); tray([]);
-  $('panel').innerHTML = `<div class="card"><h2>行進中</h2><p>${esc(TRAVEL[Math.floor(S.rng() * TRAVEL.length)])}</p>
+  $('panel').innerHTML = `<div class="card"><h2>行進中</h2><p>${esc((S.night ? TRAVEL_N : TRAVEL)[Math.floor(S.rng() * (S.night ? TRAVEL_N : TRAVEL).length)])}</p>
     <p class="hint">一邊注意監視器和病人。覺得哪裡不對，就按下面的按鈕。</p></div>
     <div class="row"><button class="go" type="button" id="early" style="flex:1">我發現異常</button></div>`;
   $('early').onclick = () => {
@@ -4668,8 +4671,9 @@ function make3D(T, MD, SU) {
   const outside = new T.Scene();
   outside.background = new T.Color('#9fcbe8');
   outside.fog = new T.Fog('#c9dfee', 18, 70);
-  outside.add(new T.HemisphereLight('#ffffff', '#8a8f80', 1.6));
-  { const sun = new T.DirectionalLight('#fff4e0', 1.6); sun.position.set(-10, 20, 8); outside.add(sun); }
+  const oHemi = new T.HemisphereLight('#ffffff', '#8a8f80', 1.6); outside.add(oHemi);
+  const sun = new T.DirectionalLight('#fff4e0', 1.6); sun.position.set(-10, 20, 8); outside.add(sun);
+  const nightMats = [];   // 夜間會發光的材質（住家窗戶、路燈、車燈），白天亮度為 0
   const LEN = 96, SPD = 11;                                  // 一段街區長度（公尺）、車速約 40 km/h
   const movers = [];                                         // 隨車速往車尾（+x）退的物件
   const oadd = (g, m, x, y, z, rel = 1) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); outside.add(o); movers.push([o, rel]); return o; };
@@ -4704,7 +4708,14 @@ function make3D(T, MD, SU) {
         g.fillStyle = '#3a3f44'; g.fillRect(0, H - 120, W, 120);
         g.fillStyle = '#f5e9c8'; g.fillRect(20, H - 105, W - 40, 105);
       });
-      const b = oadd(new T.BoxGeometry(w, h, 6), [om(base), om(base), om(base), om(base), side < 0 ? new T.MeshLambertMaterial({ map: fac.t }) : om(base), side > 0 ? new T.MeshLambertMaterial({ map: fac.t }) : om(base)], x + w / 2, h / 2, z + side * 3);
+      // 夜間發光遮罩：一樓店面全亮，樓上的窗戶隨機亮一部分
+      const glow = ctex(256, 512, (g, W, H) => {
+        g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+        for (let fy = 30; fy < H - 150; fy += 110) for (const fx of [28, 140]) if (rr() < 0.55) { g.fillStyle = rr() < 0.7 ? '#ffd9a0' : '#dfe9ff'; g.fillRect(fx, fy, 88, 62); }
+        g.fillStyle = '#fff1d0'; g.fillRect(20, H - 105, W - 40, 105);
+      });
+      const facM = new T.MeshLambertMaterial({ map: fac.t, emissive: '#ffffff', emissiveMap: glow.t, emissiveIntensity: 0 }); nightMats.push([facM, 0.6]);
+      const b = oadd(new T.BoxGeometry(w, h, 6), [om(base), om(base), om(base), om(base), side < 0 ? facM : om(base), side > 0 ? facM : om(base)], x + w / 2, h / 2, z + side * 3);
       // 橫招牌
       const [bg, fg] = SC[Math.floor(rr() * SC.length)], name = SHOPS[Math.floor(rr() * SHOPS.length)];
       const sign = new T.Mesh(new T.PlaneGeometry(w * 0.92, 0.9), new T.MeshBasicMaterial({ map: label(name, bg, fg, 512, 112, 78) }));
@@ -4734,12 +4745,21 @@ function make3D(T, MD, SU) {
     if ((x / 9) % 2 === 0) {
       oadd(new T.CylinderGeometry(0.07, 0.09, 7, 8), om('#8a949e'), x + 4.5, 3.5, s * 3.7);
       oadd(new T.BoxGeometry(0.9, 0.12, 0.25), om('#8a949e'), x + 4.5, 6.95, s * 3.25);
+      const lm = new T.MeshLambertMaterial({ color: '#555', emissive: '#ffcf7a', emissiveIntensity: 0 }); nightMats.push([lm, 2]);
+      oadd(new T.BoxGeometry(0.5, 0.06, 0.2), lm, x + 4.5, 6.87, s * 3.0);
+      // 路燈打在地上的光暈（夜間才看得見）
+      const pm = new T.MeshBasicMaterial({ color: '#ffcf7a', transparent: true, opacity: 0, depthWrite: false }); nightMats.push([pm, 0.22, 'op']);
+      const pool = oadd(new T.CircleGeometry(2.6, 24), pm, x + 4.5, 0.02, s * 2.6); pool.rotation.x = -Math.PI / 2;
     }
   }
   // 對向來車與後方跟車（各自的相對速度）
   const carM = ['#e8e8e8', '#c9ced3', '#2b2f33', '#8a1c1c', '#1f4f8f', '#f2f2f2'];
-  const car = (x, z, rel, col) => {
+  const headM = new T.MeshLambertMaterial({ color: '#ddd', emissive: '#fff6dd', emissiveIntensity: 0.2 }), tailM = new T.MeshLambertMaterial({ color: '#7a1010', emissive: '#ff2020', emissiveIntensity: 0.2 });
+  nightMats.push([headM, 3], [tailM, 2.5]);
+  const car = (x, z, rel, col, dir = 1) => {
     const g = new T.Group(); g.position.set(x, 0, z); outside.add(g); movers.push([g, rel]);
+    // 車燈：dir＝車頭朝向（+x 或 -x）
+    for (const dz of [-0.6, 0.6]) { const h = new T.Mesh(new T.BoxGeometry(0.05, 0.16, 0.3), headM); h.position.set(dir * 2.11, 0.75, dz); g.add(h); const tl = new T.Mesh(new T.BoxGeometry(0.05, 0.14, 0.3), tailM); tl.position.set(-dir * 2.11, 0.8, dz); g.add(tl); }
     const b1 = new T.Mesh(new T.BoxGeometry(4.2, 0.75, 1.75), om(col)); b1.position.y = 0.6; g.add(b1);
     const b2 = new T.Mesh(new T.BoxGeometry(2.2, 0.6, 1.6), om(col)); b2.position.set(0.2, 1.25, 0); g.add(b2);
     const gl = new T.Mesh(new T.BoxGeometry(2.25, 0.45, 1.62), new T.MeshLambertMaterial({ color: '#2d3a45' })); gl.position.set(0.2, 1.27, 0); g.add(gl);
@@ -4747,7 +4767,7 @@ function make3D(T, MD, SU) {
     return g;
   };
   for (let i = 0; i < 6; i++) car(-LEN + i * 32, 1.8, 2.2, carM[i % carM.length]);   // 對向：相對速度約兩倍
-  car(14, -1.7, 0.08, '#c9ced3');                                                     // 後方跟車：幾乎同速，從後門窗看得到
+  car(14, -1.7, 0.08, '#c9ced3', -1);                                                     // 後方跟車：幾乎同速，從後門窗看得到
   // 車窗攝影機：側窗看右側店家、後門看車尾、前隔板小窗看擋風玻璃
   const rtSide = new T.WebGLRenderTarget(640, 360), rtRear = new T.WebGLRenderTarget(512, 384), rtFront = new T.WebGLRenderTarget(384, 208);
   const camSide = new T.PerspectiveCamera(52, 640 / 360, 0.1, 120); camSide.position.set(1.0, 1.55, -2.6); camSide.lookAt(1.6, 1.4, -10);
@@ -4778,6 +4798,16 @@ function make3D(T, MD, SU) {
     r.setRenderTarget(null);
   }
   function view(v) { R.view = v; }
+  // 夜間轉送：天色、霧、街燈與車廂內照明一起切換
+  let nightOn = null;
+  function setNight(n) {
+    if (n === nightOn) return; nightOn = n;
+    outside.background.set(n ? '#0d1424' : '#9fcbe8'); outside.fog.color.set(n ? '#0d1424' : '#c9dfee'); outside.fog.near = n ? 8 : 18; outside.fog.far = n ? 55 : 70;
+    oHemi.intensity = n ? 0.22 : 1.6; sun.intensity = n ? 0 : 1.6;
+    for (const [m, k, op] of nightMats) { if (op) m.opacity = n ? k : 0; else m.emissiveIntensity = n ? k : (m === headM || m === tailM ? 0.2 : 0); }
+    hemiBase = n ? 0.3 : 1.25; key.intensity = n ? 0.35 : 2.2; fill.intensity = n ? 2.2 : 6; fill2.intensity = n ? 1.2 : 5;
+    fill.color.set(n ? '#dbe6ff' : '#eaf4ff');
+  }
 
   // ================= 場地 =================
   const rooms = { amb: new T.Group(), er: new T.Group(), rx: new T.Group() };
@@ -5241,11 +5271,13 @@ function make3D(T, MD, SU) {
   add(Cy(0.012, 0.012, 1.0, 10), metal, ivX, 0.75, ivZ, iv);            // 伸縮桿
   add(Cy(0.02, 0.02, 0.04, 10), dark, ivX, 0.27, ivZ, iv);              // 鎖定環
   for (const sd of [-1, 1]) limb([ivX, 1.24, ivZ], [ivX + sd * 0.07, 1.27, ivZ], 0.006, metal, iv);   // 掛勾
+  // 點滴袋掛在勾子上當擺錘：顛簸、轉彎、煞車時會晃，是車廂裡最直覺的「車在動」線索
+  const HY = 1.26, bagSw = new T.Group(); bagSw.position.set(ivX + 0.07, HY, ivZ); iv.add(bagSw);
   const bagG = rbox(0.13, 0.2, 0.04, 0.02);
-  add(bagG, glass('#eaf6ff', 0.75), ivX + 0.07, bagY, ivZ, iv, false);
-  add(Bx(0.08, 0.06, 0.042), mat('#ffd84a'), ivX + 0.07, bagY + 0.02, ivZ, iv);
-  add(Cy(0.014, 0.014, 0.08, 12), glass('#ffffff', 0.6), ivX + 0.07, bagY - 0.16, ivZ, iv, false);
-  const drop = add(Sp(0.007, 8, 6), mat('#5aa8ff'), ivX + 0.07, bagY - 0.135, ivZ, iv);
+  add(bagG, glass('#eaf6ff', 0.75), 0, bagY - HY, 0, bagSw, false);
+  add(Bx(0.08, 0.06, 0.042), mat('#ffd84a'), 0, bagY + 0.02 - HY, 0, bagSw);
+  add(Cy(0.014, 0.014, 0.08, 12), glass('#ffffff', 0.6), 0, bagY - 0.16 - HY, 0, bagSw, false);
+  const drop = add(Sp(0.007, 8, 6), mat('#5aa8ff'), 0, bagY - 0.135 - HY, 0, bagSw);
   add(rbox(0.16, 0.14, 0.09, 0.015), mat('#eeeeee'), ivX, 0.86, ivZ + 0.06, iv);
   const pumpTx = ctex(128, 64, () => {});
   add(new T.PlaneGeometry(0.11, 0.055), new T.MeshBasicMaterial({ map: pumpTx.t }), ivX, 0.88, ivZ + 0.107, iv, false);
@@ -5310,6 +5342,7 @@ function make3D(T, MD, SU) {
   }
   function room(st) {
     R = st;
+    setNight(!!st.night && st.bg === 'amb');
     for (const [k, g] of Object.entries(rooms)) g.visible = k === st.bg;
     const amb = st.bg === 'amb';
     tank.visible = amb; placeMon(amb);
@@ -5373,6 +5406,10 @@ function make3D(T, MD, SU) {
   // 車廂臨場感：路面顛簸（隨機震一下）、事件發生時鏡頭推近、警報時車廂泛紅光
   const alarmLight = new T.PointLight('#ff2a2a', 0, 4.5, 1.4); alarmLight.position.set(-0.3, 1.7, 0.1); scene.add(alarmLight);
   const monW = new T.Vector3(), aimP = new T.Vector3();
+  // 車輛動態：lat＝轉彎的側向加速度、brk＝煞車；點滴袋用兩軸阻尼擺錘跟著反應
+  const sw = { ax: 0, vx: 0, az: 0, vz: 0 };
+  let lat = 0, latT = 0, nextTurn = 7, brk = 0, nextBrk = 12;
+  let hemiBase = 1.25;
   let jolt = 0, nextJolt = 5, push = 0, pushHold = 0, shake = 0;
   function focus(level) { pushHold = 3.2; shake = level === 'crit' ? 0.6 : 0.25; }
   function frame(dt, m) {
@@ -5396,9 +5433,22 @@ function make3D(T, MD, SU) {
     // 警報：紅光一明一暗打在車廂，日光燈相對變暗，畫面更緊張
     const almOn = !!m.alarm && R.bg === 'amb';
     alarmLight.intensity = almOn ? (Math.sin(t * 9) * 0.5 + 0.5) * 5 : 0;
-    hemi.intensity = almOn ? 0.95 : 1.25;
+    hemi.intensity = almOn ? hemiBase * 0.76 : hemiBase;
     iv.rotation.set(0, 0, 0);
-    const ph = (t * 0.7) % 1; drop.position.y = bagY - 0.135 - ph * 0.05; drop.visible = ph < 0.85;
+    if (moving) {
+      // 隨機彎道：側向加速度平滑升降約 3 秒；偶爾煞車一下
+      if ((nextTurn -= dt) <= 0) { latT = (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 0.5); nextTurn = 8 + Math.random() * 10; setTimeout(() => { latT = 0; }, 2500 + Math.random() * 1500); }
+      if ((nextBrk -= dt) <= 0) { brk = 1; nextBrk = 14 + Math.random() * 12; }
+    } else latT = 0;
+    lat += (latT - lat) * Math.min(1, dt * 1.5); brk = Math.max(0, brk - dt * 1.2);
+    // 擺錘：恢復力＋阻尼＋外力（側向、煞車、顛簸）
+    const fz = lat * 2.2 + (moving ? (Math.random() - 0.5) * 6 * jolt : 0), fx = -brk * 3.5;
+    sw.vx += (-9 * sw.ax - 1.2 * sw.vx + fz) * dt; sw.ax += sw.vx * dt;
+    sw.vz += (-9 * sw.az - 1.2 * sw.vz + fx) * dt; sw.az += sw.vz * dt;
+    bagSw.rotation.set(sw.ax * 0.5, 0, sw.az * 0.5);
+    // 鏡頭也跟著：轉彎時往外傾、煞車時往前點頭
+    cam.rotation.z += lat * 0.012; cam.rotation.x -= brk * 0.012;
+    const ph = (t * 0.7) % 1; drop.position.y = bagY - 0.135 - HY - ph * 0.05; drop.visible = ph < 0.85;
     const pt = P.pt; pt.position.set(0, 0, 0); pt.rotation.set(0, 0, 0);
     if (L.seiz) pt.position.set((Math.random() - 0.5) * 0.01, (Math.random() - 0.5) * 0.008, 0);
     P.headB.quaternion.copy(P.headQ0); if (L.agit) turn(P.headB, dBack, Math.sin(t * 6) * 0.3);
