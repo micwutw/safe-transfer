@@ -3667,12 +3667,13 @@ function roadSnd(on) {
   const el = a.createBiquadFilter(); el.type = 'lowpass'; el.frequency.value = 160;
   const eg = a.createGain(); eg.gain.value = 0.05; eng.connect(el).connect(eg).connect(out);
   const rev = a.createOscillator(); rev.frequency.value = 0.13; const rg = a.createGain(); rg.gain.value = 6; rev.connect(rg).connect(eng.frequency);
-  // 警笛（wail）：音高在 650 到 1350 Hz 之間來回滑動，約 4 秒一個循環；在車廂內聽到的較小聲、較悶
-  const sir = a.createOscillator(); sir.type = 'triangle'; sir.frequency.value = 1000;
-  const lfo = a.createOscillator(); lfo.type = 'triangle'; lfo.frequency.value = 0.25;
-  const lg = a.createGain(); lg.gain.value = 350; lfo.connect(lg).connect(sir.frequency);
-  const sl = a.createBiquadFilter(); sl.type = 'lowpass'; sl.frequency.value = 1800;
-  const sg = a.createGain(); sg.gain.value = 0.018; sir.connect(sl).connect(sg).connect(out);
+  // 警笛：台灣救護車是高低兩音交替（喔咿、喔咿），每個音約 0.55 秒；長音上下滑的 wail 聽起來像消防車
+  // 方波 LFO 讓頻率在 690／920 Hz 之間跳；主音用方波再低通，比較接近喇叭的銅管聲
+  const sir = a.createOscillator(); sir.type = 'square'; sir.frequency.value = 805;
+  const lfo = a.createOscillator(); lfo.type = 'square'; lfo.frequency.value = 0.9;
+  const lg = a.createGain(); lg.gain.value = 115; lfo.connect(lg).connect(sir.frequency);
+  const sl = a.createBiquadFilter(); sl.type = 'lowpass'; sl.frequency.value = 1400;
+  const sg = a.createGain(); sg.gain.value = 0.012; sir.connect(sl).connect(sg).connect(out);
   const stop = [noise, eng, rev, sir, lfo]; stop.forEach((x) => x.start());
   out.gain.setTargetAtTime(1, a.currentTime, 0.8);
   road.nodes = { out, stop };
