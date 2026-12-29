@@ -4275,6 +4275,13 @@ function submitEvent() {
       S.miss.push({ phase: e.title, t: '沒有醫囑就給藥：' + a.label, why: '給藥前要有醫囑，並以閉迴路溝通複誦。', ref: 'L03', kind: 'w' }); S.traps.push(`${q.id}:order`);
     }
   }
+  // 第一人稱手部動作：依選到的處置挑一個最有代表性的動作播放
+  if (G3 && G3.act) {
+    const lab = acts.filter((a) => ch.has(a.id)).map((a) => a.label).join(' ');
+    const k = /電擊|去顫/.test(lab) ? 'shock' : /壓胸|CPR/i.test(lab) ? 'cpr' : /甦醒球|BVM|正壓|輔助通氣|給氧/.test(lab) ? 'bvm'
+      : /抽吸|抽痰/.test(lab) ? 'suction' : /給|推|靜脈注射|IV/.test(lab) ? 'drug' : /脈搏|摸|評估|看|扶|固定|保護|坐|抬|側躺|壓迫|止血|按壓|檢查|調整/.test(lab) ? 'touch' : null;
+    if (k) G3.act(k);
+  }
   if (timeout) fb.unshift({ k: 'w', t: '時間到', why: '狀況不會等人，以目前選的處置執行。' });
   const sc = Math.min(1, Math.max(0, (req ? hit / req : 1) - harm * 0.5) + (S.cur.early ? 0.15 : 0));
   if (S.cur.early) fb.push({ k: 'y', t: '提早察覺生命徵象變化', why: '警報響之前就注意到趨勢，多了 15 秒處理時間。' });
@@ -4844,6 +4851,32 @@ function make3D(T, MD, SU) {
     add(Cy(0.072, 0.072, 0.03, 20), mat('#3a6fb0'), -0.98, 1.31, -0.9, g);
     add(Cy(0.068, 0.068, 0.07, 20), mat('#e9d9a6', { transparent: true, opacity: 0.7 }), -0.98, 1.13, -0.9, g, false);
     for (let i = 0; i < 3; i++) add(rbox(0.13, 0.07, 0.24, 0.008), mat(['#5b7fd6', '#8e6bd1', '#5b7fd6'][i]), -0.62, 1.12 + i * 0.075, -0.86, g);
+    // 氧氣流量計細節：刻度管、浮球、旋鈕、下方的潮濕瓶
+    { const sc = ctex(32, 128, (c, w, h) => { c.fillStyle = '#f4fff8'; c.fillRect(0, 0, w, h); c.fillStyle = '#2b2f33'; for (let i = 0; i <= 15; i++) { const y = 8 + i * 7.5; c.fillRect(i % 5 ? 20 : 12, y, w, 1.5); } });
+      add(new T.PlaneGeometry(0.03, 0.14), new T.MeshBasicMaterial({ map: sc.t, transparent: true, opacity: 0.85 }), -1.25, 1.17, -0.9, g, false);
+      add(Cy(0.012, 0.012, 0.03, 12), shiny('#c9cfd6'), -1.25, 1.265, -0.9, g).rotation.x = Math.PI / 2;
+      add(Cy(0.03, 0.03, 0.11, 16), glass('#d8f2ff', 0.55), -1.25, 1.03, -0.92, g, false);
+      add(Cy(0.028, 0.028, 0.06, 16), mat('#bfe6ff', { transparent: true, opacity: 0.6 }), -1.25, 1.0, -0.92, g, false);
+      add(Cy(0.032, 0.032, 0.02, 16), mat('#f2f2f2'), -1.25, 1.095, -0.92, g); }
+    // 抽吸器：瓶上的負壓錶與捲起的抽吸管、掛著的黃色抽吸頭
+    { const gauge = ctex(64, 64, (c) => { c.fillStyle = '#fff'; c.beginPath(); c.arc(32, 32, 30, 0, 7); c.fill(); c.strokeStyle = '#d8232a'; c.lineWidth = 5; c.beginPath(); c.arc(32, 32, 24, 0.4, 1.4); c.stroke(); c.strokeStyle = '#222'; c.lineWidth = 3; c.beginPath(); c.moveTo(32, 32); c.lineTo(14, 18); c.stroke(); });
+      add(Cy(0.03, 0.03, 0.02, 20), mat('#dfe4e9'), -0.98, 1.37, -0.9, g).rotation.x = Math.PI / 2;
+      add(new T.CircleGeometry(0.026, 20), new T.MeshBasicMaterial({ map: gauge.t }), -0.98, 1.37, -0.888, g, false);
+      const coil = add(new T.TorusGeometry(0.05, 0.006, 8, 24), glass('#e6f2f8', 0.8), -0.84, 1.18, -0.92, g, false); coil.rotation.y = 0.2;
+      add(Cy(0.006, 0.01, 0.17, 8), mat('#f2c230', { transparent: true, opacity: 0.9 }), -0.84, 1.08, -0.925, g, false); }
+    // 電擊器（掛在側牆架上）：深灰機身、黃色提把、心電圖螢幕、充電與放電按鈕、兩片貼片的導線
+    { const dx = 0.22, dy = 1.13, dz = -0.86;
+      add(rbox(0.34, 0.03, 0.2, 0.01), shiny('#9ca6b0'), dx, dy - 0.15, dz, g);                        // 牆架
+      add(rbox(0.32, 0.26, 0.18, 0.03), mat('#3a3f45'), dx, dy, dz, g);
+      add(rbox(0.26, 0.03, 0.04, 0.012), mat('#f2c230'), dx, dy + 0.16, dz, g);
+      const dsc = ctex(160, 96, (c, w, h) => { c.fillStyle = '#071018'; c.fillRect(0, 0, w, h); c.strokeStyle = '#3df27a'; c.lineWidth = 2; c.beginPath(); for (let x = 0; x < w; x++) { const p = x % 40; const y = p === 14 ? 20 : p === 15 ? 70 : p === 16 ? 44 : 48 + Math.sin(x / 6) * 2; x ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); c.fillStyle = '#f2c230'; c.font = '700 18px monospace'; c.fillText('200J', 8, 90); c.fillStyle = '#3df27a'; c.fillText('AED', 112, 20); });
+      add(new T.PlaneGeometry(0.15, 0.09), new T.MeshBasicMaterial({ map: dsc.t }), dx - 0.05, dy + 0.03, dz + 0.091, g, false);
+      add(Cy(0.016, 0.016, 0.01, 16), mat('#f2c230'), dx + 0.1, dy + 0.05, dz + 0.093, g).rotation.x = Math.PI / 2;
+      add(Cy(0.02, 0.02, 0.01, 16), mat('#d8232a'), dx + 0.1, dy - 0.02, dz + 0.093, g).rotation.x = Math.PI / 2;
+      for (const [x, c] of [[-0.1, '#d8232a'], [0.0, '#f2f2f2']]) {
+        add(rbox(0.07, 0.09, 0.01, 0.01), mat(c), dx + x, dy - 0.2, dz + 0.1, g, false);
+        tube([[dx + x, dy - 0.08, dz + 0.09], [dx + x + 0.02, dy - 0.13, dz + 0.12], [dx + x, dy - 0.16, dz + 0.105]], 0.004, mat('#222'), g);
+      } }
     add(rbox(0.16, 0.22, 0.12, 0.02), mat('#f2c230'), 1.42, 1.55, -0.9, g);
     add(Bx(0.17, 0.03, 0.13), mat('#d8232a'), 1.42, 1.675, -0.9, g);
     // 側窗（家屬座位上方）：下半霧面玻璃，外面街景往車尾方向流過
@@ -5221,6 +5254,7 @@ function make3D(T, MD, SU) {
     PM.userData.opt = o;
     return { pt, PM, headB, chestB, headQ0, chestQ0, sweat, vomit, lips, soot, blanketUp, mask, maskStrap, cannula, ett, chest, ivSite, belly, o };
   }
+  const oldSrc = SU.clone(MD.patient.scene);   // 在病人擺姿勢之前複製，家屬才是正常站姿起點
   const PTS = {
     m: buildPatient(MD.patient, { h: 1.7, hide: /LightBlue|Red_Dark|^White$/, gown: 'LightBrown', hair: 'Hair', eye: 'Eye' }),
     f: buildPatient({ scene: SU.clone(MD.wc.scene) }, { h: 1.6, hide: /Orange|Grey/, hideMesh: /Cube070/, gown: 'White', hair: 'Hair_Blond', eye: 'Brown' }),
@@ -5249,12 +5283,16 @@ function make3D(T, MD, SU) {
     cva: seat(prep(MD.wf.scene, 1.58), 1.05, -0.7, -0.35, 0.51),
     stab: seat(prep(MD.mh.scene, 1.74), 1.05, -0.7, -0.35, 0.51),
     flu: seat(prep(SU.clone(MD.wc.scene), 1.62), 1.05, -0.7, -0.35, 0.51),
+    old: seat(prep(oldSrc, 1.66), 1.05, -0.7, -0.35, 0.51),
   };
+  fams.old.userData.col('Hair', '#c9c9c9'); fams.old.userData.col('Eyebrows', '#a8a8a8'); fams.old.userData.col('LightBrown', '#6d7a5e');
+  fams.old.userData.col('Red_Dark', '#4a4038'); fams.old.userData.col('LightBlue', '#3f4048'); fams.old.userData.col('Skin_Darker', '#b88c6e');
+  turn(bone(fams.old, 'Abdomen'), V(Math.cos(0.51), 0, -Math.sin(0.51)), 0.14);
   fams.cva.userData.col('Red', '#8f8a85'); fams.cva.userData.col('LimeGreen', '#6f5566'); fams.cva.userData.col('Gold', '#4a3a40');
   fams.stab.userData.col('Purple', '#4d5b73');
   fams.flu.userData.col('White', '#c98d6f'); fams.flu.userData.col('Orange', '#3b4a63'); fams.flu.userData.col('Hair_Blond', '#3b2a20');
   let fam = fams.cva;
-  const FAMOF = { stemi: 'cva', aod: 'flu', pelvis: 'stab', sepsis: 'flu', pree: 'stab', burn: 'cva', pe: 'flu', se: 'cva', op: 'cva', pph: 'stab', ich: 'cva', tbi: 'flu', ae: 'cva', gi: 'stab', chb: 'stab', csp: 'cva', copd: 'cva', hk: 'stab', apo: 'stab', sah: 'flu', spl: 'stab' };
+  const FAMOF = { stemi: 'cva', aod: 'flu', pelvis: 'stab', sepsis: 'flu', pree: 'stab', burn: 'cva', pe: 'flu', se: 'cva', op: 'cva', pph: 'stab', ich: 'cva', tbi: 'flu', ae: 'cva', gi: 'stab', chb: 'stab', csp: 'cva', copd: 'cva', hk: 'old', apo: 'old', sah: 'flu', spl: 'stab' };
   // 工作人員：刷手服，站在擔架另一側，播放待機呼吸動作
   const staff = prep(MD.wc.scene, 1.62); scene.add(staff);
   staff.position.set(0.3, 0, -0.66); staff.rotation.y = -0.15;
@@ -5371,6 +5409,84 @@ function make3D(T, MD, SU) {
       g.fillText(l.pump || '', 64, 34); pumpTx.t.needsUpdate = true;
     }
   }
+  // ================= 第一人稱手部：執行處置時看到自己的雙手（藍色手套、深色制服袖子）伸向病人 =================
+  const glove = mat('#5b8fd6', { roughness: 0.5 }), sleeve = mat('#2f3e56');
+  const hands = new T.Group(); scene.add(hands); hands.visible = false;
+  function mkHand() {
+    const h = new T.Group();
+    add(rbox(0.075, 0.026, 0.085, 0.012), glove, 0, 0, 0, h, false);                       // 手掌
+    for (let i = 0; i < 4; i++) add(rbox(0.016, 0.018, 0.06, 0.008), glove, -0.027 + i * 0.018, -0.002, -0.07, h, false);   // 四指
+    const th = add(rbox(0.018, 0.018, 0.05, 0.008), glove, 0.045, 0, -0.02, h, false); th.rotation.y = -0.6;            // 拇指
+    h.scale.setScalar(1.25); hands.add(h); return h;
+  }
+  const hL = mkHand(), hR = mkHand();
+  const armG = new T.CylinderGeometry(0.026, 0.032, 1, 12); armG.translate(0, 0.5, 0);
+  const aL = add(armG, sleeve, 0, 0, 0, hands, false), aR = add(armG, sleeve, 0, 0, 0, hands, false);
+  // 手上拿的器材
+  const pad = () => { const g = new T.Group(); add(rbox(0.07, 0.03, 0.11, 0.01), mat('#2b2f33'), 0, 0.02, 0, g, false); add(Cy(0.012, 0.012, 0.07, 10), mat('#f2c230'), 0, 0.055, 0, g, false).rotation.z = Math.PI / 2; return g; };
+  const padL = pad(), padR = pad(); hL.add(padL); hR.add(padR); padL.position.y = -0.04; padR.position.y = -0.04;
+  const bvmBag = add(Sp(0.045, 16, 12), mat('#7fb7e6', { transparent: true, opacity: 0.85 }), 0, 0.03, 0.02, hR, false); bvmBag.scale.set(1, 0.8, 1.7);
+  const bvmMask = add(new T.ConeGeometry(0.05, 0.05, 16, 1, true), glass('#dff3ff', 0.6), 0, -0.03, 0, hL, false); bvmMask.rotation.x = Math.PI;
+  const yank = add(Cy(0.006, 0.01, 0.2, 8), mat('#f2c230', { transparent: true, opacity: 0.9 }), 0, 0, -0.12, hR, false); yank.rotation.x = Math.PI / 2;
+  const syr = new T.Group(); hR.add(syr); syr.position.set(0, 0.02, -0.05);
+  add(Cy(0.011, 0.011, 0.11, 12), glass('#ffffff', 0.7), 0, 0, 0, syr, false).rotation.x = Math.PI / 2;
+  const plunger = add(Cy(0.004, 0.004, 0.08, 6), mat('#f2f2f2'), 0, 0, 0.07, syr, false); plunger.rotation.x = Math.PI / 2;
+  const flashM = new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false });
+  const flash = new T.Mesh(new T.PlaneGeometry(4, 4), flashM); flash.renderOrder = 999; flash.material.depthTest = false; scene.add(flash);
+  let actK = null, actT = 0;
+  const ACT_DUR = { cpr: 3.2, bvm: 3.2, shock: 2.6, suction: 2.4, drug: 2.4, touch: 2.2 };
+  function act(kind) { if (!ACT_DUR[kind] || R.bg !== 'amb') return; actK = kind; actT = 0; pushHold = Math.max(pushHold, ACT_DUR[kind]); }
+  const _hw = new T.Vector3(), _r = new T.Vector3(), _f = new T.Vector3(), _tL = new T.Vector3(), _tR = new T.Vector3();
+  function placeArm(arm, hand, sh) {
+    // 手臂畫到肩膀方向、一路伸出畫面下緣，看起來才像自己的手
+    const d = _hw.copy(sh).sub(hand.position), len = Math.min(1.1, d.length());
+    arm.position.copy(hand.position).addScaledVector(d, 0.07 / d.length()); arm.scale.set(1, len, 1);
+    arm.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
+  }
+  function handsFrame(dt) {
+    if (!actK) { hands.visible = false; flashM.opacity = 0; return; }
+    actT += dt; const D = ACT_DUR[actK];
+    if (actT >= D) { actK = null; hands.visible = false; flashM.opacity = 0; return; }
+    hands.visible = true;
+    for (const o of [padL, padR, bvmBag, bvmMask, yank, syr]) o.visible = false;
+    // 進場、退場：前 0.5 秒從畫面下方伸進來，最後 0.45 秒收回
+    const inK = Math.min(1, actT / 0.5), outK = Math.min(1, (D - actT) / 0.45), k = Math.min(inK, outK), e = k * k * (3 - 2 * k);
+    P.chestB.getWorldPosition(_tL); const chest = _tL.clone(); P.headB.getWorldPosition(_tR); const head = _tR.clone();
+    const iv = P.pt.localToWorld(P.ivSite.clone());
+    _r.set(1, 0, 0).applyQuaternion(cam.quaternion); _f.set(0, 0, -1).applyQuaternion(cam.quaternion);
+    const shL = cam.position.clone().addScaledVector(_r, -0.2).add(V(0, -0.32, 0)), shR = cam.position.clone().addScaledVector(_r, 0.2).add(V(0, -0.32, 0));
+    let tL, tR, ry = 0;
+    const ph = actT - 0.5;
+    if (actK === 'cpr') {
+      // 雙手交疊在胸骨下半段，每分鐘約 110 下
+      const c = chest.clone().add(V(0.05, 0.16, 0.06)), dip = Math.max(0, Math.sin(ph * 11.5)) * 0.045 * (inK >= 1 ? 1 : 0);
+      tL = c.clone().add(V(0, -dip, 0)); tR = c.clone().add(V(0, 0.022 - dip, 0)); P.chestB.position.y += 0;
+    } else if (actK === 'bvm') {
+      bvmMask.visible = true; bvmBag.visible = true;
+      tL = head.clone().add(V(0.02, 0.1, 0.07)); tR = head.clone().add(V(0.2, 0.0, 0.26));
+      const sq = Math.max(0, Math.sin(ph * 3.3)); bvmBag.scale.set(1, 0.8 - sq * 0.35, 1.7);
+    } else if (actK === 'shock') {
+      padL.visible = padR.visible = true;
+      tL = chest.clone().add(V(-0.12, 0.12, -0.06)); tR = chest.clone().add(V(0.14, 0.1, 0.1));
+      const f = actT - 1.1; flashM.opacity = f > 0 && f < 0.25 ? (1 - f / 0.25) * 0.85 : 0;
+      if (f > 0 && f < 0.15) P.pt.position.y += 0.03;
+    } else if (actK === 'suction') {
+      yank.visible = true; tR = head.clone().add(V(0.2, 0.08, 0.12 + Math.sin(ph * 4) * 0.02)); tL = null;
+    } else if (actK === 'drug') {
+      syr.visible = true; tR = iv.clone().add(V(0.05, 0.08, 0.05)); tL = iv.clone().add(V(-0.06, 0.04, 0.02));
+      plunger.position.z = 0.07 - Math.min(1, Math.max(0, ph / 1.2)) * 0.05;
+    } else {
+      // 摸頸動脈或橈動脈：兩指輕放
+      tR = head.clone().add(V(0.1, -0.02, 0.11)); tL = null;
+    }
+    // 尚未伸到位時，手從肩膀下方往目標移動
+    const restL = shL.clone().addScaledVector(_f, 0.15).add(V(0, -0.2, 0)), restR = shR.clone().addScaledVector(_f, 0.15).add(V(0, -0.2, 0));
+    hL.visible = aL.visible = !!tL;
+    if (tL) { hL.position.lerpVectors(restL, tL, e); hL.lookAt(hL.position.clone().add(_f)); hL.rotateX(-1.2); }
+    hR.position.lerpVectors(restR, tR, e); hR.lookAt(hR.position.clone().add(_f)); hR.rotateX(actK === 'drug' || actK === 'suction' ? -0.3 : -1.2);
+    if (tL) placeArm(aL, hL, shL); placeArm(aR, hR, shR);
+    flash.position.copy(cam.position).addScaledVector(_f, 0.3); flash.quaternion.copy(cam.quaternion);
+  }
   function pulse(kind) { ringM.color.set(kind === 'ok' ? '#2ecc71' : '#ff3b3b'); pulseT = 1; }
 
   function drawMon(m) {
@@ -5456,6 +5572,7 @@ function make3D(T, MD, SU) {
     const rr = parseFloat(m.rr) || 0; breathT += dt * rr / 60 * Math.PI * 2;
     P.chestB.quaternion.copy(P.chestQ0); if (rr && !L.ett) { _q.setFromAxisAngle(V(1, 0, 0), Math.sin(breathT) * 0.025); P.chestB.quaternion.multiply(_q); }
     mixer.update(dt);
+    handsFrame(dt);
     if (L.agit) pt.rotation.x = Math.sin(t * 9) * 0.02;
     alm.visible = m.alarm ? Math.floor(m.ts / 250) % 2 === 0 : false;
     almEdge.visible = m.alarm ? Math.floor(m.ts / 400) % 2 === 0 : false;
@@ -5472,7 +5589,7 @@ function make3D(T, MD, SU) {
     R.outT = 0;
     r.render(scene, cam);
   }
-  return { room, look, pulse, frame, anchor, view, focus };
+  return { room, look, pulse, frame, anchor, view, focus, act };
 }
 }
 </script>
