@@ -460,11 +460,11 @@ const CASES = [
     open: '病人是急性腦梗塞，rt-PA 在滴了，那邊神經內科在等取栓，你們盡快出發。',
     qs: [
       { id: 'meds', q: '急診給過哪些藥？', a: 'labetalol 20 mg IV 把血壓壓下來，rt-PA 推了 6 mg，剩下 54 mg 用幫浦滴。', key: 1 },
-      { id: 'tpa', q: 'rt-PA 幾點開始、預計幾點滴完？', a: '十分鐘前開始，一個小時滴完，路上就會滴完。', key: 1 },
-      { id: 'bp', q: '途中血壓目標是多少？', a: '不要超過 180/105，也別讓他掉太低。', key: 1 },
+      { id: 'tpa', risk: 'ooze', q: 'rt-PA 幾點開始、預計幾點滴完？', a: '十分鐘前開始，一個小時滴完，路上就會滴完。', key: 1 },
+      { id: 'bp', risk: 'bpup', force: 1, q: '途中血壓目標是多少？', a: '不要超過 180/105，也別讓他掉太低。', key: 1 },
       { id: 'order', q: '有預立醫囑嗎？藥放哪？怎麼聯絡你？', a: '有，給你這張醫囑單：SBP>180 或 DBP>105，labetalol 半支慢推 2 分鐘，10 分鐘後可重複。藥盒照分類放，有事打急診專線找我。', key: 1, flag: 'standing' },
-      { id: 'allergy', q: '藥物過敏？平常吃什麼藥？', key: 1, a: (S) => S.hidden.acei ? '過敏不清楚。太太說他平常吃的降血壓藥名字有「pril」。' : '過敏不清楚，平常吃什麼藥太太也說不出來。' },
-      { id: 'neuro', q: '神經學狀況？', a: 'NIHSS 18 降到 14，左側肢體無力，意識清楚。', key: 1 },
+      { id: 'allergy', risk: 'angio', q: '藥物過敏？平常吃什麼藥？', key: 1, a: (S) => S.hidden.acei ? '過敏不清楚。太太說他平常吃的降血壓藥名字有「pril」。' : '過敏不清楚，平常吃什麼藥太太也說不出來。' },
+      { id: 'neuro', risk: 'seize', q: '神經學狀況？', a: 'NIHSS 18 降到 14，左側肢體無力，意識清楚。', key: 1 },
       { id: 'weight', q: '體重多少？', a: '70 公斤，rt-PA 就是照這個算的。' },
       { id: 'family', q: '誰陪同？', a: '太太會跟車，她很緊張。' },
       { id: 'lunch', q: '病人中午吃了什麼？', a: '……這個跟轉院有關係嗎？' },
@@ -611,10 +611,10 @@ const CASES = [
     open: '右胸刺傷，胸管放好了，手也固定了，病人有點醉，你們注意一下。',
     qs: [
       { id: 'meds', q: '給過哪些藥？幾點給的？', a: '破傷風、cefazolin 1 g，morphine 5 mg 肌肉注射，大概半小時前。', key: 1 },
-      { id: 'drain', q: '胸管引流量多少？什麼時候記的？', a: '放完到現在 300 mL，剛剛記的。', key: 1 },
-      { id: 'injury', q: '有哪些傷？影像結果？', a: '右側大量氣血胸，左手肱骨開放性骨折、遠端橈骨骨折，左手肘 4 公分撕裂傷，雙手挫傷。', key: 1 },
+      { id: 'drain', risk: 'shock', force: 1, q: '胸管引流量多少？什麼時候記的？', a: '放完到現在 300 mL，剛剛記的。', key: 1 },
+      { id: 'injury', risk: 'compart', q: '有哪些傷？影像結果？', a: '右側大量氣血胸，左手肱骨開放性骨折、遠端橈骨骨折，左手肘 4 公分撕裂傷，雙手挫傷。', key: 1 },
       { id: 'allergy', q: '藥物過敏？', a: '他說沒有。', key: 1 },
-      { id: 'void', q: '最後一次解尿是什麼時候？', a: '來到現在都還沒尿過。', key: 1 },
+      { id: 'void', risk: 'urine', q: '最後一次解尿是什麼時候？', a: '來到現在都還沒尿過。', key: 1 },
       { id: 'order', q: '路上要用藥怎麼聯絡醫師？', a: '打急診專線找值班醫師，沒有預立醫囑。', key: 1 },
       { id: 'alcohol', q: '酒測多少？', a: '268 mg/dL。' },
       { id: 'family', q: '誰陪同？', a: '他媽媽，剛到，很激動。' },
@@ -767,12 +767,12 @@ const CASES = [
     who: '轉出醫師',
     open: 'SAH 加右手骨折，傷口縫好了。他有思覺失調，看到哥哥會激動，所以哥哥不跟車。',
     qs: [
-      { id: 'ct', q: 'CT 結果？神經學檢查？', a: '蛛網膜下腔出血，量不多。GCS 15，瞳孔 3+/3+，四肢肌力 5 分。', key: 1 },
-      { id: 'psyhx', q: '精神科病史？最近狀況？', a: '思覺失調沒規則吃藥，這幾天幻聽，覺得哥哥要害他。', key: 1 },
+      { id: 'ct', risk: 'headache', q: 'CT 結果？神經學檢查？', a: '蛛網膜下腔出血，量不多。GCS 15，瞳孔 3+/3+，四肢肌力 5 分。', key: 1 },
+      { id: 'psyhx', risk: 'agitate', q: '精神科病史？最近狀況？', a: '思覺失調沒規則吃藥，這幾天幻聽，覺得哥哥要害他。', key: 1 },
       { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
       { id: 'order', q: '路上躁動或頭痛可以用什麼藥？', a: '沒有預立醫囑，要用藥打給我，我在線上。', key: 1 },
       { id: 'family', q: '有家屬可以聯絡嗎？', a: '他一直說要找媽媽，媽媽電話在轉診單上，剛剛打沒人接。', key: 1 },
-      { id: 'belong', q: '身上的東西檢查過了嗎？', a: '呃……還沒，你們幫忙看一下。', key: 1, flag: 'askBelong' },
+      { id: 'belong', risk: 'lighter', force: 1, q: '身上的東西檢查過了嗎？', a: '呃……還沒，你們幫忙看一下。', key: 1, flag: 'askBelong' },
       { id: 'job', q: '他平常做什麼工作？', a: '不清楚欸。' },
     ],
     docs: ['轉診單', '病歷摘要', 'CT 與 X 光光碟', '抽血報告', '轉院同意書'],
@@ -931,11 +931,11 @@ const CASES = [
     open: '喔你來了喔，就那個 12 床啦，肺炎啦，醫師說要轉走。戴那個 BiPAP，氧氣開 60% 還是多少我忘了，反正接著就對了。',
     nag: '啊你還要問多久？救護車在外面等耶，我等下還要交接下一床。',
     qs: [
-      { id: 'abg', q: '最後一次生命徵象、SpO₂、ABG 是幾點？數值？', a: 'ABG 有做啊，報告在護理站桌上那疊，你自己拿。SpO₂ 剛剛 96。', key: 1 },
-      { id: 'abx', q: '藥物過敏？最後一劑抗生素幾點？', a: '應該沒有過敏，他太太說沒有。Rocephin 1 g 我好像三小時前打的？克流感早上吃了。', key: 1 },
-      { id: 'bipap', q: 'BiPAP 設定？戴多久？會漏氣嗎？', a: 'IPAP 14、EPAP 8、FiO₂ 60%，戴一個早上了，有時候會叫。', key: 1 },
-      { id: 'fluid', q: 'IV 幾條、速度？尿量？血糖？', a: '一條，N/S 60 吧，速度我沒特別看。他有糖尿病，但血糖我剛剛沒驗。', key: 1 },
-      { id: 'sputum', q: '最後一次抽痰？痰量痰色？', a: '早上抽過吧，黃黃稠稠的，蠻多的。', key: 1 },
+      { id: 'abg', risk: 'fail', q: '最後一次生命徵象、SpO₂、ABG 是幾點？數值？', a: 'ABG 有做啊，報告在護理站桌上那疊，你自己拿。SpO₂ 剛剛 96。', key: 1 },
+      { id: 'abx', risk: 'septic', q: '藥物過敏？最後一劑抗生素幾點？', a: '應該沒有過敏，他太太說沒有。Rocephin 1 g 我好像三小時前打的？克流感早上吃了。', key: 1 },
+      { id: 'bipap', risk: 'leak', force: 1, q: 'BiPAP 設定？戴多久？會漏氣嗎？', a: 'IPAP 14、EPAP 8、FiO₂ 60%，戴一個早上了，有時候會叫。', key: 1 },
+      { id: 'fluid', risk: 'agit', q: 'IV 幾條、速度？尿量？血糖？', a: '一條，N/S 60 吧，速度我沒特別看。他有糖尿病，但血糖我剛剛沒驗。', key: 1 },
+      { id: 'sputum', risk: 'sputum', force: 1, q: '最後一次抽痰？痰量痰色？', a: '早上抽過吧，黃黃稠稠的，蠻多的。', key: 1 },
       { id: 'dnr', q: '同意書簽了嗎？DNR 的意願？', a: '轉院同意書簽了。DNR 沒簽，他清醒的時候沒講。', key: 1 },
       { id: 'tank', q: '氧氣筒剩多少？有備用面罩嗎？', a: '你自己看啦。' },
       { id: 'family', q: '誰陪同？家屬知道病情多少？', a: '他太太，很焦慮，一直問問題。' },
@@ -1069,12 +1069,12 @@ const CASES = [
     who: '轉出醫師',
     open: '下壁 STEMI，藥都給了，那邊導管室在等，你們直接推進去就好。',
     qs: [
-      { id: 'ecg', q: '心電圖哪幾導程上升？有做右側導程嗎？', a: 'II、III、aVF ST 上升，V4R 也上升 1 mm。', key: 1 },
+      { id: 'ecg', risk: 'hypo', force: 1, q: '心電圖哪幾導程上升？有做右側導程嗎？', a: 'II、III、aVF ST 上升，V4R 也上升 1 mm。', key: 1 },
       { id: 'meds', q: '給了哪些藥？幾點給的？', a: 'Aspirin 300 mg 嚼服、ticagrelor 180 mg、heparin 5000 單位 IV，二十分鐘前。', key: 1 },
       { id: 'onset', q: '胸痛幾點開始？', a: '一個小時前，在家看電視時開始。', key: 1 },
-      { id: 'cath', q: '接收醫院導管室確認了嗎？', a: '確認了，心臟科說直接進導管室，不用再經過急診。', key: 1 },
+      { id: 'cath', risk: 'wife', q: '接收醫院導管室確認了嗎？', a: '確認了，心臟科說直接進導管室，不用再經過急診。', key: 1 },
       { id: 'order', q: '有預立醫囑嗎？怎麼聯絡你？', a: '有，醫囑單給你：胸痛可給 morphine 2 mg IV，5 分鐘可重複，總量 6 mg；SBP<90 先給 N/S 250 mL 快速滴注。不要給 NTG。有事打急診專線找我。', key: 1, flag: 'standing' },
-      { id: 'allergy', q: '藥物過敏？平常吃什麼藥？', key: 1, a: (S) => S.hidden.pde5 ? '沒有過敏，高血壓吃 amlodipine。太太小聲說他昨天晚上有吃威而鋼。' : '沒有過敏，高血壓吃 amlodipine。' },
+      { id: 'allergy', risk: 'pain', q: '藥物過敏？平常吃什麼藥？', key: 1, a: (S) => S.hidden.pde5 ? '沒有過敏，高血壓吃 amlodipine。太太小聲說他昨天晚上有吃威而鋼。' : '沒有過敏，高血壓吃 amlodipine。' },
       { id: 'pads', q: '電擊貼片貼了嗎？', a: '還沒，監視器接的是一般導線。' },
       { id: 'weight', q: '體重多少？', a: '75 公斤。' },
       { id: 'job', q: '他做什麼工作？', a: '……這個跟轉院有關嗎？' },
@@ -1194,12 +1194,12 @@ const CASES = [
     who: '轉出醫師',
     open: 'A 型主動脈剝離，心臟外科在等，CT 已經傳過去了，快點走。',
     qs: [
-      { id: 'type', q: '剝離範圍到哪？有心包膜積液嗎？', a: '從升主動脈到腹主動脈，心包膜有少量積液。', key: 1 },
-      { id: 'goal', q: '心跳、血壓目標多少？', a: '心跳 60 以下，收縮壓 100 到 120。現在還沒到。', key: 1 },
+      { id: 'type', risk: 'hypo', q: '剝離範圍到哪？有心包膜積液嗎？', a: '從升主動脈到腹主動脈，心包膜有少量積液。', key: 1 },
+      { id: 'goal', risk: 'pain', force: 1, q: '心跳、血壓目標多少？', a: '心跳 60 以下，收縮壓 100 到 120。現在還沒到。', key: 1 },
       { id: 'meds', q: '給了哪些藥？', a: 'Morphine 3 mg IV；esmolol 剛開始，現在 50 mcg/kg/min。', key: 1 },
       { id: 'order', q: '路上可以怎麼調藥？', a: '醫囑單給你：心跳>60 時 esmolol 每 5 分鐘加 50，最多 200；心跳已到但收縮壓>120 打給我加 nicardipine。痛可以給 morphine 2 mg IV。血壓掉了馬上打給我。', key: 1, flag: 'standing' },
-      { id: 'bp', q: '雙手血壓有量嗎？', a: '右手 172/98，左手 140/80，以右手為準。', key: 1 },
-      { id: 'anti', q: '有吃或給過抗凝血劑、aspirin 嗎？', a: '沒有，我們也沒有給 aspirin。', key: 1 },
+      { id: 'bp', risk: 'pain', q: '雙手血壓有量嗎？', a: '右手 172/98，左手 140/80，以右手為準。', key: 1 },
+      { id: 'anti', risk: 'neuro', q: '有吃或給過抗凝血劑、aspirin 嗎？', a: '沒有，我們也沒有給 aspirin。', key: 1 },
       { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
       { id: 'blood', q: '有備血嗎？', a: '抽了血型和交叉試驗，資料傳過去了。' },
       { id: 'weight', q: '體重多少？', a: '80 公斤，esmolol 照這個算。' },
@@ -1307,11 +1307,11 @@ const CASES = [
     who: '轉出護理師',
     open: '機車車禍骨盆骨折，血在輸了，我們沒有血管攝影，那邊在等。',
     qs: [
-      { id: 'binder', q: '骨盆帶綁了嗎？綁在哪？', key: 1, a: (S) => S.hidden.binder ? '有，綁在肚臍那邊。' : '還沒，在等你們。' },
-      { id: 'blood', q: '血輸了多少？有帶血嗎？', a: '第一袋 pRBC 快滴完，血庫多給兩袋放在冰桶讓你們帶。', key: 1 },
+      { id: 'binder', risk: 'bump', force: 1, q: '骨盆帶綁了嗎？綁在哪？', key: 1, a: (S) => S.hidden.binder ? '有，綁在肚臍那邊。' : '還沒，在等你們。' },
+      { id: 'blood', risk: 'bump', q: '血輸了多少？有帶血嗎？', a: '第一袋 pRBC 快滴完，血庫多給兩袋放在冰桶讓你們帶。', key: 1 },
       { id: 'fluid', q: '晶體液給了多少？', a: '1000 mL。', key: 1 },
       { id: 'txa', q: 'TXA 給了嗎？幾點？', a: '受傷後一小時內給了 1 g，第二劑 1 g 要接著 8 小時滴。', key: 1 },
-      { id: 'urine', q: '有血尿嗎？尿管放了嗎？', a: '尿道口有血，所以沒放尿管。', key: 1 },
+      { id: 'urine', risk: 'pee', force: 1, q: '有血尿嗎？尿管放了嗎？', a: '尿道口有血，所以沒放尿管。', key: 1 },
       { id: 'order', q: '路上要用藥、輸血怎麼辦？', a: '醫囑單給你：收縮壓<80 可以掛第二袋血。其他打急診專線。', key: 1, flag: 'standing' },
       { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
       { id: 'other', q: '還有哪些傷？', a: '左小腿擦傷，腹部超音波沒有積液。' },
@@ -1418,11 +1418,11 @@ const CASES = [
     who: '轉出護理師',
     open: '敗血性休克，升壓劑在跑，我們 ICU 滿了，你們送過去。',
     qs: [
-      { id: 'abx', q: '抗生素給了嗎？', a: '醫師開了 ceftriaxone，藥剛送來，還沒掛。', key: 1 },
-      { id: 'ne', q: '升壓劑濃度、速率多少？還剩多少？', a: '4 mg 泡 250 mL，現在每小時 10 mL，大概還剩 20 mL。', key: 1 },
-      { id: 'map', q: '平均動脈壓目標多少？', a: '65 以上。', key: 1 },
+      { id: 'abx', risk: 'map', q: '抗生素給了嗎？', a: '醫師開了 ceftriaxone，藥剛送來，還沒掛。', key: 1 },
+      { id: 'ne', risk: 'empty', force: 1, q: '升壓劑濃度、速率多少？還剩多少？', a: '4 mg 泡 250 mL，現在每小時 10 mL，大概還剩 20 mL。', key: 1 },
+      { id: 'map', risk: 'map', q: '平均動脈壓目標多少？', a: '65 以上。', key: 1 },
       { id: 'order', q: '升壓劑可以怎麼調？', a: '醫囑單給你：平均壓<65 每 5 分鐘加 2 mL/hr，最多 30；超過打電話。', key: 1, flag: 'standing' },
-      { id: 'line', q: '升壓劑走周邊還是中心靜脈？', a: '周邊，右手 18G，中心靜脈導管還沒放。', key: 1 },
+      { id: 'line', risk: 'extrav', force: 1, q: '升壓劑走周邊還是中心靜脈？', a: '周邊，右手 18G，中心靜脈導管還沒放。', key: 1 },
       { id: 'dnr', q: '有簽 DNR 嗎？', key: 1, a: (S) => S.hidden.dnr ? '女兒說有簽，不插管、不 CPR，同意書正本在這裡。' : '沒有，女兒說要全力救。' },
       { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
       { id: 'cx', q: '培養抽了嗎？', a: '血液培養兩套，尿液也送了。' },
@@ -1539,11 +1539,11 @@ const CASES = [
     who: '轉出醫師',
     open: '嚴重子癲前症，34 週，硫酸鎂在跑，那邊新生兒加護病房準備好了。',
     qs: [
-      { id: 'mg', q: '硫酸鎂給了多少？幾點？', a: '30 分鐘前 4 g 負荷劑量推完，現在 1 g/hr 維持。', key: 1 },
-      { id: 'bp', q: '降壓藥給了什麼？目標多少？', a: 'Labetalol 20 mg IV 一次。目標 140–150 / 90–100，不要壓太低，寶寶會缺血。', key: 1 },
+      { id: 'mg', risk: 'mgtox', q: '硫酸鎂給了多少？幾點？', a: '30 分鐘前 4 g 負荷劑量推完，現在 1 g/hr 維持。', key: 1 },
+      { id: 'bp', risk: 'bpup', q: '降壓藥給了什麼？目標多少？', a: 'Labetalol 20 mg IV 一次。目標 140–150 / 90–100，不要壓太低，寶寶會缺血。', key: 1 },
       { id: 'order', q: '有預立醫囑嗎？', a: '有：收縮壓≥160 或舒張壓≥110 持續 15 分鐘，labetalol 20 mg IV；抽搐給硫酸鎂 2 g IV 慢推。Calcium gluconate 在藥盒，要用打給我。', key: 1, flag: 'standing' },
-      { id: 'sym', q: '有頭痛、視力模糊、上腹痛嗎？', a: '頭痛、看東西模糊，上腹不痛。', key: 1 },
-      { id: 'fhr', q: '胎心音、宮縮？', a: '胎心音 140，沒有規則宮縮。', key: 1 },
+      { id: 'sym', risk: 'seize', force: 1, q: '有頭痛、視力模糊、上腹痛嗎？', a: '頭痛、看東西模糊，上腹不痛。', key: 1 },
+      { id: 'fhr', risk: 'labor', q: '胎心音、宮縮？', a: '胎心音 140，沒有規則宮縮。', key: 1 },
       { id: 'lab', q: '血小板、肝功能？', a: '血小板 98,000，GOT 85。', key: 1 },
       { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
       { id: 'weight', q: '體重多少？', a: '68 公斤。' },
@@ -1653,12 +1653,12 @@ const CASES = [
     who: '轉出醫師',
     open: '火災燒傷 30%，臉跟脖子都有，燒燙傷中心收了，車程一個小時。',
     qs: [
-      { id: 'voice', q: '聲音沙啞嗎？口鼻有沒有煤灰？', a: '有點沙啞，鼻毛燒焦，嘴巴裡有黑黑的煤灰。', key: 1 },
-      { id: 'airway', q: '呼吸道打算怎麼處理？', a: '我在猶豫要不要插，他現在還講得出話。你覺得呢？', key: 1 },
+      { id: 'voice', risk: 'stridor', force: 1, q: '聲音沙啞嗎？口鼻有沒有煤灰？', a: '有點沙啞，鼻毛燒焦，嘴巴裡有黑黑的煤灰。', key: 1 },
+      { id: 'airway', risk: 'stridor', q: '呼吸道打算怎麼處理？', a: '我在猶豫要不要插，他現在還講得出話。你覺得呢？', key: 1 },
       { id: 'time', q: '幾點受傷的？', a: '兩個小時前，在密閉房間裡被救出來。', key: 1 },
-      { id: 'tbsa', q: '燒傷面積、深度？', a: '大約 30%，臉、脖子、前胸、雙手，二到三度。', key: 1 },
-      { id: 'fluid', q: '輸液怎麼給？', a: '乳酸林格氏液 500 mL/hr，依尿量調整，目標每小時 40 mL 左右。', key: 1 },
-      { id: 'co', q: '一氧化碳濃度多少？', a: 'COHb 18%，血氧機上看起來 98%，那個不準。', key: 1 },
+      { id: 'tbsa', risk: 'urine', q: '燒傷面積、深度？', a: '大約 30%，臉、脖子、前胸、雙手，二到三度。', key: 1 },
+      { id: 'fluid', risk: 'urine', q: '輸液怎麼給？', a: '乳酸林格氏液 500 mL/hr，依尿量調整，目標每小時 40 mL 左右。', key: 1 },
+      { id: 'co', risk: 'ett', q: '一氧化碳濃度多少？', a: 'COHb 18%，血氧機上看起來 98%，那個不準。', key: 1 },
       { id: 'order', q: '路上要用藥怎麼聯絡？', a: '止痛可以給 morphine 3 mg IV，其他打急診專線。', key: 1, flag: 'standing' },
       { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
       { id: 'tet', q: '破傷風打了嗎？', a: '打了。' },
@@ -1764,10 +1764,10 @@ const CASES = [
     who: '轉出醫師',
     open: '大塊肺栓塞，血壓靠升壓劑撐，那邊心臟科要做導管，葉克膜團隊也通知了。',
     qs: [
-      { id: 'lysis', q: '有用血栓溶解劑嗎？', key: 1, a: (S) => S.hidden.lysis ? '30 分鐘前給了 alteplase 50 mg，兩小時滴完，現在還在跑。' : '沒有，術後第 5 天出血風險高，所以直接轉導管。' },
-      { id: 'pressor', q: '升壓劑濃度、速率？目標多少？', a: 'Norepinephrine 4 mg/250 mL，每小時 12 mL；平均壓 65 以上。', key: 1 },
-      { id: 'hep', q: 'Heparin 怎麼給的？', a: '5000 單位推注，接著每小時 1000 單位。', key: 1 },
-      { id: 'fluid', q: '輸液給了多少？', a: '500 mL，給完血壓沒什麼起色，就沒再給。', key: 1 },
+      { id: 'lysis', risk: 'bleed', q: '有用血栓溶解劑嗎？', key: 1, a: (S) => S.hidden.lysis ? '30 分鐘前給了 alteplase 50 mg，兩小時滴完，現在還在跑。' : '沒有，術後第 5 天出血風險高，所以直接轉導管。' },
+      { id: 'pressor', risk: 'hypo', force: 1, q: '升壓劑濃度、速率？目標多少？', a: 'Norepinephrine 4 mg/250 mL，每小時 12 mL；平均壓 65 以上。', key: 1 },
+      { id: 'hep', risk: 'bleed', q: 'Heparin 怎麼給的？', a: '5000 單位推注，接著每小時 1000 單位。', key: 1 },
+      { id: 'fluid', risk: 'hypo', q: '輸液給了多少？', a: '500 mL，給完血壓沒什麼起色，就沒再給。', key: 1 },
       { id: 'order', q: '路上可以怎麼調？', a: '醫囑單給你：平均壓<65 norepinephrine 每 5 分鐘加 2 mL/hr，最多 30；氧氣可以加到面罩。不要大量輸液，不要在車上插管，有事打給我。', key: 1, flag: 'standing' },
       { id: 'echo', q: '心臟超音波看起來怎樣？', a: '右心室很大，左心室被壓扁。', key: 1 },
       { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
@@ -1878,9 +1878,9 @@ const CASES = [
     who: '轉出護理師',
     open: '癲癇重積，抽到停了，現在在睡，你們送過去給神經科就好。',
     qs: [
-      { id: 'bzd', q: '給了哪些止抽藥？總量多少？', a: 'Lorazepam 4 mg 兩次，最後一次 20 分鐘前。', key: 1 },
-      { id: 'second', q: '第二線藥給了嗎？', a: 'Levetiracetam 醫師有開，藥局剛送來，還沒掛。', key: 1 },
-      { id: 'glu', q: '血糖驗了嗎？', key: 1, a: (S) => S.hidden.glu ? '……好像還沒驗。' : '驗了，132。' },
+      { id: 'bzd', risk: 'resp', q: '給了哪些止抽藥？總量多少？', a: 'Lorazepam 4 mg 兩次，最後一次 20 分鐘前。', key: 1 },
+      { id: 'second', risk: 'reseize', force: 1, q: '第二線藥給了嗎？', a: 'Levetiracetam 醫師有開，藥局剛送來，還沒掛。', key: 1 },
+      { id: 'glu', risk: 'hypog', force: 1, q: '血糖驗了嗎？', key: 1, a: (S) => S.hidden.glu ? '……好像還沒驗。' : '驗了，132。' },
       { id: 'time', q: '幾點開始抽？抽多久？', a: '一個小時前開始，到院前抽了 25 分鐘，到院後又抽 10 分鐘才停。', key: 1 },
       { id: 'order', q: '路上再抽怎麼辦？', a: '醫囑單給你：抽搐超過 5 分鐘給 midazolam 5 mg IV 一次。呼吸不好就打給我。', key: 1, flag: 'standing' },
       { id: 'meds', q: '平常吃什麼藥？為什麼停？', a: 'Valproate，媽媽說他覺得吃了會胖，停了一個禮拜。', key: 1 },
@@ -1991,9 +1991,9 @@ const CASES = [
     who: '轉出醫師',
     open: '有機磷中毒，atropine 給了，ICU 滿了，送過去。',
     qs: [
-      { id: 'atro', q: 'Atropine 給了多少？目標是什麼？', a: '總共 12 mg；目標是肺部沒有囉音、心跳 80 以上、收縮壓 80 以上。現在肺還是濕的。', key: 1 },
-      { id: 'supply', q: 'Atropine 帶了多少？', a: '我們藥局只剩 10 支（每支 0.5 mg），都給你。', key: 1 },
-      { id: 'decon', q: '除污了嗎？衣服換了沒？', a: '還沒，太忙了，衣服還是他自己的。', key: 1 },
+      { id: 'atro', risk: 'wet', force: 1, q: 'Atropine 給了多少？目標是什麼？', a: '總共 12 mg；目標是肺部沒有囉音、心跳 80 以上、收縮壓 80 以上。現在肺還是濕的。', key: 1 },
+      { id: 'supply', risk: 'short', force: 1, q: 'Atropine 帶了多少？', a: '我們藥局只剩 10 支（每支 0.5 mg），都給你。', key: 1 },
+      { id: 'decon', risk: 'crew', force: 1, q: '除污了嗎？衣服換了沒？', a: '還沒，太忙了，衣服還是他自己的。', key: 1 },
       { id: 'what', q: '喝的是什麼農藥？喝多少？', a: '太太帶了瓶子來，有機磷類，大概喝了半瓶。', key: 1 },
       { id: 'order', q: '路上要給 atropine 怎麼給？', a: '醫囑單給你：肺有囉音或心跳<80，atropine 每 5 分鐘給，劑量加倍（2、4、8 mg）。其他打給我。', key: 1, flag: 'standing' },
       { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
@@ -2114,10 +2114,10 @@ const CASES = [
     who: '診所醫師',
     open: '產後大出血，子宮收不好，我們這裡沒有血，快送。',
     qs: [
-      { id: 'loss', q: '失血估計多少？怎麼算的？', a: '秤產墊大概 1500 mL，還在流。', key: 1 },
-      { id: 'utero', q: '子宮收縮劑給了什麼？', a: 'Oxytocin 10 單位肌肉注射，接著 20 單位泡在 500 mL 滴。', key: 1 },
+      { id: 'loss', risk: 'bleed', q: '失血估計多少？怎麼算的？', a: '秤產墊大概 1500 mL，還在流。', key: 1 },
+      { id: 'utero', risk: 'bleed', force: 1, q: '子宮收縮劑給了什麼？', a: 'Oxytocin 10 單位肌肉注射，接著 20 單位泡在 500 mL 滴。', key: 1 },
       { id: 'txa', q: 'TXA 給了嗎？', a: '診所沒有。', key: 1 },
-      { id: 'blood', q: '有備血嗎？接收醫院知道嗎？', a: '血型 O 型，接收醫院已經啟動大量輸血。', key: 1 },
+      { id: 'blood', risk: 'shock', q: '有備血嗎？接收醫院知道嗎？', a: '血型 O 型，接收醫院已經啟動大量輸血。', key: 1 },
       { id: 'order', q: '路上要給藥怎麼辦？', a: '醫囑單給你：持續按摩子宮，oxytocin 可以加快到每小時 125 mL。其他藥打給我。', key: 1, flag: 'standing' },
       { id: 'hx', q: '有氣喘、高血壓嗎？', key: 1, a: (S) => S.hidden.asthma ? '有氣喘，偶爾要用吸入劑。' : '都沒有。' },
       { id: 'placenta', q: '胎盤完整嗎？有撕裂傷嗎？', a: '胎盤看起來完整，會陰撕裂已縫合。', key: 1 },
@@ -2215,12 +2215,12 @@ const CASES = [
     who: '轉出醫師',
     open: '左側基底核出血，血壓在降，神經外科收了，你們走吧。',
     qs: [
-      { id: 'gcs', q: '到院時 GCS 多少？有變化嗎？', a: '到院 E4V4M6，現在 E3V4M6，有慢慢變差。', key: 1 },
-      { id: 'bp', q: '降壓藥速率？血壓目標？', a: 'Nicardipine 現在 7.5 mg/hr；目標收縮壓 140 左右，不要低於 130。', key: 1 },
+      { id: 'gcs', risk: 'drop', force: 1, q: '到院時 GCS 多少？有變化嗎？', a: '到院 E4V4M6，現在 E3V4M6，有慢慢變差。', key: 1 },
+      { id: 'bp', risk: 'bpup', q: '降壓藥速率？血壓目標？', a: 'Nicardipine 現在 7.5 mg/hr；目標收縮壓 140 左右，不要低於 130。', key: 1 },
       { id: 'order', q: '路上可以怎麼調藥？', a: '醫囑單給你：收縮壓>160 nicardipine 每 10 分鐘加 2.5 mg/hr，最多 15；<130 先調降。抽搐、意識變差打給我。', key: 1, flag: 'standing' },
       { id: 'anti', q: '有吃抗血小板或抗凝血劑嗎？', key: 1, a: (S) => S.hidden.apl ? '太太說他去年裝支架，每天吃 clopidogrel，今天早上也吃了。' : '沒有。' },
       { id: 'time', q: '幾點發作的？', a: '晚上 6 點半吃飯時，到現在一個半小時。', key: 1 },
-      { id: 'vomit', q: '有吐過嗎？', a: '到院後吐過一次。', key: 1 },
+      { id: 'vomit', risk: 'vomit', q: '有吐過嗎？', a: '到院後吐過一次。', key: 1 },
       { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
       { id: 'pupil', q: '瞳孔大小？', a: '兩邊 3 mm，都有反應。' },
       { id: 'glu', q: '血糖多少？', a: '156。' },
@@ -2325,11 +2325,11 @@ const CASES = [
     who: '轉出護理師',
     open: '跌倒硬腦膜下出血，人很清醒，應該沒什麼事，送過去觀察就好。',
     qs: [
-      { id: 'ac', q: '有吃抗凝血劑嗎？最後一次幾點？', key: 1, a: (S) => S.hidden.ac === 'w' ? '心律不整吃 warfarin，INR 3.4。' : '心律不整吃 apixaban，今天早上 8 點吃的。' },
-      { id: 'rev', q: '反轉劑給了嗎？', a: '醫師有開，藥還在藥局。', key: 1 },
-      { id: 'gcs', q: '到院後意識有變化嗎？', a: '都是 15 分，剛到時有點想睡，現在很清醒。', key: 1 },
+      { id: 'ac', risk: 'drop', q: '有吃抗凝血劑嗎？最後一次幾點？', key: 1, a: (S) => S.hidden.ac === 'w' ? '心律不整吃 warfarin，INR 3.4。' : '心律不整吃 apixaban，今天早上 8 點吃的。' },
+      { id: 'rev', risk: 'drop', force: 1, q: '反轉劑給了嗎？', a: '醫師有開，藥還在藥局。', key: 1 },
+      { id: 'gcs', risk: 'confused', q: '到院後意識有變化嗎？', a: '都是 15 分，剛到時有點想睡，現在很清醒。', key: 1 },
       { id: 'time', q: '幾點跌倒的？有昏迷嗎？', a: '大概 3 小時前，女兒說叫她時有一下下沒反應。', key: 1 },
-      { id: 'cspine', q: '頸椎排除了嗎？', a: 'CT 頸椎沒有骨折，但醫師說到那邊再評估，先戴著。', key: 1 },
+      { id: 'cspine', risk: 'vomit', q: '頸椎排除了嗎？', a: 'CT 頸椎沒有骨折，但醫師說到那邊再評估，先戴著。', key: 1 },
       { id: 'order', q: '路上要用藥怎麼辦？', a: '醫囑單給你：收縮壓>160 可給 labetalol 10 mg IV。意識變差馬上打給我。', key: 1, flag: 'standing' },
       { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
       { id: 'other', q: '身上還有其他傷嗎？', a: '左手腕腫，X 光沒骨折。' },
@@ -2433,10 +2433,10 @@ const CASES = [
     who: '轉出醫師',
     open: '血管性水腫，該給的藥都給了，你們送去那邊給耳鼻喉科看。',
     qs: [
-      { id: 'meds', q: '給了哪些藥？有效嗎？', a: 'Epinephrine 0.5 mg 肌肉注射兩次、chlorphenamine、hydrocortisone，都沒什麼效果。', key: 1 },
-      { id: 'acei', q: '他吃什麼降血壓藥？', a: 'Lisinopril 10 mg，吃三年了。', key: 1 },
-      { id: 'prog', q: '腫多久了？有在進展嗎？', a: '早上 6 點發現，4 小時了，還在變腫，現在舌頭有點頂到上顎。', key: 1 },
-      { id: 'airway', q: '呼吸道評估過嗎？有考慮先插管嗎？', a: '我插不太有把握，想說送過去讓麻醉科處理。', key: 1 },
+      { id: 'meds', risk: 'close', q: '給了哪些藥？有效嗎？', a: 'Epinephrine 0.5 mg 肌肉注射兩次、chlorphenamine、hydrocortisone，都沒什麼效果。', key: 1 },
+      { id: 'acei', risk: 'wife', q: '他吃什麼降血壓藥？', a: 'Lisinopril 10 mg，吃三年了。', key: 1 },
+      { id: 'prog', risk: 'close', force: 1, q: '腫多久了？有在進展嗎？', a: '早上 6 點發現，4 小時了，還在變腫，現在舌頭有點頂到上顎。', key: 1 },
+      { id: 'airway', risk: 'close', q: '呼吸道評估過嗎？有考慮先插管嗎？', a: '我插不太有把握，想說送過去讓麻醉科處理。', key: 1 },
       { id: 'hives', q: '有蕁麻疹或癢嗎？', a: '沒有，只有腫，不癢。', key: 1 },
       { id: 'order', q: '路上惡化怎麼辦？', a: '打給我。', key: 1, flag: 'standing' },
       { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
@@ -2542,12 +2542,12 @@ const CASES = [
     who: '轉出護理師',
     open: '上消化道出血，血在輸了，那邊胃鏡在等。',
     qs: [
-      { id: 'iv', q: '有幾條 IV？多大？', a: '只有左手一條 22G，血管不好打。', key: 1 },
-      { id: 'blood', q: '血輸了多少？有帶血嗎？', a: '第一袋輸一半，血庫多給一袋放冰桶。', key: 1 },
+      { id: 'iv', risk: 'blown', force: 1, q: '有幾條 IV？多大？', a: '只有左手一條 22G，血管不好打。', key: 1 },
+      { id: 'blood', risk: 'shock', q: '血輸了多少？有帶血嗎？', a: '第一袋輸一半，血庫多給一袋放冰桶。', key: 1 },
       { id: 'ppi', q: 'PPI 給了嗎？', a: 'Pantoprazole 80 mg IV 推了。', key: 1 },
-      { id: 'hb', q: '血紅素多少？凝血功能？', a: 'Hb 6.8，INR 1.1，血小板 21 萬。', key: 1 },
+      { id: 'hb', risk: 'shock', q: '血紅素多少？凝血功能？', a: 'Hb 6.8，INR 1.1，血小板 21 萬。', key: 1 },
       { id: 'nsaid', q: '有吃止痛藥或抗血小板藥嗎？', key: 1, a: (S) => S.hidden.nsaid ? '兒子說他腰痛，每天吃藥房買的止痛藥，吃了兩個月。' : '沒有。' },
-      { id: 'liver', q: '有肝病或喝酒嗎？', a: '沒有肝病，偶爾喝啤酒。', key: 1 },
+      { id: 'liver', risk: 'hemat', q: '有肝病或喝酒嗎？', a: '沒有肝病，偶爾喝啤酒。', key: 1 },
       { id: 'order', q: '路上要輸血怎麼辦？', a: '醫囑單給你：收縮壓<90 掛第二袋血。其他打給我。', key: 1, flag: 'standing' },
       { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
       { id: 'fall', q: '跌倒有撞到頭嗎？', a: '額頭擦傷，沒有昏迷。' },
@@ -2639,12 +2639,12 @@ const CASES = [
     who: '轉出醫師',
     open: '完全房室傳導阻斷，dopamine 在跑，心導管室知道了，路上應該還好。',
     qs: [
-      { id: 'dopa', q: 'Dopamine 現在多少？最高可以到多少？', a: '現在 5 mcg/kg/min，最高到 20。', key: 1 },
+      { id: 'dopa', risk: 'slow', q: 'Dopamine 現在多少？最高可以到多少？', a: '現在 5 mcg/kg/min，最高到 20。', key: 1 },
       { id: 'order', q: '路上心跳掉下來怎麼辦？', a: '醫囑單給你：心跳<35 或收縮壓<85，dopamine 每 5 分鐘加 2.5，最多 20；還是不行就開經皮調節，速率 70、電流從 50 mA 往上調到抓到為止，然後打給我。', key: 1, flag: 'standing' },
-      { id: 'pace', q: '經皮調節測試過了嗎？閾值多少？', a: '剛剛試過，大概 70 mA 會抓到，病人說很痛，就先關掉了。', key: 1 },
+      { id: 'pace', risk: 'pause', force: 1, q: '經皮調節測試過了嗎？閾值多少？', a: '剛剛試過，大概 70 mA 會抓到，病人說很痛，就先關掉了。', key: 1 },
       { id: 'drug', q: '平常吃什麼藥？', key: 1, a: (S) => S.hidden.bb ? '兒子說他高血壓吃 bisoprolol，心臟科還加了 digoxin。' : '高血壓吃 amlodipine。' },
       { id: 'k', q: '鉀離子多少？', a: '4.6。', key: 1 },
-      { id: 'syn', q: '在醫院有再昏倒嗎？', a: '早上有一次眼前發黑，監視器停了大概 4 秒。', key: 1 },
+      { id: 'syn', risk: 'pause', q: '在醫院有再昏倒嗎？', a: '早上有一次眼前發黑，監視器停了大概 4 秒。', key: 1 },
       { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
       { id: 'trop', q: '心肌酵素呢？', a: '第一套正常。' },
       { id: 'cath', q: '心導管室的電話？', a: '寫在轉診單上。' },
@@ -2750,9 +2750,9 @@ const CASES = [
     open: '頸椎骨折，生命徵象穩定，心跳還比較慢一點，固定好了直接送。',
     qs: [
       { id: 'neuro', q: '神經學檢查？感覺到哪一節？', a: '雙手肌力 2 分、雙腳 0 分，乳頭以下感覺變差、肚臍以下完全沒有。', key: 1 },
-      { id: 'bp', q: '血壓目標？有在用升壓劑嗎？', a: '平均動脈壓要 85 以上。輸液給了 1500 mL，還沒用升壓劑。', key: 1 },
+      { id: 'bp', risk: 'bp', force: 1, q: '血壓目標？有在用升壓劑嗎？', a: '平均動脈壓要 85 以上。輸液給了 1500 mL，還沒用升壓劑。', key: 1 },
       { id: 'order', q: '路上血壓掉或心跳太慢怎麼辦？', a: '醫囑單給你：平均動脈壓<85 先給 N/S 250 mL，再不行打給我開 norepinephrine；心跳<45 給 atropine 0.5 mg。', key: 1, flag: 'standing' },
-      { id: 'resp', q: '呼吸功能怎樣？咳得出來嗎？', a: '咳嗽很弱。剛到時呼吸 18，現在 22。', key: 1 },
+      { id: 'resp', risk: 'resp', q: '呼吸功能怎樣？咳得出來嗎？', a: '咳嗽很弱。剛到時呼吸 18，現在 22。', key: 1 },
       { id: 'other', q: '其他傷？', key: 1, a: (S) => S.hidden.abd ? '腹部超音波有一點積液，外科說先觀察。' : '右膝擦傷，其他 CT 都沒事。' },
       { id: 'time', q: '幾點受傷的？', a: '大概 2 小時前。', key: 1 },
       { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
@@ -2856,9 +2856,9 @@ const CASES = [
     who: '轉出呼吸治療師',
     open: 'COPD 喘，BiPAP 戴著有比較好，血氧 90 了，可以走。',
     qs: [
-      { id: 'set', q: 'BiPAP 設定？戴多久了？', a: 'IPAP 14、EPAP 5、FiO2 35%，戴了一個半小時。', key: 1 },
-      { id: 'abg', q: '戴上之後有追血液氣體嗎？', a: '一小時後 pH 7.31、PaCO2 66，有改善。', key: 1 },
-      { id: 'goal', q: '血氧目標多少？', a: '88 到 92 就好，不要追到 100。', key: 1 },
+      { id: 'set', risk: 'pull', q: 'BiPAP 設定？戴多久了？', a: 'IPAP 14、EPAP 5、FiO2 35%，戴了一個半小時。', key: 1 },
+      { id: 'abg', risk: 'co2', q: '戴上之後有追血液氣體嗎？', a: '一小時後 pH 7.31、PaCO2 66，有改善。', key: 1 },
+      { id: 'goal', risk: 'co2', force: 1, q: '血氧目標多少？', a: '88 到 92 就好，不要追到 100。', key: 1 },
       { id: 'order', q: '路上惡化怎麼辦？', a: '醫囑單給你：血氧<88 FiO2 每次加 5%；病人很喘可以把 IPAP 加到 18。意識變差或戴不住就打給我，要考慮插管。', key: 1, flag: 'standing' },
       { id: 'dnr', q: '有談過插管意願嗎？', key: 1, a: (S) => S.hidden.dnr ? '女兒說他之前說過不要插管，但還沒簽 DNR。' : '有談過，家屬同意必要時插管。' },
       { id: 'home', q: '在家有用氧氣嗎？', a: '家裡有製氧機，晚上用 1 公升。', key: 1 },
@@ -2963,11 +2963,11 @@ const CASES = [
     who: '轉出護理師',
     open: '高血鉀，藥都給了，心電圖有好一點，接收醫院洗腎室在等。',
     qs: [
-      { id: 'meds', q: '降鉀的藥幾點給的？', a: 'Calcium gluconate 10 mL 給了一次，6 點半；胰島素 10 單位加 50% 葡萄糖 50 mL，6 點 40。', key: 1 },
-      { id: 'ecg', q: '給完心電圖有改善嗎？', a: 'QRS 有變窄一點，心跳從 44 到 52。', key: 1 },
+      { id: 'meds', risk: 'qrs', q: '降鉀的藥幾點給的？', a: 'Calcium gluconate 10 mL 給了一次，6 點半；胰島素 10 單位加 50% 葡萄糖 50 mL，6 點 40。', key: 1 },
+      { id: 'ecg', risk: 'qrs', q: '給完心電圖有改善嗎？', a: 'QRS 有變窄一點，心跳從 44 到 52。', key: 1 },
       { id: 'order', q: '路上 QRS 又變寬或心跳變慢怎麼辦？', a: '醫囑單給你：QRS 再變寬或心跳<45，calcium gluconate 10 mL 慢慢推，可以重複一次，然後打給我。血糖<70 給 50% 葡萄糖 50 mL。', key: 1, flag: 'standing' },
-      { id: 'glu', q: '最近一次血糖多少？', a: '給胰島素前 112，之後還沒測。', key: 1 },
-      { id: 'fluid', q: '還有尿嗎？體重多重了？', a: '幾乎沒尿，比乾體重多了 3.5 公斤。', key: 1 },
+      { id: 'glu', risk: 'hypo', force: 1, q: '最近一次血糖多少？', a: '給胰島素前 112，之後還沒測。', key: 1 },
+      { id: 'fluid', risk: 'wet', q: '還有尿嗎？體重多重了？', a: '幾乎沒尿，比乾體重多了 3.5 公斤。', key: 1 },
       { id: 'dm', q: '有糖尿病嗎？', key: 1, a: (S) => S.hidden.dm ? '有，平常打胰島素，今天早上也有打。' : '沒有。' },
       { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
       { id: 'why', q: '為什麼沒去洗腎？', a: '先生說她這週感冒，怕傳染給別人。' },
@@ -3072,11 +3072,11 @@ const CASES = [
     who: '轉出醫師',
     open: '前壁 STEMI 合併肺水腫，藥都給了，心導管室在等，快走。',
     qs: [
-      { id: 'ntg', q: 'Nitroglycerin 現在多少？血壓目標？', a: '20 mcg/min；收縮壓維持 110 以上就可以往上調。', key: 1 },
+      { id: 'ntg', risk: 'bphigh', q: 'Nitroglycerin 現在多少？血壓目標？', a: '20 mcg/min；收縮壓維持 110 以上就可以往上調。', key: 1 },
       { id: 'order', q: '路上血壓或呼吸變化怎麼辦？', a: '醫囑單給你：收縮壓>140 nitroglycerin 每 5 分鐘加 10，最多 100；收縮壓<100 先停 nitroglycerin。血氧<88 或很累打給我，可能要插管。', key: 1, flag: 'standing' },
-      { id: 'urine', q: 'Furosemide 打了之後有尿嗎？', a: '40 分鐘尿了 350 mL。', key: 1 },
+      { id: 'urine', risk: 'wet', q: 'Furosemide 打了之後有尿嗎？', a: '40 分鐘尿了 350 mL。', key: 1 },
       { id: 'onset', q: '幾點開始胸痛或喘？', a: '凌晨 2 點喘醒，現在 3 點半。', key: 1 },
-      { id: 'pde5', q: '最近有吃威而鋼這類藥嗎？', key: 1, a: (S) => S.hidden.pde5 ? '……先生小聲說他自己有在吃，不知道太太有沒有拿去吃。' : '沒有。' },
+      { id: 'pde5', risk: 'bplow', q: '最近有吃威而鋼這類藥嗎？', key: 1, a: (S) => S.hidden.pde5 ? '……先生小聲說他自己有在吃，不知道太太有沒有拿去吃。' : '沒有。' },
       { id: 'kidney', q: '腎功能？', a: '肌酸酐 1.8，平常就偏高。', key: 1 },
       { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
       { id: 'echo', q: '有做心臟超音波嗎？', a: '床邊看了一下，前壁不太動。' },
@@ -3197,12 +3197,12 @@ const CASES = [
     who: '轉出醫師',
     open: '蛛網膜下腔出血，人很清醒，血壓在控，神經外科收了。',
     qs: [
-      { id: 'bp', q: '血壓目標？降壓藥多少？', a: '收縮壓 140 到 160 之間；nicardipine 5 mg/hr。', key: 1 },
+      { id: 'bp', risk: 'bpup', q: '血壓目標？降壓藥多少？', a: '收縮壓 140 到 160 之間；nicardipine 5 mg/hr。', key: 1 },
       { id: 'order', q: '路上血壓高或頭痛怎麼辦？', a: '醫囑單給你：收縮壓>160 nicardipine 每 10 分鐘加 2.5，最多 15；頭痛可以給 acetaminophen 1 g IV，已經帶藥。意識變差或抽搐打給我。', key: 1, flag: 'standing' },
-      { id: 'gcs', q: '到院後意識有變化嗎？', a: '都是 15 分，只是一直喊痛。', key: 1 },
+      { id: 'gcs', risk: 'rebleed', q: '到院後意識有變化嗎？', a: '都是 15 分，只是一直喊痛。', key: 1 },
       { id: 'onset', q: '幾點發作的？', a: '下午 4 點，現在 6 點。', key: 1 },
       { id: 'ac', q: '有吃抗凝血或抗血小板藥嗎？', key: 1, a: (S) => S.hidden.asa ? '女兒說她頭常痛，每天吃藥房買的阿斯匹靈。' : '沒有。' },
-      { id: 'vomit', q: '吐幾次了？有給止吐藥嗎？', a: '吐兩次，給過 metoclopramide。', key: 1 },
+      { id: 'vomit', risk: 'vomit', q: '吐幾次了？有給止吐藥嗎？', a: '吐兩次，給過 metoclopramide。', key: 1 },
       { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
       { id: 'cta', q: '有做血管攝影嗎？', a: '沒有，交給那邊。' },
       { id: 'hist', q: '家族有人腦動脈瘤嗎？', a: '女兒說阿姨好像也有。' },
@@ -3308,12 +3308,12 @@ const CASES = [
     who: '轉出護理師',
     open: '脾臟破裂，血壓 108 還不錯，輸血中，送過去給外科看。',
     qs: [
-      { id: 'trend', q: '到院後血壓心跳怎麼變？', a: '剛到 128/80、心跳 92，現在 108/72、心跳 114。', key: 1 },
-      { id: 'blood', q: '輸了多少血？還有備血嗎？', a: '第 2 袋在跑，還有 2 袋 O 型 pRBC 跟你一起走。', key: 1 },
+      { id: 'trend', risk: 'drop', force: 1, q: '到院後血壓心跳怎麼變？', a: '剛到 128/80、心跳 92，現在 108/72、心跳 114。', key: 1 },
+      { id: 'blood', risk: 'drop', q: '輸了多少血？還有備血嗎？', a: '第 2 袋在跑，還有 2 袋 O 型 pRBC 跟你一起走。', key: 1 },
       { id: 'order', q: '路上血壓掉怎麼辦？', a: '醫囑單給你：收縮壓<90 接上下一袋血，加壓輸注；兩袋都用了還不穩就打給我，考慮改送最近的醫院。', key: 1, flag: 'standing' },
-      { id: 'hb', q: '血色素多少？', a: '剛到 13.2，一小時後 10.8。', key: 1 },
+      { id: 'hb', risk: 'drop', q: '血色素多少？', a: '剛到 13.2，一小時後 10.8。', key: 1 },
       { id: 'txa', q: '有給 tranexamic acid 嗎？', a: '受傷 2 小時內給了 1 g。', key: 1 },
-      { id: 'other', q: '有其他傷嗎？有喝酒嗎？', key: 1, a: (S) => S.hidden.etoh ? '朋友說他喝了一手啤酒，呼氣酒精值 0.5。' : '沒喝酒，只有右膝擦傷。' },
+      { id: 'other', risk: 'shoulder', q: '有其他傷嗎？有喝酒嗎？', key: 1, a: (S) => S.hidden.etoh ? '朋友說他喝了一手啤酒，呼氣酒精值 0.5。' : '沒喝酒，只有右膝擦傷。' },
       { id: 'allergy', q: '藥物過敏？', a: '沒有。', key: 1 },
       { id: 'pain', q: '有給止痛嗎？', a: '給過 fentanyl 50 mcg。' },
       { id: 'helmet', q: '有戴安全帽嗎？', a: '有。' },
@@ -3565,7 +3565,7 @@ function askMatch(text, qs) {
   const [a, b] = r, s2 = b ? b.s : 0;
   return (a.s >= 0.5 && a.s - s2 >= 0.1) || (a.dice >= 0.15 && a.s >= 0.25 && s2 <= a.s * 0.5) ? a.q : null;
 }
-const VOICE_FILES = new Set(["7f554cd2","496f4dcb","07d5ee2c","d52b7507","0a9dea98","f98d286b","b03be326","79d1c3c7","50eb16c1","f88712f4","95227b49","f1b76716","3c883776","463f70c5","eda93da8","f20c84b8","2358871c","5f659730","30b5140b","9f08ffdc","f6406ef1","1252234d","1d634fc7","f77f29b2","a752223b","a6db1559","05607540","2b5c17ca","467f5975","e42df9f8","56bdf7ab","fabdd67d","3d2290d0","73fff8be","abc06fd2","ba01e970","57071886","bb5e69fb","e787ee26","5b1de3ce","a1507521","fc8b8026","2061ab4c","f990018b","ab84ab17","b39ef6bd","304ad846","8591b0e6","44bc2cfe","394aeaf7","96401412","a39f5ba0","251ffa56","e45b4232","f869230c","9c308ff6","7d89a4a7","e68bb407","53b86697","c6d84d68","2b6225b7","30823dfa","8ba75dfe","fec61312","5812cd76","ee18b900","6aa76df0","b4da1682","0baf6a93","37db4210","69943d0b","44589f00","2c2597b8","8ae6608d","155b091c","b90c763c","af2c17f7","092d3660","d044af59","8e53d121","46533b95","7ee7cf89","72c3e9bd","01d96747","c75ba6e6","181f0a6b","9626a6d6","2dbdf961","bf904819","1421301a","5031a1c3","19065d43","d5b950b9","17126ef8","8e3968ec","344a28ed","1d94fca6","74cb6b3b","1b86739f","f4c8dc76","42a395d9","db287c8e","2d430317","a77c6b22","3684ddfa","704333fa","aa3fb614","402d000d","a2842da1","aeeb111c","020c1821","900a590c","4feaf247","9faf82d5","bd749b04","ec59e3b7","ada5ce16","75e39428","e995b7db","cfc4ce9b","a24aab36","01b94e39","4472d7db","7992faf9","08b73090","91178bfa","00865fcb","14e90027","c8484c2a","822a4fba","eb61ab47","3da7480b","c3244b6a","333b2ac4","99a43a49","75fa390c","3e9e6cf7","4f6f17d3","322ee5b1","2a64aba7","85f3d890","8926dc54","aed5ff5a","14b306db","a3537742","020c1a65","2e6c02d9","7371cf81","df2d1c09","dea96289","d0a322c5","e7827128","895ce9d2","36048ed0","dff1f819","a687b3c9","40629e5b","053f8eda","a33a654c","1fd12670","30a31b07","354da10e","2c1ee50a","e11b9fe9","3618da7c","1d91a9f2","79dbdb30","2d3a0c35","75a82ac1","c1f5ff80","3596c0a2","8678f8f8","da806015","c79f77e7","7d774f34","a83a4abd","8265842b","c723fbdc","37fa57a9","ba02105e","1b63619a","2359838a","fa3a4d1c","41f743c9","f11fd368","f86272fb","5c3b255e","219169ba","d26f0906","fb90da6f","dfa9fbef","04d77758","fd05625d","a2f377c8","95795881","aef458ef","f472414b","2cc87067","be1d1e37","64f45f56","b25e6af8","dff6f891","b73246a6","1c323ea3","51c76bbe","86ff3e63","c0c2b5c8","419d34a9","1257c53a","f18fad45","c23f6d61","a4445043","c3d28170","bc167e82","b148177f","164f5d5e","a79a130d","2b6b5f9a","f8bf9927","80a0a0ad","d9938041","1b04b3d9","2fed1a63","df61fd50","91bd5a9f","76aca3c2","881cded7","3855783b","f1a32cf6","3840aed0","fd03f965","84f2861a","ca74f91c","34e59eda","4093b4c3","7f3de9ba","524cc53a","a0025168","f6da6d95","f3b02f89","ba2046ba","f484fff5","4059c43b","c2d64088","aa98733a","24652ca9","3641e212","dfa1355e","d7a496c5","1b9e3094","fa498828","f5f9369e","2c64bbf1","cac92ac3","8f528d7a","713ef073","30ca5e87","7c4dbcfd","0aa6fef0","b4c5478b","6fb87f13","ed75a109","211f72a0","d651d5fc","9644c54d","fe18b6b8","132a833c","4db89ed0","81fb941f","23e48113","2c0cbfe1","1599b249","1a94e82b","76670228","0aad02a8","3de3f6fc","74809d69","03bdde84","400883a7","5dd0882c","dbfbed21","81e46b8e","f908774f","241e36d1","426b0c21","e7668bc9","cb604364","474e716b","25046e37","0c830b29","91d53f90","d2e71831","165a0a64","b28c5c3e","9318d3dd","bb341fc8","25980f9e","b918dbd6","2846c9a8","04666092","08d70480","e4d0e330","85cb1ca9","73fddaef","71bc0d07","06c6baf5","46d33f15","d2afcc4f","0b41a9a5","0054ba2e","2c2e4bda","4ccd994e","6699dc4b","9463a806","7a1b3048","286dad6f","5558bf7e","560b6bc5","5c407bf8","6e6fd931","21d61175","f6bf09f5","0f636c33","e0067dac","1ac94893","a07ea38e","e4d81c0a","f2e00388","3a11dd75","ded88d90","c239947e","a402b863","b452af38","e5e73426","356a94b0","6587a992","c8ff84ee","af2753df","49832937","c6ca0fca","053e392b","cf489b69","8d6b8fe6","a202f41e","20311aa2","0f793b2c","56ceca42","d99a73bb","bdccb56a","0833512f","e6ff9697","7e3bc0e2","02fefd5b","25958acf","f289e5b5","f8f7d25b","18b64b17","aef6e5af","c86d1eb4","86931e6c","dd1a0a95","18e458a5","56afc055","bff65bd6","43f89877"]);   // 由 gen_voice.mjs 產生：已預錄的語音檔雜湊
+const VOICE_FILES = new Set(["7f554cd2","496f4dcb","07d5ee2c","d52b7507","0a9dea98","f98d286b","b03be326","79d1c3c7","50eb16c1","f88712f4","95227b49","f1b76716","3c883776","463f70c5","eda93da8","f20c84b8","2358871c","5f659730","30b5140b","9f08ffdc","f6406ef1","1252234d","1d634fc7","f77f29b2","a752223b","a6db1559","05607540","2b5c17ca","467f5975","e42df9f8","56bdf7ab","fabdd67d","3d2290d0","73fff8be","abc06fd2","ba01e970","57071886","bb5e69fb","e787ee26","5b1de3ce","a1507521","fc8b8026","2061ab4c","f990018b","ab84ab17","b39ef6bd","304ad846","8591b0e6","44bc2cfe","394aeaf7","96401412","a39f5ba0","251ffa56","e45b4232","f869230c","9c308ff6","7d89a4a7","e68bb407","53b86697","c6d84d68","2b6225b7","30823dfa","8ba75dfe","fec61312","5812cd76","ee18b900","6aa76df0","b4da1682","0baf6a93","37db4210","69943d0b","44589f00","2c2597b8","8ae6608d","155b091c","b90c763c","af2c17f7","092d3660","d044af59","8e53d121","46533b95","7ee7cf89","72c3e9bd","01d96747","c75ba6e6","181f0a6b","9626a6d6","2dbdf961","bf904819","1421301a","5031a1c3","19065d43","d5b950b9","17126ef8","8e3968ec","344a28ed","1d94fca6","74cb6b3b","1b86739f","f4c8dc76","42a395d9","db287c8e","2d430317","a77c6b22","3684ddfa","704333fa","aa3fb614","402d000d","a2842da1","aeeb111c","020c1821","900a590c","4feaf247","9faf82d5","bd749b04","ec59e3b7","ada5ce16","75e39428","e995b7db","cfc4ce9b","a24aab36","01b94e39","4472d7db","7992faf9","08b73090","91178bfa","00865fcb","14e90027","c8484c2a","822a4fba","eb61ab47","3da7480b","c3244b6a","333b2ac4","99a43a49","75fa390c","3e9e6cf7","4f6f17d3","322ee5b1","2a64aba7","85f3d890","8926dc54","aed5ff5a","14b306db","a3537742","020c1a65","2e6c02d9","7371cf81","df2d1c09","dea96289","d0a322c5","e7827128","895ce9d2","36048ed0","dff1f819","a687b3c9","40629e5b","053f8eda","a33a654c","1fd12670","30a31b07","354da10e","2c1ee50a","e11b9fe9","3618da7c","1d91a9f2","79dbdb30","2d3a0c35","75a82ac1","c1f5ff80","3596c0a2","8678f8f8","da806015","c79f77e7","7d774f34","a83a4abd","8265842b","c723fbdc","37fa57a9","ba02105e","1b63619a","2359838a","fa3a4d1c","41f743c9","f11fd368","f86272fb","5c3b255e","219169ba","d26f0906","fb90da6f","dfa9fbef","04d77758","fd05625d","a2f377c8","95795881","aef458ef","f472414b","2cc87067","be1d1e37","64f45f56","b25e6af8","dff6f891","b73246a6","1c323ea3","51c76bbe","86ff3e63","c0c2b5c8","419d34a9","1257c53a","f18fad45","c23f6d61","a4445043","c3d28170","bc167e82","b148177f","164f5d5e","a79a130d","2b6b5f9a","f8bf9927","80a0a0ad","d9938041","1b04b3d9","2fed1a63","df61fd50","91bd5a9f","76aca3c2","881cded7","3855783b","f1a32cf6","3840aed0","fd03f965","84f2861a","ca74f91c","34e59eda","4093b4c3","7f3de9ba","524cc53a","a0025168","f6da6d95","f3b02f89","ba2046ba","f484fff5","4059c43b","c2d64088","aa98733a","24652ca9","3641e212","dfa1355e","d7a496c5","1b9e3094","fa498828","f5f9369e","2c64bbf1","cac92ac3","8f528d7a","713ef073","30ca5e87","7c4dbcfd","0aa6fef0","b4c5478b","6fb87f13","ed75a109","211f72a0","d651d5fc","9644c54d","fe18b6b8","132a833c","4db89ed0","81fb941f","23e48113","2c0cbfe1","1599b249","1a94e82b","76670228","0aad02a8","3de3f6fc","74809d69","03bdde84","400883a7","5dd0882c","dbfbed21","81e46b8e","f908774f","241e36d1","426b0c21","e7668bc9","cb604364","474e716b","25046e37","0c830b29","91d53f90","d2e71831","165a0a64","b28c5c3e","9318d3dd","bb341fc8","25980f9e","b918dbd6","2846c9a8","04666092","08d70480","e4d0e330","85cb1ca9","73fddaef","71bc0d07","06c6baf5","46d33f15","d2afcc4f","0b41a9a5","0054ba2e","2c2e4bda","4ccd994e","6699dc4b","9463a806","7a1b3048","286dad6f","5558bf7e","560b6bc5","5c407bf8","6e6fd931","21d61175","f6bf09f5","0f636c33","e0067dac","1ac94893","a07ea38e","e4d81c0a","f2e00388","3a11dd75","ded88d90","c239947e","a402b863","b452af38","e5e73426","356a94b0","6587a992","c8ff84ee","af2753df","49832937","c6ca0fca","053e392b","cf489b69","8d6b8fe6","a202f41e","20311aa2","0f793b2c","56ceca42","d99a73bb","bdccb56a","0833512f","e6ff9697","7e3bc0e2","02fefd5b","25958acf","f289e5b5","f8f7d25b","18b64b17","aef6e5af","c86d1eb4","86931e6c","dd1a0a95","18e458a5","56afc055","bff65bd6","43f89877","b930738d","385aa975","32200b0c","0aa309c8","7dc13582","37c56e7e","e28e8e93","9deccb5c"]);   // 由 gen_voice.mjs 產生：已預錄的語音檔雜湊
 // ===== 工具 =====
 function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function shuffle(S, arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(S.rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -3793,6 +3793,9 @@ function start(c) {
     night: Q.has('night') || /半夜|凌晨|深夜|晚上|今晚/.test(c.brief) || Math.random() < 0.4,
     role: pref.role, diff: pref.diff, R: ROLES[pref.role], D: DIFFS[pref.diff],
     hmode: pref.hmode === 'card' ? 'card' : 'free', hlog: [], detect: [],
+    // 病況延續：dv＝沒處理好留下的生命徵象偏差（疊加到之後的事件），unres＝還沒解決的狀況，
+    // unknownQ＝交班漏問、會讓某個事件更嚴重的問題，arrest＝途中心跳停止（'rosc'／'ongoing'）
+    dv: {}, instab: 0, unres: [], unknownQ: [], arrest: '',
   };
   clearInterval(drift); stopRec();
   c.setup(S);
@@ -4176,6 +4179,7 @@ function endHandoff() {
   for (const q of h.qs) if (q.key && !S.asked.has(q.id)) {
     S.miss.push({ phase: '交班', t: `沒問：${q.q}`, why: `交班的人沒主動講的，要自己問。答案是：「${val(q.a, S)}」`, ref: 'L06' });
     S.traps.push('q:' + q.id);
+    if (q.risk) S.unknownQ.push(q);
   }
   if (!S.docsChecked) { S.miss.push({ phase: '交班', t: '沒有清點文件', why: `少了${S.missingDoc}，到院後接收端無法參考。`, ref: 'L05' }); S.traps.push('doc:nocheck'); }
   else if (!S.docGot) { S.miss.push({ phase: '交班', t: `發現缺${S.missingDoc}卻沒索取`, why: '出發前缺的文件要當場補齊。', ref: 'L05' }); S.traps.push('doc:noget'); }
@@ -4223,6 +4227,7 @@ function depart() {
   if (!S.prep.has('o2') && (c.id === 'flu' || S.rng() < 0.5)) u = 'o2low';
   else if (S.rng() < S.D.uni) u = uk[Math.floor(S.rng() * uk.length)];
   if (u) S.queue.splice(1 + Math.floor(S.rng() * (S.queue.length - 1)), 0, { id: u, src: 'uni' });
+  for (const q of S.unknownQ) if (q.force && c.events[q.risk] && !S.queue.some((x) => x.id === q.risk)) S.queue.splice(1 + Math.floor(S.rng() * S.queue.length), 0, { id: q.risk, src: 'case' });
   S.phase = 2; steps();
   staff(false); setBg('amb'); tray([]);
   say('司機', '出發囉，坐穩。', 'other');
@@ -4230,7 +4235,68 @@ function depart() {
 }
 
 // ===== 3. 途中 =====
-function evDef(q) { return q.src === 'uni' ? UNI[q.id] : S.c.events[q.id]; }
+function evDef(q) { return q.src === 'uni' ? UNI[q.id] : q.src === 'rec' ? recDef(q) : q.src === 'gen' ? GEN[q.id] : S.c.events[q.id]; }
+
+// ===== 病況延續與惡化 =====
+const VK = ['hr', 'sbp', 'dbp', 'rr', 'sp'];
+const VLIM = { hr: [25, 190], sbp: [40, 240], dbp: [20, 140], rr: [4, 45], sp: [55, 100] };
+const clampV = (k, x) => Math.round(Math.min(VLIM[k][1], Math.max(VLIM[k][0], x)));
+const isArrestV = (v) => v.sbp === 0 || /PEA|VF|asystole/i.test(v.rhythm || '');
+const vStr = (v) => `血壓 ${v.sbp}/${v.dbp}、心跳 ${v.hr}、呼吸 ${v.rr}、血氧 ${v.sp}%`;
+// 事件的目標生命徵象：事件本身的數值，再疊上之前沒處理好留下的偏差；交班漏問相關資訊時，偏離更多
+function evTarget(q, e) {
+  if (q.tv) return q.tv;
+  const v = { ...(val(e.v, S) || {}) }, base = S.c.vitals;
+  if (isArrestV(v)) return (q.tv = v);
+  const worse = q.src === 'case' && S.unknownQ.some((x) => x.risk === q.id);
+  for (const k of VK) {
+    if (v[k] == null) { if (S.dv[k]) v[k] = clampV(k, S.v[k]); continue; }
+    v[k] = clampV(k, v[k] + (worse && base[k] != null ? (v[k] - base[k]) * 0.35 : 0) + (S.dv[k] || 0));
+  }
+  if (worse && v.sp != null && v.sp < 95) v.sp = clampV('sp', v.sp - 3);
+  return (q.tv = v);
+}
+// 沒處理好的事件會再出現一次「更糟」的版本；第二次還沒處理好就走向心跳停止
+function recDef(q) {
+  if (q.def) return q.def;
+  const bq = q.base, e = evDef(bq), base = S.c.vitals, ev = val(e.v, S) || {}, v = {};
+  for (const k of VK) {
+    if (ev[k] == null || base[k] == null || S.v[k] == null) continue;
+    const dir = ev[k] - base[k];
+    if (Math.abs(dir) >= 3) v[k] = clampV(k, S.v[k] + dir * 0.5);
+  }
+  if (v.sp == null && S.v.sp != null) v.sp = clampV('sp', S.v.sp - 3);
+  const acts = val(e.acts, S).filter((a) => val(a.req, S) || a.harm);
+  return (q.def = {
+    title: e.title + (q.lvl === 1 ? '：沒有改善，更糟了' : '：持續惡化，快撐不住了'),
+    text: `剛才的狀況沒有處理好，病人變得更差。${q.lvl === 2 ? '病人臉色發灰，叫他只會呻吟。' : ''}`,
+    v, acts, single: e.single, report: `途中「${e.title}」處理後沒有改善，持續惡化`,
+  });
+}
+// 只有會改變生命徵象的事件才會延續惡化；家屬要求、滿床、塞車這類事件沒處理好只扣分
+function isClinical(q) {
+  const e = evDef(q), ev = val(e.v, S) || {}, b = S.c.vitals;
+  // 數值變化不大但需要給藥處理的（例如胸痛復發）也算
+  return VK.some((k) => ev[k] != null && b[k] != null && Math.abs(ev[k] - b[k]) >= (k === 'sp' ? 3 : 8)) || val(e.acts, S).some((x) => x.order && !x.harm);
+}
+// 途中心跳停止（任何教案都可能在一路惡化後發生）
+const GEN = {
+  arrest: {
+    title: '摸不到脈搏',
+    text: '監視器上還有心律，但量不到血壓，頸動脈摸不到脈搏，病人沒有反應。',
+    v: { hr: 48, sbp: 0, dbp: 0, rr: 0, sp: 0, gcs: 'E1V1M1', rhythm: 'PEA' },
+    sudden: 1,
+    acts: [
+      { id: 'chk', label: '確認沒有反應、沒有脈搏、沒有正常呼吸', req: 1, why: '十秒內確認，開始急救。' },
+      { id: 'cpr', label: '立刻壓胸，甦醒球給氧', req: 1, crit: 1, why: '無脈搏電氣活動要馬上 CPR，每延遲一分鐘存活率下降。' },
+      { id: 'call', label: '打電話報告轉出醫師，請示 epinephrine 並複誦', req: 1, why: 'PEA 要給 epinephrine，給藥前要有醫囑；同時找可逆原因。' },
+      { id: 'notify', label: '通知接收醫院：途中心跳停止、CPR 中', req: 1, why: '讓接收端準備急救團隊。' },
+      { id: 'stop', label: '請司機停車，先量一次血壓確認', harm: 1, crit: 1, why: '摸不到脈搏就是心跳停止，量血壓只會延誤壓胸。' },
+      { id: 'wait', label: '快到了，到院再處理', harm: 1, crit: 1, why: '心跳停止每一分鐘都很關鍵，不能等。' },
+    ],
+    report: '途中心跳停止（PEA），已 CPR 並請示給藥',
+  },
+};
 
 function nextEvent() {
   while (S.evIdx < S.queue.length) {
@@ -4248,7 +4314,7 @@ const TRAVEL_N = ['窗外一片黑，只有路燈一盞一盞往後退。', '對
 const TRAVEL = ['車子轉上快速道路，車身有點晃。', '救護車鳴笛穿過路口。', '外面開始下雨，雨刷來回刷著。', '司機說：「前面有點塞，我走路肩。」', '車子壓過一段坑洞路，點滴架晃了一下。', '窗外的店家招牌一間間往後退。'];
 function renderDrift(q, e) {
   clearInterval(drift);
-  const target = val(e.v, S) || {};
+  const target = evTarget(q, e);
   const keys = ['hr', 'sp', 'sbp', 'dbp', 'rr'].filter((k) => target[k] != null && S.v[k] != null && Math.abs(target[k] - S.v[k]) >= 3);
   const sudden = e.sudden || target.sbp === 0 || /VF|PEA|asystole/i.test(target.rhythm || '') || /抽搐|沒反應|一條線|亂成一團/.test(e.title);
   if (!keys.length || sudden || Q.has('test')) return renderEvent(q, e);
@@ -4276,7 +4342,7 @@ function renderEvent(q, e, early) {
   // 事件一出現鏡頭推近病人與監視器，致命事件加上晃動
   if (G3 && G3.focus) G3.focus(val(e.acts, S).some((x) => x.crit) ? 'crit' : 'ev');
   S.min += 4 + Math.floor(S.rng() * 5);
-  const v = val(e.v, S) || {};
+  const v = evTarget(q, e);
   S.v = { ...S.v, _flat: 0, ...v };
   if (e.tube && e.replaces) { const i = S.tubes.findIndex((t) => t.startsWith(e.replaces)); i >= 0 ? S.tubes[i] = e.tube : S.tubes.push(e.tube); }
   else if (e.tube) { const k = e.tube.split('：')[0]; const i = S.tubes.findIndex((t) => t.startsWith(k.slice(0, 2))); i >= 0 ? S.tubes[i] = e.tube : S.tubes.push(e.tube); }
@@ -4341,6 +4407,14 @@ function submitEvent() {
   let req = 0, hit = 0, harm = 0, crit = false;
   const called = ch.has('call') || ch.has('call2') || ch.has('callpain') || ch.has('notify');
   for (const a of acts) {
+    // 必要的給藥卻沒有醫囑（交班沒問預立醫囑、也沒打電話）：藥給不出去，等於沒處理
+    const noOrder = a.order && !a.harm && !called && !(a.standing && S.flags.standing);
+    if (a.req && noOrder && ch.has(a.id)) {
+      req++; fb.push({ k: 'n', t: '沒有醫囑，藥給不出去：' + a.label, why: a.standing ? '交班時沒問預立醫囑，就得先打電話請示，病人的狀況因此沒有處理到。' : '預立醫囑沒涵蓋的藥，要先打電話請示並複誦。' });
+      if (a.crit) crit = true;
+      S.miss.push({ phase: e.title, t: '沒有醫囑，藥給不出去：' + a.label, why: '給藥前要有醫囑：交班時問清楚預立醫囑，或途中打電話請示並複誦。', ref: 'L03' }); S.traps.push(`${q.id}:order`);
+      continue;
+    }
     const on = ch.has(a.id);
     if (a.req) { req++; if (on) { hit++; fb.push({ k: 'y', t: a.label, why: a.why }); } else { fb.push({ k: 'n', t: '漏了：' + a.label, why: a.why }); if (a.crit) crit = true; S.miss.push({ phase: e.title, t: '漏了：' + a.label, why: a.why, ref: a.ref }); S.traps.push(`${q.id}:${a.id}-`); } }
     if (a.harm && on) { harm += a.crit ? 2 : 1; if (a.crit) crit = true; fb.push({ k: 'n', t: '不該做：' + a.label, why: a.why }); S.miss.push({ phase: e.title, t: '不該做：' + a.label, why: a.why, ref: a.ref }); S.traps.push(`${q.id}:${a.id}+`); }
@@ -4367,8 +4441,36 @@ function submitEvent() {
   S.timeline.push({ m: S.min, t: e.title + (S.cur.early ? '（提早察覺）' : ''), sc });
   const extra = e.after ? e.after(S, ch) : [];
   if (extra.length) S.queue.splice(S.evIdx + 1, 0, ...extra.map((id) => ({ id, src: q.src })));
+  // 沒解決＝致命失誤，或必要處置漏了快一半（只漏通報之類不算病況沒處理）
+  const good = sc >= 0.99, unresolved = crit || (req > 0 && hit / req < 0.6), arrestNow = isArrestV(S.v), base0 = S.c.vitals;
+  const missedQ = q.src === 'case' ? S.unknownQ.filter((x) => x.risk === q.id) : [];
+  for (const x of missedQ) fb.unshift({ k: 'w', t: '交班沒問到：' + x.q, why: `你不知道「${val(x.a, S)}」，這次狀況來得更重。` });
+  if (q.src === 'gen' && q.id === 'arrest') {
+    // 途中心跳停止：處理好＝恢復心跳但仍危急，沒處理好＝到院時還在 CPR；之後的事件都不再發生
+    S.arrest = crit ? 'ongoing' : 'rosc';
+    if (!crit) Object.assign(S.v, { hr: 118, sbp: 82, dbp: 48, rr: 14, sp: 90, gcs: 'E1V1M4', rhythm: 'Sinus tachycardia', _flat: 0 });
+    S.queue.length = S.evIdx + 1;
+    S.timeline.push({ m: S.min, t: crit ? '到院前持續 CPR' : '恢復自發循環' });
+  } else if (good && !arrestNow) {
+    for (const k of VK) if (S.dv[k]) S.dv[k] = Math.round(S.dv[k] * 0.4);
+    S.instab = Math.max(0, S.instab - 1);
+    if (q.src === 'rec') S.unres = S.unres.filter((u) => u.id !== q.base.id);
+  } else if (unresolved && !arrestNow && isClinical(q.src === 'rec' ? q.base : q)) {
+    // 沒解決：目前的異常數值留著，之後的事件從這裡往下疊；同一狀況會再出現更糟的版本，第三次就心跳停止
+    for (const k of VK) if (S.v[k] != null && base0[k] != null) S.dv[k] = Math.round((S.v[k] - base0[k]) * (crit ? 1 : 0.7));
+    S.instab += crit ? 2 : 1;
+    const bq = q.src === 'rec' ? q.base : q, lvl = q.src === 'rec' ? q.lvl + 1 : 1;
+    if (!S.unres.some((u) => u.id === bq.id)) S.unres.push({ id: bq.id, t: evDef(bq).title });
+    // 心跳停止只發生在循環或呼吸真的垮掉的時候（例如單純肢體無力惡化不會直接心跳停止）
+    const v = S.v, collapse = (v.sbp && v.sbp < 75) || (v.sp && v.sp < 82) || (v.hr && (v.hr < 40 || v.hr > 160));
+    const toArrest = collapse && (lvl > 2 || S.instab >= 5);
+    const nx = toArrest ? { id: 'arrest', src: 'gen' } : lvl <= 2 ? { id: bq.id + '#' + lvl, src: 'rec', base: bq, lvl } : null;
+    if (nx && !S.arrest && !S.queue.slice(S.evIdx + 1).some((x) => x.id === 'arrest')) {
+      S.queue.splice(S.evIdx + 1 + extra.length, 0, nx);
+      fb.push({ k: 'w', t: '狀況沒有解決', why: toArrest ? '病人一路惡化，已經撐不住了。' : '沒處理好的問題不會自己消失，等一下病人會更糟。' });
+    } else if (!nx) fb.push({ k: 'w', t: '狀況還是沒有解決', why: '這個問題會一直帶到急診，接收端要從更差的狀態接手。' });
+  }
   S.evIdx++;
-  const good = sc >= 0.99;
   // 畫面回饋（純視覺）：處理得好，病人外觀恢復、數值往基準回升；致命錯誤，數值變差
   const v = S.v, base = S.c.vitals, arrest = /PEA|^VF/.test(v.rhythm || '') || v.sbp === 0;
   if (good && !arrest) {
@@ -4397,10 +4499,24 @@ function renderArrival() {
   S.cur = null; tray([]);
   setBg('rx'); staff(true, '#2f5fb3'); banner('');
   drawStatic();
-  say('接收醫院護理師', '講重點，ISBAR 給我，我只有兩分鐘。', 'staff');
+  // 病人到院時的樣子決定接收端第一句話（句子固定幾種，才能預錄語音）
+  const v = S.v, b = S.c.vitals;
+  const first = S.arrest === 'ongoing' ? '還在壓胸？停多久了？給過什麼藥？'
+    : S.arrest === 'rosc' ? '剛恢復心跳？什麼時候停的、壓了多久？'
+    : !S.unres.length ? '講重點，ISBAR 給我，我只有兩分鐘。'
+    : v.sp && v.sp < 90 ? '血氧怎麼這麼低？路上發生什麼事？'
+    : v.sbp && v.sbp < 90 ? '血壓怎麼這麼低？路上發生什麼事？'
+    : v.sbp && b.sbp && v.sbp > b.sbp + 30 ? '血壓怎麼這麼高？路上發生什麼事？'
+    : v.hr && v.hr > 120 ? '心跳怎麼這麼快？路上發生什麼事？'
+    : v.hr && v.hr < 50 ? '心跳怎麼這麼慢？路上發生什麼事？'
+    : '病人看起來不太好，路上發生什麼事？';
+  say('接收醫院護理師', first, 'staff');
   const a = S.c.arrival;
-  const happened = S.queue.filter((q, i) => i < S.evIdx && S.done.has(q.id)).map((q) => val(evDef(q).report, S)).filter(Boolean);
-  const keys = [...a.key, ...happened];
+  const happened = S.queue.filter((q, i) => i < S.evIdx && (S.done.has(q.id) || q.src === 'rec')).map((q) => val(evDef(q).report, S)).filter(Boolean);
+  // 到院時還沒解決的問題與目前數值，一定要交代
+  const still = S.arrest === 'ongoing' ? ['途中心跳停止的時間、CPR 多久、給過的藥'] : S.arrest === 'rosc' ? ['途中心跳停止、CPR 多久後恢復心跳，目前' + vStr(v)]
+    : S.unres.length ? [`目前仍不穩定（${S.unres.map((u) => u.t).join('、')}）：${vStr(v)}`] : [];
+  const keys = [...a.key, ...new Set(happened), ...still];
   const items = shuffle(S, [...keys.map((t) => ({ t, key: 1 })), ...a.noise.map((t) => ({ t, key: 0 }))]);
   S.arr = { items, ch: new Set(), seen: 0, hand: false, mode: 'card', txt: '' };
   renderArrPanel();
@@ -4539,9 +4655,13 @@ function finish() {
   const total = Math.min(100, Math.round(pHand + pPrep + pRoad + pArr + pEff));
   const [ca, cb, cc] = S.R.cut;
   const grade = total >= ca ? 'A' : total >= cb ? 'B' : total >= cc ? 'C' : 'D';
-  const died = S.done.has('pea') || (S.crit || 0) >= 3;
-  const worse = !died && (S.crit || 0) > 0;
-  const outcome = died ? '病人到院時情況危急' : worse ? '病人到院時情況惡化' : '病人平安送達';
+  const died = S.arrest === 'ongoing' || S.done.has('pea') || (S.crit || 0) >= 3;
+  const worse = !died && ((S.crit || 0) > 0 || S.unres.length > 0 || S.arrest === 'rosc');
+  const outcome = S.arrest === 'ongoing' ? '病人途中心跳停止，到院時仍在急救'
+    : S.arrest === 'rosc' ? '病人途中心跳停止，急救後恢復心跳，到院時仍危急'
+    : died ? '病人到院時情況危急' : S.unres.length ? `病人到院時仍不穩定（${S.unres.map((u) => u.t).join('、')}）` : worse ? '病人到院時情況惡化' : '病人平安送達';
+  if (S.unres.length && !S.arrest) S.miss.push({ phase: '途中', t: `到院時仍沒有解決：${S.unres.map((u) => u.t).join('、')}`, why: '沒處理好的問題會一路惡化到急診，接收端要從更差的狀態接手。' });
+  if (S.arrest) S.miss.push({ phase: '途中', t: '病人一路惡化到心跳停止', why: '回頭看時間軸：哪一步沒處理好，後面就跟著變差。' });
   const recs = store.get('xfer_recs', []);
   const n = (store.get('xfer_n', 0) || 0) + 1; store.set('xfer_n', n);
   const rec = { d: new Date().toLocaleString('zh-TW', { hour12: false }), c: c.id, total, grade, outcome, role: S.role, diff: S.diff };
