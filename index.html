@@ -3679,7 +3679,65 @@ function roadSnd(on) {
   road.nodes = { out, stop };
 }
 const inTransit = () => ROOM.bg === 'amb' && !!S && !$('vGame').classList.contains('hidden');
-document.addEventListener('visibilitychange', () => roadSnd(inTransit()));
+// 急診背景音：人聲嘈雜、別床監視器嗶聲、廣播叮咚、電話鈴、推床輪子聲（全合成）；只在院內場景播放
+const erAmb = { nodes: null, timer: null };
+function erSnd(on) {
+  on = on && snd.on && !document.hidden;
+  if (!on) {
+    clearTimeout(erAmb.timer); erAmb.timer = null;
+    if (erAmb.nodes) { const a = snd.ctx, n = erAmb.nodes; erAmb.nodes = null; n.out.gain.setTargetAtTime(0, a.currentTime, 0.3); setTimeout(() => n.stop.forEach((x) => { try { x.stop(); } catch { /* 已停 */ } }), 1500); }
+    return;
+  }
+  if (erAmb.nodes) return;
+  const a = audio(); if (!a) return;
+  const out = a.createGain(); out.gain.value = 0; out.connect(a.destination);
+  const len = a.sampleRate * 3, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const stop = [];
+  // 人聲嘈雜：白噪音過兩個人聲頻帶，音量用 3～5 Hz 起伏（像音節），再疊慢速起伏（像有人來來去去）
+  for (const [f, rate, v] of [[520, 3.7, 0.018], [1150, 4.6, 0.011], [800, 2.9, 0.012]]) {
+    const n = a.createBufferSource(); n.buffer = buf; n.loop = true; n.playbackRate.value = 0.9 + Math.random() * 0.2;
+    const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 1.4;
+    const g = a.createGain(); g.gain.value = v;
+    const syl = a.createOscillator(); syl.frequency.value = rate; const sg = a.createGain(); sg.gain.value = v * 0.7; syl.connect(sg).connect(g.gain);
+    const ebb = a.createOscillator(); ebb.frequency.value = 0.07 + Math.random() * 0.08; const eg = a.createGain(); eg.gain.value = v * 0.5; ebb.connect(eg).connect(g.gain);
+    n.connect(bp).connect(g).connect(out); stop.push(n, syl, ebb);
+  }
+  stop.forEach((x) => x.start());
+  out.gain.setTargetAtTime(1, a.currentTime, 0.8);
+  erAmb.nodes = { out, stop };
+  const beep = (f, dur, vol, when = 0, type = 'sine') => {
+    const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + when;
+    o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.02);
+  };
+  const burst = (f, dur, vol, when = 0, q = 1) => {   // 一段過濾過的噪音：廣播人聲、輪子聲
+    const n = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + when;
+    n.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.15); g.gain.setValueAtTime(vol, t + dur - 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    n.connect(bp).connect(g).connect(out); n.start(t, Math.random()); n.stop(t + dur + 0.05);
+  };
+  // 隨機事件排程：別床監視器最常出現，其他偶爾來一下，避免變成固定節奏
+  const due = { mon: 0, page: 5 + Math.random() * 6, phone: 18 + Math.random() * 20, cart: 10 + Math.random() * 10, alarm: 25 + Math.random() * 20 };
+  let tSec = 0;
+  const step = () => {
+    tSec += 0.5;
+    if (tSec >= due.mon) { beep(Math.random() < 0.5 ? 880 : 740, 0.06, 0.006); due.mon = tSec + 0.8 + Math.random() * 0.6; }
+    if (tSec >= due.page) {   // 廣播：叮咚兩聲，接一段悶悶的人聲
+      beep(659, 0.7, 0.03); beep(523, 0.9, 0.03, 0.45);
+      for (let k = 0; k < 6; k++) burst(700 + Math.random() * 400, 0.35 + Math.random() * 0.25, 0.05, 1.4 + k * 0.5, 2.5);
+      due.page = tSec + 35 + Math.random() * 30;
+    }
+    if (tSec >= due.phone) { for (const w of [0, 3]) for (let k = 0; k < 20; k++) { beep(440, 0.05, 0.008, w + k * 0.05, 'triangle'); beep(480, 0.05, 0.008, w + k * 0.05, 'triangle'); } due.phone = tSec + 45 + Math.random() * 40; }
+    if (tSec >= due.cart) { burst(260, 2.2, 0.05, 0, 0.8); burst(2400, 2.2, 0.006, 0, 3); due.cart = tSec + 20 + Math.random() * 25; }
+    if (tSec >= due.alarm) { for (let k = 0; k < 3; k++) beep(698, 0.14, 0.008, k * 0.22, 'square'); due.alarm = tSec + 30 + Math.random() * 30; }
+    erAmb.timer = setTimeout(step, 500);
+  };
+  step();
+}
+const inHosp = () => (ROOM.bg === 'er' || ROOM.bg === 'rx') && !!S && !$('vGame').classList.contains('hidden');
+function sceneSnd() { roadSnd(inTransit()); erSnd(inHosp()); }
+document.addEventListener('visibilitychange', sceneSnd);
 function vibrate(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch { /* 不支援就算了 */ } }
 
 // ===== 狀態 =====
@@ -3698,6 +3756,7 @@ function show(view) {
   (view === 'vGame' ? $('sceneSlot') : $('heroSlot')).appendChild(sceneBox);
   closeSheet();
   window.scrollTo(0, 0);
+  try { sceneSnd(); } catch { /* 初始化時 ROOM 還沒宣告，略過 */ }
 }
 
 function setBg(k) {
@@ -3705,7 +3764,7 @@ function setBg(k) {
   sceneBox.querySelector('svg').classList.toggle('moving', k === 'amb');
   showEl('tank', k === 'amb'); showEl('fam', k === 'amb' && S && S.family);
   ROOM.bg = k; ROOM.fam = k === 'amb' && !!(S && S.family); ROOM.caseId = S ? S.c.id : 'cva'; ROOM.night = !!(S && S.night); G3 && G3.room(ROOM);
-  roadSnd(inTransit());
+  sceneSnd();
   if (G3 && G3.view) G3.view('in');   // 出發的追車鏡頭在 setBg 之後才打開，這裡一律先回車內
 }
 function staff(on, color) {
@@ -4568,7 +4627,7 @@ for (const b of $('caseList').querySelectorAll('[data-c]')) b.onclick = () => {
 };
 $('home').onclick = goHome;
 const sndLabel = () => { $('sndBtn').textContent = snd.on ? '聲音 開' : '聲音 關'; $('sndBtn').setAttribute('aria-pressed', snd.on); };
-$('sndBtn').onclick = () => { snd.on = !snd.on; store.set('xfer_snd', snd.on); sndLabel(); if (snd.on) sfx.tap(); roadSnd(inTransit()); };
+$('sndBtn').onclick = () => { snd.on = !snd.on; store.set('xfer_snd', snd.on); sndLabel(); if (snd.on) sfx.tap(); sceneSnd(); };
 sndLabel();
 // 員編等資料只存在本機
 const saved = store.get('xfer_who', {});
@@ -4590,7 +4649,7 @@ if (!Q.has('flat')) {
     }).catch((err) => console.warn('3D 資源載入失敗，維持平面版', err));
 }
 // 自動測試用：網址帶 ?test 才開放讀取遊戲狀態
-if (Q.has('test')) { window.__S = () => S; window.__G3 = () => G3; }
+if (Q.has('test')) { window.__S = () => S; window.__G3 = () => G3; window.__snd = () => ({ er: !!erAmb.nodes, road: !!road.nodes, ctx: snd.ctx && snd.ctx.state }); }
 
 // ===== 3D 場景（Three.js）：載入失敗時保留平面 SVG 版 =====
 function make3D(T, MD, SU) {
