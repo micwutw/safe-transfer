@@ -3565,6 +3565,7 @@ function askMatch(text, qs) {
   const [a, b] = r, s2 = b ? b.s : 0;
   return (a.s >= 0.5 && a.s - s2 >= 0.1) || (a.dice >= 0.15 && a.s >= 0.25 && s2 <= a.s * 0.5) ? a.q : null;
 }
+const VOICE_FILES = new Set([]);   // 由 gen_voice.mjs 產生：已預錄的語音檔雜湊
 // ===== 工具 =====
 function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function shuffle(S, arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(S.rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -3641,12 +3642,25 @@ function tone(freq, dur, vol = 0.04, type = 'sine', when = 0) {
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
 }
+// 監視器音色依實機錄影（病床監視器示範影片）頻譜量測：
+// 心跳音約 525 Hz、70 ms，帶一點第 3 倍頻（-20 dB），偏方波的「嘟」；
+// 高優先警報約 960 Hz＋同強度第 2 倍頻，3＋2 聲一組、約 2 秒一輪；中優先約 363 Hz＋第 2 倍頻，3 聲一組
+function mtone(f, dur, vol, when, harm) {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + when, g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005);
+  g.gain.setValueAtTime(vol, t + dur - 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  g.connect(a.destination);
+  for (const [mul, v] of harm) { const o = a.createOscillator(), og = a.createGain(); o.frequency.value = f * mul; og.gain.value = v; o.connect(og).connect(g); o.start(t); o.stop(t + dur + 0.02); }
+}
+// 血氧 90% 時是實機量到的 525 Hz，每差 2% 一個半音（血氧越低音越低，保留臨床線索）
+function monBeep(sp) { mtone(Math.max(380, Math.min(720, 525 * Math.pow(2, ((sp || 90) - 90) / 24))), 0.07, 0.035, 0, [[1, 1], [3, 0.1]]); }
 const sfx = {
   ok() { tone(660, 0.12, 0.05); tone(990, 0.18, 0.05, 'sine', 0.12); },
   bad() { tone(180, 0.35, 0.06, 'square'); },
   tap() { tone(520, 0.05, 0.03, 'triangle'); },
-  alarm() { for (let i = 0; i < 3; i++) tone(960, 0.12, 0.035, 'square', i * 0.18); },
-  crit() { for (const w of [0, 0.16, 0.32, 0.72, 0.88]) tone(1046, 0.11, 0.05, 'square', w); },
+  alarm() { for (let i = 0; i < 3; i++) mtone(363, 0.16, 0.03, i * 0.22, [[1, 0.7], [2, 0.7]]); },
+  crit() { for (const w of [0, 0.15, 0.3, 0.6, 0.75]) mtone(960, 0.1, 0.03, w, [[1, 0.7], [2, 0.65]]); },
 };
 // 轉送途中背景音：引擎低鳴＋路噪＋警笛（全用合成，不載音檔）；只在遊戲畫面的救護車階段播放
 const road = { nodes: null };
@@ -3679,65 +3693,43 @@ function roadSnd(on) {
   road.nodes = { out, stop };
 }
 const inTransit = () => ROOM.bg === 'amb' && !!S && !$('vGame').classList.contains('hidden');
-// 急診背景音：人聲嘈雜、別床監視器嗶聲、廣播叮咚、電話鈴、推床輪子聲（全合成）；只在院內場景播放
-const erAmb = { nodes: null, timer: null };
-function erSnd(on) {
-  on = on && snd.on && !document.hidden;
-  if (!on) {
-    clearTimeout(erAmb.timer); erAmb.timer = null;
-    if (erAmb.nodes) { const a = snd.ctx, n = erAmb.nodes; erAmb.nodes = null; n.out.gain.setTargetAtTime(0, a.currentTime, 0.3); setTimeout(() => n.stop.forEach((x) => { try { x.stop(); } catch { /* 已停 */ } }), 1500); }
+// 院內不放背景音（試過噪音、合成人聲都干擾作答），只留病人監視器的聲音
+function sceneSnd() { roadSnd(inTransit()); }
+document.addEventListener('visibilitychange', sceneSnd);
+// 語音：交班內容與對話用瀏覽器內建語音念出來；跟著「聲音」開關，關掉就停
+let ttsVoice = null;
+function pickVoice() {
+  if (!window.speechSynthesis) return;
+  const vs = speechSynthesis.getVoices();
+  ttsVoice = vs.find((v) => /zh[-_]TW/i.test(v.lang)) || vs.find((v) => /zh/i.test(v.lang)) || null;
+}
+if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+// 預錄語音（Azure 神經語音，gen_voice.mjs 產生）優先；沒有預錄的句子（例如 AI 回答）才用瀏覽器內建語音
+// 男聲：醫師、男性家屬、司機、病人；女聲：女性家屬（曉雨）、護理師與其他醫護（曉臻）。改這裡要同步 gen_voice.mjs
+const VOICE_OF = (role, who = '') => /醫師|哥哥|弟弟|兒子|先生|爸爸|父親|司機/.test(who) || role === 'pt' ? 'zh-TW-YunJheNeural' : role === 'fam' ? 'zh-TW-HsiaoYuNeural' : 'zh-TW-HsiaoChenNeural';
+const voiceKey = (voice, text) => { let h = 0x811c9dc5; for (const ch of voice + '|' + text) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };   // FNV-1a，與 gen_voice.mjs 相同
+let curAudio = null;
+function speak(text, role = 'staff', who = '') {
+  if (window.__said) window.__said.push([text, role, who]);   // ?test 收集要預錄的句子
+  if (curAudio) { curAudio.pause(); curAudio = null; }
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  if (!snd.on || !text) return;
+  text = text.replace(/[「」]/g, '');
+  const k = voiceKey(VOICE_OF(role, who), text);
+  if (VOICE_FILES.has(k)) {
+    const au = new Audio(`voice/${k}.mp3`); curAudio = au;
+    au.play().catch(() => { if (curAudio === au) ttsSpeak(text, role); });   // 自動播放被擋就退回內建語音
     return;
   }
-  if (erAmb.nodes) return;
-  const a = audio(); if (!a) return;
-  const out = a.createGain(); out.gain.value = 0; out.connect(a.destination);
-  const len = a.sampleRate * 3, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-  const stop = [];
-  // 人聲嘈雜：白噪音過兩個人聲頻帶，音量用 3～5 Hz 起伏（像音節），再疊慢速起伏（像有人來來去去）
-  for (const [f, rate, v] of [[520, 3.7, 0.018], [1150, 4.6, 0.011], [800, 2.9, 0.012]]) {
-    const n = a.createBufferSource(); n.buffer = buf; n.loop = true; n.playbackRate.value = 0.9 + Math.random() * 0.2;
-    const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 1.4;
-    const g = a.createGain(); g.gain.value = v;
-    const syl = a.createOscillator(); syl.frequency.value = rate; const sg = a.createGain(); sg.gain.value = v * 0.7; syl.connect(sg).connect(g.gain);
-    const ebb = a.createOscillator(); ebb.frequency.value = 0.07 + Math.random() * 0.08; const eg = a.createGain(); eg.gain.value = v * 0.5; ebb.connect(eg).connect(g.gain);
-    n.connect(bp).connect(g).connect(out); stop.push(n, syl, ebb);
-  }
-  stop.forEach((x) => x.start());
-  out.gain.setTargetAtTime(1, a.currentTime, 0.8);
-  erAmb.nodes = { out, stop };
-  const beep = (f, dur, vol, when = 0, type = 'sine') => {
-    const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + when;
-    o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.02);
-  };
-  const burst = (f, dur, vol, when = 0, q = 1) => {   // 一段過濾過的噪音：廣播人聲、輪子聲
-    const n = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + when;
-    n.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.15); g.gain.setValueAtTime(vol, t + dur - 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    n.connect(bp).connect(g).connect(out); n.start(t, Math.random()); n.stop(t + dur + 0.05);
-  };
-  // 隨機事件排程：別床監視器最常出現，其他偶爾來一下，避免變成固定節奏
-  const due = { mon: 0, page: 5 + Math.random() * 6, phone: 18 + Math.random() * 20, cart: 10 + Math.random() * 10, alarm: 25 + Math.random() * 20 };
-  let tSec = 0;
-  const step = () => {
-    tSec += 0.5;
-    if (tSec >= due.mon) { beep(Math.random() < 0.5 ? 880 : 740, 0.06, 0.006); due.mon = tSec + 0.8 + Math.random() * 0.6; }
-    if (tSec >= due.page) {   // 廣播：叮咚兩聲，接一段悶悶的人聲
-      beep(659, 0.7, 0.03); beep(523, 0.9, 0.03, 0.45);
-      for (let k = 0; k < 6; k++) burst(700 + Math.random() * 400, 0.35 + Math.random() * 0.25, 0.05, 1.4 + k * 0.5, 2.5);
-      due.page = tSec + 35 + Math.random() * 30;
-    }
-    if (tSec >= due.phone) { for (const w of [0, 3]) for (let k = 0; k < 20; k++) { beep(440, 0.05, 0.008, w + k * 0.05, 'triangle'); beep(480, 0.05, 0.008, w + k * 0.05, 'triangle'); } due.phone = tSec + 45 + Math.random() * 40; }
-    if (tSec >= due.cart) { burst(260, 2.2, 0.05, 0, 0.8); burst(2400, 2.2, 0.006, 0, 3); due.cart = tSec + 20 + Math.random() * 25; }
-    if (tSec >= due.alarm) { for (let k = 0; k < 3; k++) beep(698, 0.14, 0.008, k * 0.22, 'square'); due.alarm = tSec + 30 + Math.random() * 30; }
-    erAmb.timer = setTimeout(step, 500);
-  };
-  step();
+  ttsSpeak(text, role);
 }
-const inHosp = () => (ROOM.bg === 'er' || ROOM.bg === 'rx') && !!S && !$('vGame').classList.contains('hidden');
-function sceneSnd() { roadSnd(inTransit()); erSnd(inHosp()); }
-document.addEventListener('visibilitychange', sceneSnd);
+function ttsSpeak(text, role) {
+  if (!window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'zh-TW'; if (ttsVoice) u.voice = ttsVoice;
+  u.rate = 1; u.pitch = role === 'fam' ? 0.9 : role === 'pt' ? 0.8 : 1;
+  speechSynthesis.speak(u);
+}
 function vibrate(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch { /* 不支援就算了 */ } }
 
 // ===== 狀態 =====
@@ -3873,7 +3865,7 @@ function ecgSample(t, v) {
   if (t >= M.next) {
     M.beats.push(M.next); if (M.beats.length > 4) M.beats.shift();
     M.next += 60 / v.hr * (isAF ? 0.55 + Math.random() * 0.9 : 1);    // AF：RR 間距不規則
-    if (S && !document.hidden) tone(Math.max(300, Math.min(1000, 500 + ((v.sp || 80) - 85) * 25)), 0.05, 0.02);
+    if (S && !document.hidden) monBeep(v.sp);
   }
   let y = 0;
   for (const s0 of M.beats) { const s = t - s0; if (s >= 0 && s < 0.6) y += beatY(s, isAF, isPEA ? 2 : 1); }
@@ -3923,7 +3915,7 @@ function monLoop(ts) {
   }
   // 交班、準備、途中、到院都會叫；危急數值用高優先音、間隔較短
   if (al && S && S.phase <= 3 && !document.hidden) {
-    const hi = isCrit(v), gap = hi ? 2500 : 5000;
+    const hi = isCrit(v), gap = hi ? 2050 : 5000;   // 高優先約 2 秒一輪，跟實機一樣
     if (ts - M.alarmAt > gap) { M.alarmAt = ts; hi ? sfx.crit() : sfx.alarm(); if (hi) vibrate([80, 60, 80]); }
   }
 }
@@ -3954,6 +3946,7 @@ function say(who, text, pos = 'other') {
   Object.assign(b.style, BUB_POS[pos]);
   b.innerHTML = `<b>${esc(who)}</b>${esc(text.length > 70 ? text.slice(0, 68) + '…' : text)}`;
   b.classList.add('on'); bubPos = pos;
+  speak(text, pos, who);
   clearTimeout(bubTimer); bubTimer = setTimeout(() => b.classList.remove('on'), 7000);
 }
 function banner(t, flash) {
@@ -4057,7 +4050,7 @@ function renderHandoff() {
   }).join('');
   const skipped = h.qs.filter((q) => S.skipped.has(q.id) && !S.asked.has(q.id));
   $('panel').innerHTML = `
-    <div class="card"><h2>交班</h2>${hModes()}<p>${esc(S.c.brief)}</p></div>
+    <div class="card"><h2>交班 <button class="ghost" type="button" id="hSpeak" style="font-size:.6em;padding:2px 10px;vertical-align:middle">再聽一次</button></h2>${hModes()}<p>${esc(S.c.brief)}</p></div>
     ${S.hmode === 'free' ? handoffFree(h) : cur ? `<div class="deck"><div class="under"></div>
       <div class="qcard" id="qcard"><span class="stamp y">問</span><span class="stamp n">跳過</span>
         <small>想問${esc(h.who)}嗎？（剩 ${rest.length} 張）${S.D.hint && cur.key ? '　<b style="color:var(--redk)">重點題</b>' : ''}</small><p>${esc(cur.q)}</p>
@@ -4083,6 +4076,9 @@ function renderHandoff() {
   if ($('chk')) $('chk').onclick = () => { S.docsChecked = true; S.min += 0.5; sfx.tap(); drawStatic(); renderHandoff(); };
   if ($('getdoc')) $('getdoc').onclick = () => { S.docGot = true; S.min += 1; const t = `喔，${S.missingDoc}忘了給你，拿去。`; S.log.push({ who: h.who, t }); say(h.who, t, 'staff'); drawStatic(); renderHandoff(); };
   $('next').onclick = endHandoff;
+  $('hSpeak').onclick = () => speak(S.c.brief, 'staff', S.c.handoff.who);
+  // 交班內容只在第一次進交班時自動念；之後重畫面板（問問題、清點文件）不重念
+  if (!S.briefSpoken) { S.briefSpoken = true; speak(S.c.brief, 'staff', S.c.handoff.who); }
 }
 function skip(id) { S.skipped.add(id); renderHandoff(); }
 function ask(id, my) {
@@ -4163,6 +4159,7 @@ function freeReply(my, a) {
   say(h.who, a, 'staff'); drawStatic(); renderHandoff();
 }
 function endHandoff() {
+  speak('');
   stopRec();
   const h = S.c.handoff;
   for (const q of h.qs) if (q.key && !S.asked.has(q.id)) {
@@ -4627,7 +4624,7 @@ for (const b of $('caseList').querySelectorAll('[data-c]')) b.onclick = () => {
 };
 $('home').onclick = goHome;
 const sndLabel = () => { $('sndBtn').textContent = snd.on ? '聲音 開' : '聲音 關'; $('sndBtn').setAttribute('aria-pressed', snd.on); };
-$('sndBtn').onclick = () => { snd.on = !snd.on; store.set('xfer_snd', snd.on); sndLabel(); if (snd.on) sfx.tap(); sceneSnd(); };
+$('sndBtn').onclick = () => { snd.on = !snd.on; store.set('xfer_snd', snd.on); sndLabel(); if (snd.on) sfx.tap(); else speak(''); sceneSnd(); };
 sndLabel();
 // 員編等資料只存在本機
 const saved = store.get('xfer_who', {});
@@ -4649,7 +4646,7 @@ if (!Q.has('flat')) {
     }).catch((err) => console.warn('3D 資源載入失敗，維持平面版', err));
 }
 // 自動測試用：網址帶 ?test 才開放讀取遊戲狀態
-if (Q.has('test')) { window.__S = () => S; window.__G3 = () => G3; window.__snd = () => ({ er: !!erAmb.nodes, road: !!road.nodes, ctx: snd.ctx && snd.ctx.state }); }
+if (Q.has('test')) { window.__said = window.__said || []; window.__S = () => S; window.__G3 = () => G3; window.__snd = () => ({ road: !!road.nodes, ctx: snd.ctx && snd.ctx.state }); }
 
 // ===== 3D 場景（Three.js）：載入失敗時保留平面 SVG 版 =====
 function make3D(T, MD, SU) {
@@ -5765,22 +5762,44 @@ function make3D(T, MD, SU) {
   }
   function pulse(kind) { ringM.color.set(kind === 'ok' ? '#2ecc71' : '#ff3b3b'); pulseT = 1; }
 
+  // 監視器畫面（照實機「大數字」版面）：上方狀態列、四格——左上心率＋綠色心電圖、右上血氧＋呼吸、
+  // 左下血壓（收縮/舒張＋平均壓）、右下意識 GCS；最下面一排功能鍵（第一格黃色是消音）
   function drawMon(m) {
-    const g = scr.g, W = 512, H = 352;
-    g.fillStyle = '#05080a'; g.fillRect(0, 0, W, H);
+    const g = scr.g, W = 512, H = 352, F = '"Chakra Petch",monospace';
+    g.fillStyle = '#04070a'; g.fillRect(0, 0, W, H);
     const blink = m.alarm && Math.floor(m.ts / 500) % 2;
-    const lab = (t, x, y, c) => { g.fillStyle = c; g.font = '600 22px "Chakra Petch",monospace'; g.fillText(t, x, y); };
-    const big = (t, x, y, c, size, al) => { g.globalAlpha = al && blink ? 0.25 : 1; g.fillStyle = c; g.font = `700 ${size}px "Chakra Petch",monospace`; g.fillText(t, x, y); g.globalAlpha = 1; };
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-    lab('HR', 18, 34, '#3df27a'); big(m.hr, 18, 104, '#3df27a', 74, m.aHR);
-    lab('SpO₂', 236, 34, '#3fd8ff'); big(m.sp, 236, 104, '#3fd8ff', 74, m.aSP);
-    lab('RR', 418, 34, '#ffd84a'); big(m.rr, 418, 92, '#ffd84a', 50, false);
-    g.strokeStyle = '#3df27a'; g.lineWidth = 3; g.lineJoin = 'round'; g.beginPath();
-    for (let i = 0; i < m.buf.length; i += 2) { const x = 16 + i * 480 / m.buf.length, y = 168 + (m.buf[i] - 64) * 3; i ? g.lineTo(x, y) : g.moveTo(x, y); }
+    // 狀態列
+    g.fillStyle = '#5b6168'; g.fillRect(0, 0, W, 20);
+    g.fillStyle = '#e9edf0'; g.font = `600 11px ${F}`; g.fillText('Bed 1   Adult', 8, 14); g.fillText('Big Numerics', 210, 14);
+    const now = new Date(); g.fillText(`${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`, 462, 14);
+    if (m.alarm) { g.fillStyle = blink ? '#ff3b3b' : '#a31d1d'; g.fillRect(4, 22, 200, 16); g.fillStyle = '#fff'; g.font = `700 11px ${F}`; g.fillText('*** ALARM', 10, 34); }
+    const lab = (t, x, y, c, lim) => { g.fillStyle = c; g.font = `600 13px ${F}`; g.fillText(t, x, y); if (lim) { g.font = `500 10px ${F}`; g.fillText(lim[0], x, y + 13); g.fillText(lim[1], x, y + 24); } };
+    const big = (t, x, y, c, size, al) => { g.globalAlpha = al && blink ? 0.25 : 1; g.fillStyle = c; g.font = `700 ${size}px ${F}`; g.fillText(t, x, y); g.globalAlpha = 1; };
+    // 四格分隔線
+    g.strokeStyle = '#1d2a33'; g.lineWidth = 1; g.beginPath(); g.moveTo(256, 40); g.lineTo(256, 316); g.moveTo(6, 178); g.lineTo(506, 178); g.stroke();
+    // 左上：心率＋心電圖
+    lab('HR', 8, 54, '#3df27a', ['120', '50']); big(m.hr, 64, 118, '#3df27a', 70, m.aHR);
+    g.fillStyle = '#3df27a'; g.font = `500 11px ${F}`; g.fillText(m.rhy, 8, 172);
+    g.strokeStyle = '#3df27a'; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath();
+    for (let i = 0; i < m.buf.length; i += 2) { const x = 8 + i * 242 / m.buf.length, y = 146 + (m.buf[i] - 64) * 1.3; i ? g.lineTo(x, y) : g.moveTo(x, y); }
     g.stroke();
-    lab('NIBP', 18, 250, '#ff5d5d'); big(m.bp, 18, 316, '#ff5d5d', 60, m.aBP);
-    lab('GCS', 318, 250, '#e8e8e8'); big(m.gcs, 318, 296, '#e8e8e8', 38, false);
-    g.fillStyle = '#3df27a'; g.font = '500 20px "Chakra Petch",monospace'; g.fillText(m.rhy, 318, 330);
+    // 右上：血氧（大）＋呼吸（小）
+    lab('SpO₂', 264, 54, '#3fd8ff', ['100', '90']); big(m.sp, 318, 128, '#3fd8ff', 78, m.aSP);
+    lab('RR', 440, 54, '#ffd84a', ['30', '8']); big(m.rr, 440, 112, '#ffd84a', 34, false);
+    // 左下：血壓，下面括號是平均壓
+    const bp = String(m.bp || ''), mm = bp.match(/(\d+)\s*\/\s*(\d+)/), map = mm ? Math.round((+mm[1] + 2 * +mm[2]) / 3) : null;
+    lab('NBP', 8, 196, '#ff5d5d', ['Sys.', '160 90']); big(bp, 46, 258, '#ff5d5d', bp.length > 6 ? 46 : 54, m.aBP);
+    if (map != null) big(`(${map})`, 96, 302, '#ff5d5d', 32, m.aBP);
+    // 右下：意識 GCS
+    lab('GCS', 264, 196, '#e48cff'); big(m.gcs, 288, 272, '#e48cff', m.gcs.length > 6 ? 36 : 44, false);
+    // 功能鍵列
+    const keys = ['Silence', 'Start NBP', 'Zero', 'Recordings', 'Vitals Trend', 'Timers', 'Patient', 'Main Screen'], kw = W / keys.length;
+    keys.forEach((k, i) => {
+      g.fillStyle = i === 0 ? '#e8b923' : '#2b3036'; g.fillRect(i * kw + 1, 322, kw - 2, 30);
+      g.fillStyle = i === 0 ? '#2b2200' : '#c9d0d6'; g.font = `600 9px ${F}`; g.textAlign = 'center'; g.fillText(k, i * kw + kw / 2, 342);
+    });
+    g.textAlign = 'left';
     scr.t.needsUpdate = true;
   }
 
