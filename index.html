@@ -3770,7 +3770,7 @@ function setBg(k) {
   if (G3 && G3.view) G3.view('in');   // 出發的追車鏡頭在 setBg 之後才打開，這裡一律先回車內
 }
 // 轉出端交班者制服：呼吸治療師是酒紅色素面工作服（上衣＋長褲），其他維持護理師印花制服
-const outCol = () => (/呼吸治療師/.test(S.c.handoff.who) ? '#7b2a3a' : '#3c8d93');
+const outCol = () => (/呼吸治療師/.test(S.c.handoff.who) ? '#6b1a24' : '#3c8d93');
 function staff(on, color) {
   showEl('staff', on); if (color) svgq('staffBody').setAttribute('fill', color);
   // 交班階段由醫師交班時，3D 場景顯示醫師而不是護理師
@@ -5608,6 +5608,20 @@ function make3D(T, MD, SU) {
   let fam = fams.cva;
   const FAMOF = { stemi: 'cva', aod: 'flu', pelvis: 'stab', sepsis: 'flu', pree: 'stab', burn: 'cva', pe: 'flu', se: 'cva', op: 'cva', pph: 'stab', ich: 'cva', tbi: 'flu', ae: 'cva', gi: 'stab', chb: 'stab', csp: 'cva', copd: 'cva', hk: 'old', apo: 'old', sah: 'flu', spl: 'stab' };
   // 工作人員：刷手服，站在擔架另一側，播放待機呼吸動作
+  // 識別證：白卡、上緣藍條、左邊大頭照、下方條碼（不寫字，遠看就是一張證件）
+  const badgeTex = ctex(96, 128, (g, W, H) => {
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); g.fillStyle = '#4a8fd0'; g.fillRect(0, 0, W, 22);
+    g.fillStyle = '#cfd8e3'; g.fillRect(10, 34, 34, 44); g.fillStyle = '#6b5a4e'; g.beginPath(); g.arc(27, 50, 9, 0, 7); g.fill(); g.fillRect(15, 62, 24, 16);
+    g.fillStyle = '#9aa4b0'; for (let i = 0; i < 3; i++) g.fillRect(52, 38 + i * 12, 34, 5);
+    g.fillStyle = '#333'; for (let x = 14; x < 82; x += 4) g.fillRect(x, 96, (x * 7) % 3 + 1, 18);
+  }).t;
+  const badgeM = mat('#ffffff', { map: badgeTex, roughness: 0.4 }), badgeBack = mat('#e8ecef', { roughness: 0.5 });
+  const mkBadge = (parent, x, y, z, ry = 0) => {   // 卡片面向 +z；回傳群組方便轉向
+    const g = new T.Group(); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g);
+    add(new T.BoxGeometry(0.042, 0.056, 0.002), [badgeBack, badgeBack, badgeBack, badgeBack, badgeM, badgeBack], 0, 0, 0, g, false);
+    add(new T.BoxGeometry(0.046, 0.06, 0.001), mat('#dfe6ec', { transparent: true, opacity: 0.35 }), 0, 0, 0.0016, g, false);   // 透明證件套
+    return g;
+  };
   const staff = prep(MD.wc.scene, 1.62); scene.add(staff);
   staff.position.set(1.0, 0, 0.5); staff.rotation.y = -0.55;   // 站在推床右前方（靠床尾、離鏡頭近），面向病人與玩家
   staff.userData.col('Hair_Blond', '#2c2622'); staff.userData.col('Grey', '#f2f2f2');
@@ -5619,7 +5633,7 @@ function make3D(T, MD, SU) {
   doc.position.set(1.0, 0, 0.5); doc.rotation.y = -0.55;
   // 照院內醫師實際穿著：白色長袍、裡面整套淺藍色工作服（上衣＋長褲）、黑髮、深灰藍運動鞋（模型的鞋是 Red_Dark＋White）
   doc.userData.col('LightBrown', '#f7f7f5'); doc.userData.col('LightBlue', '#86c3e6'); doc.userData.col('Hair', '#1f1b18'); doc.userData.col('Eyebrows', '#1f1b18');
-  doc.userData.col('Red_Dark', '#3d4a5c'); doc.userData.col('White', '#4a5566');
+  doc.userData.col('Red_Dark', '#34405a'); doc.userData.col('White', '#f1f1ee');   // 照示意圖：深藍鞋面＋白鞋底
   doc.userData.head = bone(doc, 'Head');
   { // 醫師站姿兩腿張太開，長袍下擺會撐成裙子：兩腿往內收，像一般站立
     doc.updateMatrixWorld(true);
@@ -5722,6 +5736,11 @@ function make3D(T, MD, SU) {
       const pts = []; for (let i = 0; i < P.length - 1; i++) for (let k = 0; k < 4; k++) { const t = k / 4; pts.push(front(P[i][0] + (P[i + 1][0] - P[i][0]) * t, P[i][1] + (P[i + 1][1] - P[i][1]) * t)); }
       pts.push(front(P[0][0], P[0][1])); tube(pts, 0.003, edgeM, cg, 40); };
     pocket(cx - 0.15, hip.y - 0.02, 0.13, 0.15); pocket(cx + 0.15, hip.y - 0.02, 0.13, 0.15);
+    { // 伸縮扣識別證：藍色圓扣夾在左胸，細繩垂下一張證件
+      const top = front(cx + 0.105, ch.y - 0.02), card = front(cx + 0.105, ch.y - 0.1);
+      add(Cy(0.011, 0.011, 0.006, 16), mat('#2f5fb3', { roughness: 0.4 }), top[0], top[1], top[2] + 0.004, cg, false).rotation.x = Math.PI / 2;
+      tube([[top[0], top[1] - 0.008, top[2] + 0.005], [card[0], card[1] + 0.03, card[2] + 0.006]], 0.0012, mat('#cfd3d8'), cg, 4);
+      mkBadge(cg, card[0], card[1], card[2] + 0.006); }
     // 鈕扣：左右前襟各一排（敞開著沒扣），小白扣
     const btnM = mat('#e9ebee', { roughness: 0.5 });
     for (const ed of vEdge) for (const yy of [yV - 0.02, (yV + hip.y) / 2, hip.y - 0.02, hip.y - 0.16]) { const p = ed.reduce((a, b) => (Math.abs(b[1] - yy) < Math.abs(a[1] - yy) ? b : a)); add(Sp(0.007, 8, 6), btnM, p[0] + (p[0] > cx ? 0.012 : -0.012), p[1], p[2] - 0.002, cg, false); }
@@ -5772,7 +5791,7 @@ function make3D(T, MD, SU) {
   const printTex = ctex(256, 256, (g, W, H) => {
     g.fillStyle = '#fbfbf8'; g.fillRect(0, 0, W, H);
     const rr = mulberry(7), cols = ['#1d8a4a', '#1d8a4a', '#5068d0', '#5068d0', '#e0574f'];   // 顏色要夠深，遠看才看得出印花
-    for (let i = 0; i < 95; i++) {
+    for (let i = 0; i < 40; i++) {   // 照示意圖白底要多：筆刷約佔四成，其餘留白
       g.save(); g.translate(rr() * W, rr() * H); g.rotate((rr() - 0.5) * 1.6); g.fillStyle = cols[Math.floor(rr() * cols.length)];
       const w = 22 + rr() * 40, h = 7 + rr() * 12;
       for (let k = 0; k < 3; k++) g.fillRect(-w / 2 + rr() * 4, k * h * 0.9 - h, w - rr() * 8, h * 0.6);   // 一筆刷痕拆成三條，邊緣才有毛刷感
@@ -5787,7 +5806,7 @@ function make3D(T, MD, SU) {
         const sg = new T.CylinderGeometry(0.06, 0.058, 0.22, 24, 4, true); sg.translate(0, 0.08, 0);   // 短袖略寬鬆、袖口不收
     const m = new T.Mesh(sg, mat('#ffffff', { map: printTex.t, side: T.DoubleSide, roughness: 0.85 })); m.scale.set(1 / ws.x, 1 / ws.y, 1 / ws.z); m.castShadow = true; b.add(m); return m;
   });
-  const PANTS = '#d9776f', OUT_COL = '#3c8d93', WAIST = -1, WHITE = new T.Color('#ffffff');
+  const PANTS = '#c8606a', OUT_COL = '#3c8d93', WAIST = -1, WHITE = new T.Color('#ffffff');
   // 模型的衣服原本只靠單色、沒有可用的貼圖座標：依頂點位置做圓柱投影，印花才鋪得上去
   staff.traverse((o) => {
     if (!o.isMesh || !/^(White|Orange)$/.test(o.material.name)) return;
@@ -5845,25 +5864,28 @@ function make3D(T, MD, SU) {
     g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.setAttribute('color', new T.BufferAttribute(col, 3));
   });
   // 護理師與呼吸治療師的聽診器：和醫師同樣掛法，但管子細、顏色深、金屬霧面、耳管較小，遠看不搶眼
-  const rtSteth = new T.Group(); rtSteth.visible = false;
-  {
+  const mkSteth = (tr, cp, tubeCol) => {
+    const grp = new T.Group(); grp.visible = false;
     staff.updateMatrixWorld(true);
-    rtSteth.position.copy(staff.position); rtSteth.rotation.copy(staff.rotation); scene.add(rtSteth); rtSteth.updateMatrixWorld(true);
-    const lp = (n) => rtSteth.worldToLocal(bone(staff, n).getWorldPosition(V(0, 0, 0)));
+    grp.position.copy(staff.position); grp.rotation.copy(staff.rotation); scene.add(grp); grp.updateMatrixWorld(true);
+    const lp = (n) => grp.worldToLocal(bone(staff, n).getWorldPosition(V(0, 0, 0)));
     const sL = lp('UpperArm.L'), sR = lp('UpperArm.R'), nk = lp('Neck'), mx = (sL.x + sR.x) / 2, w = Math.abs(sL.x - sR.x) / 2;
-    const tM = mat('#2e2a2e', { roughness: 0.6 }), mM = mat('#9aa0a6', { metalness: 0.35, roughness: 0.5 });
+    const tM = mat(tubeCol, { roughness: 0.6 }), mM = mat('#a9afb5', { metalness: 0.45, roughness: 0.4 });
     const fz = (sL.z + nk.z) / 2 + 0.13,   // 上衣撐寬後胸口往前凸，管子要放在衣服外面才看得到
        ny = nk.y, bz = nk.z - 0.065, sx = w * 0.5;
     const side = (sd, yEnd) => [[mx + sd * sx, yEnd, fz], [mx + sd * sx, ny - 0.12, fz - 0.002], [mx + sd * sx * 0.98, ny - 0.05, fz - 0.01], [mx + sd * sx * 0.92, ny + 0.01, fz - 0.04], [mx + sd * sx * 0.85, ny + 0.04, nk.z + 0.0], [mx + sd * sx * 0.6, ny + 0.05, bz + 0.015], [mx + sd * 0.012, ny + 0.055, bz]];
-    tube([...side(1, ny - 0.18), ...side(-1, ny - 0.09).reverse()], 0.0048, tM, rtSteth, 80);
-    add(Cy(0.011, 0.011, 0.006, 16), mM, mx + sx, ny - 0.2, fz + 0.004, rtSteth, false).rotation.x = Math.PI / 2;
+    tube([...side(1, ny - 0.18), ...side(-1, ny - 0.09).reverse()], tr, tM, grp, 80);
+    add(Cy(cp, cp, 0.006, 16), mM, mx + sx, ny - 0.2, fz + 0.004, grp, false).rotation.x = Math.PI / 2;
     const jx = mx - sx, jy = ny - 0.09;
     for (const sd of [-1, 1]) {
       const tip = [jx + sd * 0.005, jy - 0.1, fz + 0.008];
-      tube([[jx, jy, fz], [jx + sd * 0.018, jy - 0.05, fz + 0.005], [jx + sd * 0.016, jy - 0.085, fz + 0.007], tip], 0.0022, mM, rtSteth, 12);
-      add(Sp(0.005, 8, 6), tM, ...tip, rtSteth, false);
+      tube([[jx, jy, fz], [jx + sd * 0.018, jy - 0.05, fz + 0.005], [jx + sd * 0.016, jy - 0.085, fz + 0.007], tip], 0.0022, mM, grp, 12);
+      add(Sp(0.005, 8, 6), tM, ...tip, grp, false);
     }
-  }
+      return grp;
+  };
+  // 護理師：細、深色、小聽頭；呼吸治療師照示意圖：管子粗一點、聽頭大、遠看認得出
+  const nurseSteth = mkSteth(0.0048, 0.011, '#2e2a2e'), rtStethBig = mkSteth(0.0068, 0.017, '#26262b');
   // 上衣下擺：刷手服上衣是蓋在褲子外面、垂到臀部，模型原本的上衣停在腰上像紮進褲子，外面再套一圈同色下擺
   const hem = new T.Group(); scene.add(hem);
   {
@@ -5880,10 +5902,52 @@ function make3D(T, MD, SU) {
     hm.position.set((lL.x + lR.x) / 2, (top + bot) / 2, hip.z + 0.01); hm.castShadow = true; hem.add(hm);
     hem.userData.m = hm;
   }
-  const RT_COL = '#7b2a3a';   // 與 engine.js outCol() 的呼吸治療師制服色一致
+  // 配件（照示意圖）：上衣下擺兩個貼袋、識別證；呼吸治療師另有左胸口袋、掛繩、褲管側袋。配件靜止不動，跟聽診器一樣掛在人物位置上
+  const mkAcc = (isRT) => {
+    const grp = new T.Group(); grp.visible = false; staff.updateMatrixWorld(true);
+    grp.position.copy(staff.position); grp.rotation.copy(staff.rotation); scene.add(grp); grp.updateMatrixWorld(true);
+    const lp = (n) => grp.worldToLocal(bone(staff, n).getWorldPosition(V(0, 0, 0)));
+    const hip = lp('Hips'), lL = lp('UpperLeg.L'), lR = lp('UpperLeg.R'), sL = lp('UpperArm.L'), sR = lp('UpperArm.R'), nk = lp('Neck');
+    const mx = (lL.x + lR.x) / 2, hw = Math.abs(lL.x - lR.x) / 2, rT = Math.abs(sL.x - sR.x) / 2 * 0.78, rB = hw * 1.95, top = hip.y + 0.27, bot = hip.y;
+    const lineM = mat(isRT ? '#4a1018' : '#8a96a3', { roughness: 0.9 }), legM = isRT ? lineM : mat('#9a4550', { roughness: 0.9 });   // 褲管側袋線跟褲子同色系
+    // 下擺表面：與 hem 同一個橢圓柱，x 偏離中心時 z 依橢圓往後收
+    const hemPt = (x, y) => { const t = (y - bot) / (top - bot), r = rB + (rT - rB) * t, dx = Math.min(0.98, Math.abs(x - mx) / r); return [x, y, hip.z + 0.01 + r * 0.82 * Math.sqrt(1 - dx * dx) + 0.004]; };
+    const rect = (f, x, y, w, h) => { const P = [[0, 0], [0, 1], [1, 1], [1, 0], [0, 0]], pts = [];
+      for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++) { const t = k / 4, a = P[i], b = P[i + 1]; pts.push(f(x - w / 2 + (a[0] + (b[0] - a[0]) * t) * w, y - (a[1] + (b[1] - a[1]) * t) * h)); }
+      pts.push(f(x - w / 2, y)); tube(pts, 0.0026, lineM, grp, 40); };
+    rect(hemPt, mx - 0.085, hip.y + 0.13, 0.085, 0.1); rect(hemPt, mx + 0.085, hip.y + 0.13, 0.085, 0.1);
+    const cz = (sL.z + nk.z) / 2 + 0.118, chestPt = (x, y) => [x, y, cz - Math.pow((x - mx) / 0.2, 2) * 0.03];   // 胸口表面（撐寬後），兩側略往後
+    const side = sL.x > sR.x ? 1 : -1;   // 人物左胸＝畫面右側
+    if (isRT) {
+      rect(chestPt, mx + side * 0.08, nk.y - 0.17, 0.075, 0.085);
+      // 掛繩：從後頸繞到胸前，吊一張證件在胸口中間偏下
+      const cardY = nk.y - 0.3, lanM = mat('#5a1520', { roughness: 0.8 });
+      for (const sd of [-1, 1]) tube([[mx + sd * 0.05, nk.y + 0.02, nk.z - 0.02], [mx + sd * 0.06, nk.y - 0.04, cz - 0.02], [mx + sd * 0.02, cardY + 0.05, cz + 0.004], [mx, cardY + 0.032, cz + 0.005]], 0.0028, lanM, grp, 16);
+      mkBadge(grp, mx, cardY, cz + 0.006);
+    } else {
+      // 護理師：左胸夾式識別證（伸縮扣）
+      const bx = mx - side * 0.075, by = nk.y - 0.22;   // 聽診器聽頭在另一側，識別證放這邊才不重疊
+      add(Cy(0.009, 0.009, 0.005, 14), mat('#b9bec4', { metalness: 0.4, roughness: 0.4 }), bx, by + 0.045, cz + 0.004, grp, false).rotation.x = Math.PI / 2;
+      mkBadge(grp, bx, by, cz + 0.006);
+    }
+  // 褲管外側口袋：大腿外側、膝上，貼在腿的外緣
+    for (const [b, sd] of [['UpperLeg.L', Math.sign(lL.x - mx)], ['UpperLeg.R', Math.sign(lR.x - mx)]]) {
+      const h = lp(b), kn = lp(b.replace('Upper', 'Lower')), y0 = h.y - 0.12, y1 = h.y - 0.28;
+      const at = (y) => { const t = (h.y - y) / (h.y - kn.y); return [h.x + (kn.x - h.x) * t + sd * 0.05, y, h.z + (kn.z - h.z) * t + 0.0]; };
+      const pts = [at(y0), at(y1)].flatMap((p, i) => i ? [p, [p[0], p[1], p[2] + 0.05]] : [[p[0], p[1], p[2] + 0.05], p]);
+      pts.push(pts[0]); tube(pts, 0.0024, legM, grp, 12);
+    }
+    grp.userData.lineM = lineM; grp.userData.legM = legM; return grp;
+  };
+  const nurseAcc = mkAcc(false), rtAcc = mkAcc(true);
+  const RT_COL = '#6b1a24';   // 與 engine.js outCol() 的呼吸治療師制服色一致
   const staffCol = (c) => {
     const pr = c === OUT_COL, m = staff.userData.mats;
-    rtSteth.visible = true;   // 護理師、呼吸治療師都掛同一款低調聽診器
+    const isRT = c === RT_COL;   // 護理師低調聽診器；呼吸治療師照示意圖用明顯的一款，鞋子換深藍
+    const bigSt = isRT || c === '#2f5fb3';   // 接收端護理師（寶藍）照示意圖也掛明顯的聽診器
+    nurseAcc.userData.lineM.color.set(pr ? '#8a96a3' : '#1d3a78'); nurseAcc.userData.legM.color.set(pr ? '#9a4550' : '#1d3a78');   // 口袋線：印花上用灰、寶藍上用深藍
+    nurseAcc.visible = !isRT; rtAcc.visible = isRT; nurseSteth.visible = !bigSt; rtStethBig.visible = bigSt;
+    staff.userData.col('Grey', isRT ? '#2d3550' : '#f2f2f2');
     { const hmM = hem.userData.m.material; hmM.map = pr ? printTex.t : null; hmM.color.set(pr ? '#ffffff' : c); hmM.needsUpdate = true; }
     for (const sv of sleeves) { sv.material.map = pr ? printTex.t : null; sv.material.color.set(pr ? '#ffffff' : c); sv.material.roughness = 0.95; sv.material.needsUpdate = true; }   // 模型原本的袖子太短，每套制服都套一段較長的袖子
     for (const mt of m.White || []) { mt.map = pr ? staffPrint : null; mt.vertexColors = pr; mt.color.set(pr ? '#ffffff' : c); mt.needsUpdate = true; }
@@ -6010,7 +6074,7 @@ function make3D(T, MD, SU) {
     for (const [k, p] of Object.entries(fams)) p.visible = k === want;
     if (want) fam = fams[want];
     staff.visible = !!st.staff && !st.doc; doc.visible = !!st.staff && !!st.doc; doc.userData.coat.visible = doc.visible;
-    staffCol(st.staffColor || '#3c8d93'); rtSteth.visible = rtSteth.visible && staff.visible; hem.visible = staff.visible;
+    staffCol(st.staffColor || '#3c8d93'); for (const g of [nurseSteth, rtStethBig, nurseAcc, rtAcc]) g.visible = g.visible && staff.visible; hem.visible = staff.visible;
     patientFace();
   }
   function look(l) {
