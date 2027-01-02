@@ -5129,9 +5129,10 @@ function make3D(T, MD, SU) {
     for (const x of [-1.6, 1.6]) add(Bx(0.9, 0.02, 0.5), new T.MeshBasicMaterial({ color: '#ffffff' }), x, 2.575, 0.4, g, false);
     // 無影燈：吊臂＋燈頭，懸在床上方
     limb([0.1, 2.58, -0.2], [0.1, 2.25, -0.2], 0.03, mat('#e4e7ea'), g);
-    limb([0.1, 2.25, -0.2], [0.35, 2.15, 0.05], 0.025, mat('#e4e7ea'), g);
-    const lh = add(Cy(0.26, 0.2, 0.08, 32), mat('#eef0f2'), 0.35, 2.08, 0.05, g); lh.rotation.x = 0.25;
-    const lf = add(new T.CircleGeometry(0.19, 32), new T.MeshBasicMaterial({ color: '#fffbe8' }), 0.35, 2.035, 0.06, g, false); lf.rotation.x = Math.PI / 2 + 0.25;
+    // 燈頭擺在病人胸口上方（偏左），從鏡頭看過去才不會擋住牆上的「急救室」牌子（手機直式畫面特別明顯）
+    limb([0.1, 2.25, -0.2], [-0.12, 2.15, 0.05], 0.025, mat('#e4e7ea'), g);
+    const lh = add(Cy(0.26, 0.2, 0.08, 32), mat('#eef0f2'), -0.12, 2.08, 0.05, g); lh.rotation.x = 0.25;
+    const lf = add(new T.CircleGeometry(0.19, 32), new T.MeshBasicMaterial({ color: '#fffbe8' }), -0.12, 2.035, 0.06, g, false); lf.rotation.x = Math.PI / 2 + 0.25;
     // 監視器吊臂（床頭左上方）
     add(Bx(0.18, 0.04, 0.18), mat('#d4d9de'), -1.66, 2.57, -0.8, g);
     limb([-1.66, 2.56, -0.8], [-1.66, 2.33, -0.84], 0.035, mat('#d4d9de'), g);
@@ -5214,7 +5215,7 @@ function make3D(T, MD, SU) {
     const g = rooms.er;
     add(Bx(6, 0.04, 4), mat('#e4dccb'), 0, -0.02, 0.6, g, false);
     add(Bx(6, 2.6, 0.04), mat('#ebe8e2'), 0, 1.3, -1.0, g, false);
-    add(new T.PlaneGeometry(1.0, 0.24), new T.MeshBasicMaterial({ map: label('急救室', '#d8232a') }), 0.75, 2.1, -0.97, g, false);
+    add(new T.PlaneGeometry(1.0, 0.24), new T.MeshBasicMaterial({ map: label('急救室', '#d8232a') }), 0.98, 2.1, -0.97, g, false);
     resusKit(g, '#d9e6ea');
   }
   // ---- 接收醫院：急診急救室（入口旁有檢傷櫃台） ----
@@ -5620,45 +5621,132 @@ function make3D(T, MD, SU) {
   doc.userData.col('LightBrown', '#f7f7f5'); doc.userData.col('LightBlue', '#86c3e6'); doc.userData.col('Hair', '#1f1b18'); doc.userData.col('Eyebrows', '#1f1b18');
   doc.userData.col('Red_Dark', '#3d4a5c'); doc.userData.col('White', '#4a5566');
   doc.userData.head = bone(doc, 'Head');
-  { // 白袍（前襟敞開、長到膝上、長袖）＋掛在脖子上的聽診器：位置都從骨架量，換模型也對得上
+  { // 醫師站姿兩腿張太開，長袍下擺會撐成裙子：兩腿往內收，像一般站立
+    doc.updateMatrixWorld(true);
+    const fw = V(0, 0, 1).applyQuaternion(doc.quaternion), LA = 0.1;
+    turn(bone(doc, 'UpperLeg.L'), fw, -LA); turn(bone(doc, 'UpperLeg.R'), fw, LA);
+    turn(bone(doc, 'LowerLeg.L'), fw, LA * 0.5); turn(bone(doc, 'LowerLeg.R'), fw, -LA * 0.5);
+  }
+  { // 白袍＝一整件長版外套（從脖子到膝下一片連續的殼），裡面模型上衣改成藍色工作服，只在胸前 V 領露出；聽診器掛在外面
     doc.updateMatrixWorld(true);
     const cg = new T.Group(); cg.position.copy(doc.position); cg.rotation.copy(doc.rotation); scene.add(cg); cg.updateMatrixWorld(true);
     const lp = (n) => cg.worldToLocal(bone(doc, n).getWorldPosition(V(0, 0, 0)));
     doc.userData.dbg = () => ({ sL: lp('UpperArm.L'), sR: lp('UpperArm.R'), hip: lp('Hips'), knee: lp('LowerLeg.L'), nk: lp('Neck') });
     const sL = lp('UpperArm.L'), sR = lp('UpperArm.R'), hip = lp('Hips'), knee = lp('LowerLeg.L'), nk = lp('Neck'), ch = lp('Chest');
-    const coatM = mat('#f7f7f5', { roughness: 0.8, side: T.DoubleSide });
-    const halfW = Math.abs(sL.x - sR.x) / 2 * 1.02, top = hip.y + 0.24, bot = knee.y - 0.1, H = top - bot, gap = 0.12, cz = (hip.z + sL.z) / 2 + 0.015;   // 胸口比骨盆前凸，袍子中心取兩者中間
-    // 前方（+Z）留一條開口＝敞開的前襟；上窄下寬像外套下擺
-    const body = new T.Mesh(new T.CylinderGeometry(1.1, 1.18, H, 28, 1, true, gap / 2, Math.PI * 2 - gap), coatM);
-    body.scale.set(halfW, 1, halfW * 1.0); body.position.set(hip.x, bot + H / 2, cz); body.castShadow = true; cg.add(body);   // 夠厚才不會被胸口穿出來，前面只露出一條藍色工作服
-    // 上半身：模型上衣已改白色當白袍，胸前中間露出一條藍色工作服（V 領到腰），兩側翻領壓在上面
-    const scrubM = mat('#5aa9df', { roughness: 0.85, side: T.DoubleSide }), chestZ = (sL.z + nk.z) / 2 + 0.1;
-    // 照參考照片：領口 V 字開得寬（約到兩側鎖骨），往下收窄到胸口，再一路露到腰；白袍前襟邊緣畫淡灰線，翻領才看得出來
-    { const yT = nk.y + 0.025, yM = ch.y - 0.05, yB = hip.y + 0.1, wT = 0.038, wM = 0.02, wB = 0.018;
-      const g = new T.BufferGeometry();
-      g.setAttribute('position', new T.Float32BufferAttribute([-wT, yT, 0.03, wT, yT, 0.03, -wM, yM, 0.02, wM, yM, 0.02, -wB, yB, -0.01, wB, yB, -0.01], 3));
-      g.setIndex([0, 2, 1, 1, 2, 3, 2, 4, 3, 3, 4, 5]); g.computeVertexNormals();
-      const m = new T.Mesh(g, scrubM); m.position.set(hip.x, 0, chestZ); cg.add(m);
-      let skinM; doc.traverse((o) => { if (o.isMesh && !skinM) skinM = [].concat(o.material).find((x) => x.name === 'Skin'); });
-      const gs = new T.BufferGeometry(), pos = [0, yT + 0.002, 0.034], idx = [], N = 12;   // 圓領：上緣平、下緣半圓弧
-      for (let k = 0; k <= N; k++) { const t = Math.PI * k / N; pos.push(-Math.cos(t) * (wT + 0.002), yT + 0.002 - Math.sin(t) * 0.03, 0.032); if (k) idx.push(0, k + 1, k); }
-      gs.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); gs.setIndex(idx); gs.computeVertexNormals();
-      const sk = new T.Mesh(gs, skinM || mat('#d9b08c')); sk.position.set(hip.x, 0, chestZ); cg.add(sk);
-      const edgeM = mat('#b9bdc2', { roughness: 0.7 });
-      for (const sd of [-1, 1]) {
-        tube([[hip.x + sd * wT, yT, chestZ + 0.008], [hip.x + sd * wM, yM, chestZ + 0.002], [hip.x + sd * wB, yB, chestZ - 0.02], [hip.x + sd * (wB + 0.01), bot + 0.02, cz + halfW * 1.08]], 0.0035, edgeM, cg, 24);
+    const coatM = mat('#f7f7f5', { roughness: 0.85, side: T.DoubleSide });
+    const SCRUB = '#6cb2e2';   // 上衣與褲子同一套刷手服，同一個顏色
+    doc.userData.col('LightBrown', SCRUB); doc.userData.col('LightBlue', SCRUB);
+    const halfW = Math.abs(sL.x - sR.x) / 2, cx = hip.x;
+    // 量身：用蒙皮後的實際頂點，算出每個高度身體（上衣＋褲子）的左右寬、前後緣，外套照這個大小包住
+    const NB = 40, yLo = knee.y - 0.3, yHi = nk.y, bw = new Array(NB).fill(0), bf = new Array(NB).fill(-1e9), bk = new Array(NB).fill(1e9), v = V(0, 0, 0);
+    const bin = (y) => Math.max(0, Math.min(NB - 1, Math.floor((y - yLo) / (yHi - yLo) * NB)));
+    doc.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.update(); });   // 剛調過腿的姿勢，骨架矩陣要先更新，量到的才是現在的位置
+    doc.traverse((o) => {
+      if (!o.isSkinnedMesh || !/^(LightBrown|LightBlue)$/.test(o.material.name)) return;
+      const n = o.geometry.attributes.position.count;
+      for (let i = 0; i < n; i++) {
+        o.getVertexPosition(i, v); v.applyMatrix4(o.matrixWorld); cg.worldToLocal(v);
+        if (v.y < yLo || v.y > yHi) continue; const b = bin(v.y), ax = Math.abs(v.x - cx);
+        if (ax > halfW * 0.92 && v.y > hip.y) continue;   // 手臂不算進身寬（手臂另有袖子）；骨盆以下是兩腿，站姿張開要算進去
+        bw[b] = Math.max(bw[b], ax); bf[b] = Math.max(bf[b], v.z); bk[b] = Math.min(bk[b], v.z);
       }
+    });
+    // 模型上衣只留中間開口那一條是藍色，其餘（肩膀、腋下、背後）漆成白色當白袍內裡，縫隙就不會露藍
+    doc.traverse((o) => {
+      if (!o.isSkinnedMesh || o.material.name !== 'LightBrown') return;
+      o.geometry = o.geometry.clone();   // 幾何可能與別的複製模型共用
+      { // 胸前看起來有皺摺：低面數模型每面法線各自分開（平面著色），同一位置的頂點平均法線，改成平滑的布面
+        const pp = o.geometry.attributes.position, nn = o.geometry.attributes.normal, key = (i) => `${pp.getX(i).toFixed(4)},${pp.getY(i).toFixed(4)},${pp.getZ(i).toFixed(4)}`, avg = new Map();
+        for (let i = 0; i < pp.count; i++) { const kk = key(i), q = avg.get(kk) || avg.set(kk, V(0, 0, 0)).get(kk); q.x += nn.getX(i); q.y += nn.getY(i); q.z += nn.getZ(i); }
+        for (const q of avg.values()) q.normalize();
+        for (let i = 0; i < pp.count; i++) { const q = avg.get(key(i)); nn.setXYZ(i, q.x, q.y, q.z); }
+        nn.needsUpdate = true; o.material.flatShading = false; o.material.roughness = 0.95; }
+      const n = o.geometry.attributes.position.count, cl = new Float32Array(n * 3), blue = new T.Color(SCRUB), white = new T.Color('#f7f7f5');
+      for (let i = 0; i < n; i++) {
+        o.getVertexPosition(i, v); v.applyMatrix4(o.matrixWorld); cg.worldToLocal(v);
+        const c = Math.abs(v.x - cx) < 0.085 && v.z > hip.z ? blue : white; cl[i * 3] = c.r; cl[i * 3 + 1] = c.g; cl[i * 3 + 2] = c.b;
+      }
+      o.geometry.setAttribute('color', new T.BufferAttribute(cl, 3)); o.material.vertexColors = true; o.material.color.set('#ffffff'); o.material.needsUpdate = true;
+    });
+    const meas = (y) => { const b = bin(y); return [bw[b] || halfW * 0.7, bf[b] > -1e8 ? bf[b] : hip.z + 0.1, bk[b] < 1e8 ? bk[b] : hip.z - 0.1]; };
+    // 外套輪廓：肩線→胸口→往下不收腰，直直垂到膝下（只比上面再寬一點點），前後也一樣
+    const QQ = (k, d) => d;   // 調好的數值（保留名稱方便日後微調）
+    const yN = nk.y + QQ('yn', 0.08), yS = sL.y + QQ('ys', 0.055), bot = knee.y - 0.12, yV = ch.y - 0.13;   // 照示意圖：膝上長度、翻領 V 開到胸口下緣
+    const RH = 36, RW = 48, rows = [];
+    let mw = 0, mf = -1e9, mk = 1e9;
+    for (let j = 0; j <= RH; j++) {
+      const t = j / RH, y = yN + (bot - yN) * (t < 0.12 ? t / 0.12 * (yS - yN) / (bot - yN) : (yS - yN) / (bot - yN) + (t - 0.12) / 0.88 * (1 - (yS - yN) / (bot - yN)));
+      let [w, f, k] = meas(y);
+      if (y <= yS + 0.02 && y >= ch.y) w = Math.max(w, halfW * QQ('sw', 1.0));   // 肩線到胸口至少到肩關節寬，上衣肩膀才不會露出來
+      if (y < yS) { mw = Math.max(mw, w); mf = Math.max(mf, f); mk = Math.min(mk, k); w = mw; f = mf; k = mk; }   // 往下只會更寬，不收腰
+      rows.push([y, w, f, k]);
     }
-    // 長袖：照護理師袖子的做法掛在上臂、前臂骨頭上，長度依骨頭間距
-    for (const sd of ['L', 'R']) for (const [b0, b1, r0, r1, k] of [['UpperArm', 'LowerArm', 0.062, 0.055, 1], ['LowerArm', 'Wrist', 0.055, 0.05, 1.06]]) {
-      const b = bone(doc, b0 + '.' + sd), len = bone(doc, b0 + '.' + sd).getWorldPosition(V(0, 0, 0)).distanceTo(bone(doc, b1 + '.' + sd).getWorldPosition(V(0, 0, 0))) * k;
-      const ws = b.getWorldScale(V(0, 0, 0)), g = new T.CylinderGeometry(r1, r0, len, 14, 1, true); g.translate(0, len / 2, 0);
-      const m = new T.Mesh(g, coatM); m.scale.set(1 / ws.x, 1 / ws.y, 1 / ws.z); m.castShadow = true; b.add(m);
+    // 肩膀那一段：從脖子圍（窄）順到肩寬，做出斜肩
+    const neckW = QQ('nw', 0.1), neckF = nk.z + 0.09, neckK = nk.z - 0.09, pad = 0.025;
+    const bpos = [], bidx = [], vEdge = [[], []];
+    rows.forEach(([y, w, f, k], j) => {
+      const ex = y < hip.y + 0.1 ? 0.03 : 0;   // 腿部低面數、角會凸出來，下擺多留一點空間
+      let W = w + pad + ex, F = f + pad + ex, K = k - pad - ex;
+      if (y > yS) { const e = (y - yS) / (yN - yS), s2 = e * e * (3 - 2 * e); W = W + (neckW - W) * s2; F = F + (neckF - F) * s2; K = K + (neckK - K) * s2; }
+      const zc = (F + K) / 2, rz = (F - K) / 2;
+      // 前襟開口：脖子處開到整個領口寬，往下收到胸口中段的 V 底，以下扣起來
+      // 前襟敞開：領口處開到翻領寬，往下收到 V 底，之後兩片前襟保持一條固定寬的開口一路到下擺（露出裡面藍色工作服與褲子）
+      const open = y > yV ? Math.min(1, (y - yV) / (yN - yV)) : 0, ho = 0.03 + open * QQ('ho', 0.04), ga = 2 * Math.asin(Math.min(0.9, ho / W));
+      for (let i = 0; i <= RW; i++) {
+        const th = ga / 2 + (Math.PI * 2 - ga) * i / RW;
+        bpos.push(cx + Math.sin(th) * W, y, zc + Math.cos(th) * rz);
+        if (i === 0) vEdge[1].push([cx + Math.sin(th) * W, y, zc + Math.cos(th) * rz + 0.003]);
+        if (i === RW) vEdge[0].push([cx + Math.sin(th) * W, y, zc + Math.cos(th) * rz + 0.003]);
+      }
+      if (Math.abs(y - ch.y) < (yN - bot) / RH) rows.chestFront = F;
+    });
+    for (let j = 0; j < RH; j++) for (let i = 0; i < RW; i++) { const a0 = j * (RW + 1) + i, b0 = a0 + RW + 1; bidx.push(a0, b0, a0 + 1, a0 + 1, b0, b0 + 1); }
+    const bg = new T.BufferGeometry(); bg.setAttribute('position', new T.Float32BufferAttribute(bpos, 3)); bg.setIndex(bidx); bg.computeVertexNormals();
+    const body = new T.Mesh(bg, coatM); body.castShadow = true; cg.add(body);
+    const chestZ = (rows.chestFront || meas(ch.y)[1] + pad) - 0.06;   // 聽診器貼在外套外面（fz＝chestZ＋0.08）
+    // 翻領與扣合線：V 領兩邊的邊線一路到下擺（淡灰色），左胸與下擺兩側口袋袋口
+    const edgeM = mat('#b9bdc2', { roughness: 0.7 });
+    tube(vEdge[1].filter((_, k) => k % 2 === 0), 0.0035, edgeM, cg, 60);
+    tube(vEdge[0].filter((_, k) => k % 2 === 0), 0.0035, edgeM, cg, 60);
+    // 翻領：V 領兩側各一片三角形的翻領折線（從肩頸到 V 底，外側再一條線）
+    for (const [sd, ed] of [[-1, vEdge[0]], [1, vEdge[1]]]) { const top = ed[0], vb = ed.find((p) => p[1] <= yV) || ed[ed.length - 1], mid = ed[Math.floor(ed.indexOf(vb) * 0.35)];
+      tube([[top[0] + sd * 0.05, top[1] - 0.03, top[2] - 0.01], [mid[0] + sd * 0.07, mid[1], mid[2] - 0.005], [vb[0] + sd * 0.004, vb[1], vb[2]]], 0.003, edgeM, cg, 12); }
+    const front = (x, y) => {   // 外套表面正面、指定 x 的點（口袋貼在上面）
+      const j = Math.max(0, Math.min(RH, Math.round((yN - y) / (yN - bot) * RH))), r0 = j * (RW + 1) * 3, ring = [];
+      for (let i = 0; i <= RW; i++) ring.push([bpos[r0 + i * 3], bpos[r0 + i * 3 + 1], bpos[r0 + i * 3 + 2]]);
+      const zm = (Math.max(...ring.map((q) => q[2])) + Math.min(...ring.map((q) => q[2]))) / 2;
+      const q = ring.filter((r) => r[2] > zm).sort((a, b) => Math.abs(a[0] - x) - Math.abs(b[0] - x))[0];
+      return [x, q[1], q[2] + 0.008]; };
+    // 貼袋：袋口＋兩側＋底邊一圈淡灰線；左胸一個、下擺兩側各一個
+    const pocket = (x, y, w, h) => { const P = []; for (const [a0, b0] of [[0, 0], [0, 1], [1, 1], [1, 0], [0, 0]]) P.push([x - w / 2 + a0 * w, y - b0 * h]);
+      const pts = []; for (let i = 0; i < P.length - 1; i++) for (let k = 0; k < 4; k++) { const t = k / 4; pts.push(front(P[i][0] + (P[i + 1][0] - P[i][0]) * t, P[i][1] + (P[i + 1][1] - P[i][1]) * t)); }
+      pts.push(front(P[0][0], P[0][1])); tube(pts, 0.003, edgeM, cg, 40); };
+    pocket(cx - 0.15, hip.y - 0.02, 0.13, 0.15); pocket(cx + 0.15, hip.y - 0.02, 0.13, 0.15);
+    // 鈕扣：左右前襟各一排（敞開著沒扣），小白扣
+    const btnM = mat('#e9ebee', { roughness: 0.5 });
+    for (const ed of vEdge) for (const yy of [yV - 0.02, (yV + hip.y) / 2, hip.y - 0.02, hip.y - 0.16]) { const p = ed.reduce((a, b) => (Math.abs(b[1] - yy) < Math.abs(a[1] - yy) ? b : a)); add(Sp(0.007, 8, 6), btnM, p[0] + (p[0] > cx ? 0.012 : -0.012), p[1], p[2] - 0.002, cg, false); }
+    // 長袖：從肩膀斜坡上一路順著手臂到手腕的一整條袖管（肩頭圓、往下漸細），肩膀與袖子接成一片，才是自然的斜肩
+    const sweep = (pts, rad, segs) => {
+      const cv = new T.CatmullRomCurve3(pts.map((p) => V(...p))), N = 18, pos = [], idx = [], up = V(0, 0, 1);
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs, c = cv.getPointAt(t), tg = cv.getTangentAt(t), nx = V(0, 0, 0).crossVectors(tg, up).normalize(), ny = V(0, 0, 0).crossVectors(nx, tg).normalize();
+        const k = t * (rad.length - 1), r = rad[Math.floor(k)] + (rad[Math.min(rad.length - 1, Math.floor(k) + 1)] - rad[Math.floor(k)]) * (k - Math.floor(k));
+        for (let j = 0; j <= N; j++) { const a = j / N * Math.PI * 2; pos.push(c.x + (nx.x * Math.cos(a) + ny.x * Math.sin(a)) * r, c.y + (nx.y * Math.cos(a) + ny.y * Math.sin(a)) * r, c.z + (nx.z * Math.cos(a) + ny.z * Math.sin(a)) * r); }
+      }
+      for (let i = 0; i < segs; i++) for (let j = 0; j < N; j++) { const a0 = i * (N + 1) + j, b0 = a0 + N + 1; idx.push(a0, b0, a0 + 1, a0 + 1, b0, b0 + 1); }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+      const m = new T.Mesh(g, coatM); m.castShadow = true; cg.add(m);
+    };
+    for (const sd of ['L', 'R']) {
+      const sh = lp('UpperArm.' + sd), el = lp('LowerArm.' + sd), wr = lp('Wrist.' + sd), o = Math.sign(sh.x - cx);
+      const wr2 = wr.clone().add(wr.clone().sub(el).multiplyScalar(0.06));   // 袖口稍微蓋過手腕
+      sweep([[cx + (sh.x - cx) * 0.55, sh.y + 0.05, sh.z], [sh.x + o * 0.015, sh.y + 0.02, sh.z], [sh.x + (el.x - sh.x) * 0.3 + o * 0.01, sh.y + (el.y - sh.y) * 0.3, sh.z + (el.z - sh.z) * 0.3], [el.x, el.y, el.z], [wr2.x, wr2.y, wr2.z]],
+        [0.05, 0.07, 0.07, 0.066, 0.054], 40);
     }
     const stIdx = cg.children.length;
     // 聽診器（照參考照片掛法）：膠管掛在脖子上、兩端垂在胸前；左端接聽頭，右端接 Y 型分岔，
     // 兩支銀色耳管往下、耳塞靠彈簧力互相靠攏
-    const stM = mat('#2b2f3a', { roughness: 0.45 }), metM = mat('#cfd4d9', { metalness: 0.8, roughness: 0.25 }), fz = chestZ + 0.02, ny = nk.y, bz = nk.z - 0.075;
+    const stM = mat('#2b2f3a', { roughness: 0.45 }), metM = mat('#cfd4d9', { metalness: 0.8, roughness: 0.25 }), fz = chestZ + 0.08, ny = nk.y, bz = nk.z - 0.075;
     const side = (sd, yEnd) => [[sd * 0.08, yEnd, fz + 0.005], [sd * 0.08, ny - 0.13, fz + 0.004], [sd * 0.079, ny - 0.06, fz], [sd * 0.08, ny - 0.02, fz - 0.01], [sd * 0.076, ny + 0.02, fz - 0.035], [sd * 0.07, ny + 0.045, nk.z + 0.02], [sd * 0.067, ny + 0.055, nk.z - 0.025], [sd * 0.05, ny + 0.06, bz + 0.002], [sd * 0.018, ny + 0.062, bz - 0.008]];   // 頸側先保持寬度往後走，過了脖子中線才往內收，正面看才像繞到後頸
     // 照參考圖：看過去右側垂到口袋高度接聽頭；左側膠管到胸口接銀色耳管，耳管往下彎成 J 形，耳塞朝內朝上
     tube([...side(1, ny - 0.2), ...side(-1, ny - 0.1).reverse()], 0.0075, stM, cg, 90);
