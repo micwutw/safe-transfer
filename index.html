@@ -3920,7 +3920,7 @@ function monLoop(ts) {
   svgq('tBP').textContent = v.sbp ? `${r('sbp')}/${r('dbp')}` : '--/--';
   svgq('tGCS').textContent = v.gcs || '';
   svgq('tBT').textContent = v.bt ? `${(+v.bt).toFixed(1)}°C` : '';
-  svgq('tBT').setAttribute('fill', v.bt && (v.bt >= 38 || v.bt < 36) ? '#ff5d5d' : '#3df27a');   // 與 3D 監視器同一個警示門檻
+  svgq('tBT').setAttribute('opacity', v.bt && (v.bt >= 38 || v.bt < 36) && Math.floor(ts / 500) % 2 ? 0.25 : 1);   // 體溫異常只閃數字，不算警報
   svgq('tRhy').textContent = flat ? 'LEADS OFF' : (v.rhythm || '').slice(0, 22);
   const al = !!S && isAlarm(v);
   svgq('alm').classList.toggle('on', al); svgq('alm').setAttribute('opacity', al ? 1 : 0);
@@ -6075,10 +6075,10 @@ function make3D(T, MD, SU) {
     // GCS 不加標籤，E/V/M 本身就看得懂；數字放在上半格正中央
     g.textAlign = 'center'; big(m.gcs, 381, 233, '#e48cff', m.gcs.length > 6 ? 40 : 46, false); g.textAlign = 'left';
     g.strokeStyle = '#1d2a33'; g.beginPath(); g.moveTo(262, 254); g.lineTo(506, 254); g.stroke();
-    // 體溫平常綠色；≥38.0 或 <36.0 改紅色閃爍警示
-    const btBad = m.bt && (+m.bt >= 38 || +m.bt < 36), btC = btBad ? '#ff5d5d' : '#3df27a';
+    // 體溫一律綠色；≥38.0 或 <36.0 數字自己閃爍，但不列入監視器警報（不觸發 ALARM 與警報聲）
+    const btBad = m.bt && (+m.bt >= 38 || +m.bt < 36), btC = '#3df27a', btDim = btBad && Math.floor(m.ts / 500) % 2;
     lab2('Temp', 276, btC);
-    if (m.bt) { big(m.bt, 318, 313, btC, 54, btBad); g.font = `700 54px ${F}`; const tw = g.measureText(m.bt).width; g.fillStyle = btC; g.font = `600 24px ${F}`; g.fillText('°C', 318 + tw + 6, 288); }   // 單位小字、靠上對齊數字
+    if (m.bt) { g.globalAlpha = btDim ? 0.25 : 1; g.fillStyle = btC; g.font = `700 54px ${F}`; g.fillText(m.bt, 318, 313); g.font = `700 54px ${F}`; const tw = g.measureText(m.bt).width; g.fillStyle = btC; g.font = `600 24px ${F}`; g.fillText('°C', 318 + tw + 6, 288); g.globalAlpha = 1; }   // 單位小字、靠上對齊數字
     // 功能鍵列
     const keys = ['Silence', 'Start NBP', 'Zero', 'Recordings', 'Vitals Trend', 'Timers', 'Patient', 'Main Screen'], kw = W / keys.length;
     keys.forEach((k, i) => {
